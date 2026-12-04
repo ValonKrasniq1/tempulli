@@ -1,90 +1,48 @@
-﻿
-import TopBar from "../components/TopBar";
-import TopCampaign from "../components/TopCampaign";
-import Header from "../components/Header";
-import BreakingNews from "../components/BreakingNews";
-import BillboardAd from "../components/BillboardAd";
-import Hero from "../components/Hero";
-import AdSlot from "../components/AdSlot";
-import VideoStories from "../components/VideoStories";
-import LatestNews from "../components/LatestNews";
-import MostRead from "../components/MostRead";
-import SidebarAd from "../components/SidebarAd";
-import Sidebar from "../components/Sidebar";
-import Categories from "../components/Categories";
-import Footer from "../components/Footer";
+import type { Metadata } from "next";
+import EditorialHome, { type Article } from "../components/EditorialHome";
+import { supabase } from "../lib/supabase";
+import { SITE_TITLE, SITE_URL, absoluteUrl, jsonLd } from "../lib/site";
 
-export default function Home() {
+/* Ballina ngarkohet ne server dhe rifreskohet cdo 60 sekonda,
+   qe Google dhe AI-te te shohin lajmet direkt ne HTML. */
+export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: { absolute: SITE_TITLE },
+  alternates: { canonical: "/" },
+};
+
+export default async function HomePage() {
+  const { data } = await supabase
+    .from("posts")
+    .select("id,title,slug,category,subcategory,image_url,lead,created_at")
+    .eq("status", "published")
+    .order("created_at", { ascending: false })
+    .limit(80);
+
+  const articles = (data as Article[]) || [];
+
+  // Lista e lajmeve kryesore te ballines (per Google "Top stories" / AI)
+  const itemList = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Lajmet kryesore në Tempulli",
+    url: SITE_URL,
+    itemListElement: articles.slice(0, 20).map((a, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: absoluteUrl(`/article/${a.slug}`),
+      name: a.title,
+    })),
+  };
+
   return (
-    <main className="min-h-screen bg-[#f5f6f8] text-[#151515]">
-
-      <TopBar />
-      <TopCampaign />
-      <Header />
-      <BreakingNews />
-
-      <BillboardAd />
-
-      <div className="tempulli-layout">
-
-        {/* MAJTAS - REKLAMAT */}
-
-        <aside className="tempulli-ads">
-
-          <SidebarAd />
-
-          <section className="overflow-hidden rounded-xl border border-gray-200 bg-white p-3">
-            <MostRead />
-          </section>
-
-        </aside>
-
-        {/* QENDER - LAJMET */}
-
-        <div className="tempulli-content">
-
-          <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-            <Hero />
-          </section>
-
-          <AdSlot position="hero" />
-
-          <section
-            id="video"
-            className="overflow-hidden rounded-xl border border-gray-200 bg-white"
-          >
-            <VideoStories />
-          </section>
-
-          <section
-            id="lajmet"
-            className="overflow-hidden rounded-xl border border-gray-200 bg-white"
-          >
-            <LatestNews />
-          </section>
-
-          <AdSlot position="latest-news" />
-
-        </div>
-
-        {/* DJATHTAS - NAVIGIMI */}
-
-        <Sidebar />
-
-      </div>
-
-      <section className="border-t border-gray-200 bg-white">
-        <Categories />
-      </section>
-
-      <div className="tempulli-container py-6">
-        <AdSlot position="footer" />
-      </div>
-
-      <Footer />
-
-      <AdSlot position="sticky-mobile" />
-
-    </main>
+    <>
+      <h1 className="sr-only">{SITE_TITLE}</h1>
+      {articles.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(itemList)} />
+      )}
+      <EditorialHome initialArticles={articles} />
+    </>
   );
 }

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -11,32 +11,53 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
 
-    if (!email || !password) {
-      alert("Shkruaj emailin dhe fjalëkalimin.");
+    if (loading) return;
+
+    setErrorMessage("");
+
+    if (!email.trim() || !password) {
+      setErrorMessage("Shkruaj emailin dhe fjalëkalimin.");
       return;
     }
 
     setLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
 
-    setLoading(false);
+      if (error || !data.user) {
+        setErrorMessage("Email ose fjalëkalim i pasaktë.");
+        return;
+      }
 
-    if (error) {
-      alert("Email ose fjalëkalim i pasaktë.");
-      return;
+      const { data: verified, error: verifyError } =
+        await supabase.auth.getUser();
+
+      if (
+        verifyError ||
+        verified.user?.app_metadata?.role !== "admin"
+      ) {
+        await supabase.auth.signOut();
+        setErrorMessage("Nuk keni autorizim për administrim.");
+        return;
+      }
+
+      router.replace("/admin");
+      router.refresh();
+    } catch {
+      setErrorMessage("Hyrja dështoi. Provo përsëri.");
+    } finally {
+      setLoading(false);
     }
-
-    router.push("/admin");
   }
 
   return (
@@ -51,55 +72,64 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <form onSubmit={handleLogin} className="rounded-xl bg-white p-8 shadow">
-          <label className="mb-2 block text-sm font-bold text-black">
+        <form
+          onSubmit={handleLogin}
+          className="rounded-xl bg-white p-8 shadow"
+        >
+          <label
+            htmlFor="admin-email"
+            className="mb-2 block text-sm font-bold text-black"
+          >
             Email
           </label>
+
           <input
+            id="admin-email"
             type="email"
+            autoComplete="username"
+            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="email@tempulli.info"
             className="mb-5 w-full rounded border p-3 text-black outline-none focus:border-[#d41c3d]"
           />
 
-          <label className="mb-2 block text-sm font-bold text-black">
+          <label
+            htmlFor="admin-password"
+            className="mb-2 block text-sm font-bold text-black"
+          >
             Fjalëkalimi
           </label>
+
           <div className="mb-5 flex rounded border focus-within:border-[#d41c3d]">
             <input
+              id="admin-password"
               type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Shkruaj fjalëkalimin"
               className="w-full rounded-l p-3 text-black outline-none"
             />
+
             <button
               type="button"
-              onClick={() => setShowPassword((v) => !v)}
+              onClick={() => setShowPassword((value) => !value)}
               className="px-4 text-sm font-bold text-[#d41c3d]"
             >
               {showPassword ? "Fsheh" : "Shfaq"}
             </button>
           </div>
 
-          <div className="mb-6 flex items-center justify-between gap-4">
-            <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
-              <input
-                type="checkbox"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-              />
-              Mbamë mend
-            </label>
-
-            <Link
-              href="/forgot-password"
-              className="text-sm font-bold text-[#d41c3d]"
+          {errorMessage && (
+            <p
+              role="alert"
+              className="mb-4 rounded-lg bg-red-50 p-3 text-sm font-medium text-red-700"
             >
-              Harrove fjalëkalimin?
-            </Link>
-          </div>
+              {errorMessage}
+            </p>
+          )}
 
           <button
             type="submit"

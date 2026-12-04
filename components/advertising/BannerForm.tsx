@@ -29,6 +29,7 @@ type FormState = {
   mobileHeight: number;
   startDate: string;
   endDate: string;
+  clientName: string;
 };
 
 type PositionDefaults = {
@@ -73,6 +74,10 @@ const POSITION_DEFAULTS: Record<string, PositionDefaults> = {
     desktopHeight: 0,
     mobileHeight: 100,
   },
+
+  "skin-left": { desktopHeight: 900, mobileHeight: 300 },
+  "skin-right": { desktopHeight: 900, mobileHeight: 300 },
+  "weather-sponsor": { desktopHeight: 56, mobileHeight: 56 },
 };
 
 function getPositionDefaults(position: string): PositionDefaults {
@@ -99,6 +104,7 @@ function createInitialForm(position: string): FormState {
     mobileHeight: defaults.mobileHeight,
     startDate: "",
     endDate: "",
+    clientName: "",
   };
 }
 
@@ -188,6 +194,7 @@ export default function BannerForm({
           editingBanner.mobile_height ?? defaults.mobileHeight,
         startDate: toDateTimeLocalValue(editingBanner.start_date),
         endDate: toDateTimeLocalValue(editingBanner.end_date),
+        clientName: editingBanner.client_name || "",
       });
 
       return;
@@ -329,6 +336,7 @@ export default function BannerForm({
         mobile_height: form.mobileHeight,
         start_date: toDatabaseDate(form.startDate),
         end_date: toDatabaseDate(form.endDate),
+        client_name: form.clientName.trim() || null,
         updated_at: new Date().toISOString(),
       };
 
@@ -465,6 +473,20 @@ export default function BannerForm({
             />
           </FormField>
         </div>
+
+        <FormField
+          label="Klienti / Sponsori"
+          description="Emri i kompanisë që paguan reklamën. Shfaqet në raportin që i dërgon klientit."
+        >
+          <input
+            type="text"
+            value={form.clientName}
+            onChange={(event) => updateForm("clientName", event.target.value)}
+            placeholder="P.sh. Studio Foto Fari"
+            disabled={saving}
+            className={inputClassName}
+          />
+        </FormField>
 
         <ImageUploader
           position={position}
@@ -629,6 +651,38 @@ export default function BannerForm({
                 className={inputClassName}
               />
             </FormField>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold uppercase tracking-wide text-gray-400">
+              Paketa të shpejta:
+            </span>
+            {[
+              { label: "1 javë", days: 7 },
+              { label: "2 javë", days: 14 },
+              { label: "1 muaj", days: 30 },
+              { label: "3 muaj", days: 90 },
+            ].map((preset) => (
+              <button
+                key={preset.days}
+                type="button"
+                disabled={saving}
+                onClick={() => {
+                  const start = form.startDate ? new Date(form.startDate) : new Date();
+                  const end = new Date(start.getTime() + preset.days * 86_400_000);
+                  const local = (d: Date) =>
+                    new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+                  setForm((current) => ({
+                    ...current,
+                    startDate: local(start),
+                    endDate: local(end),
+                  }));
+                }}
+                className="rounded-full border border-gray-300 bg-white px-3 py-1.5 text-xs font-extrabold text-gray-700 transition hover:border-[#d41c3d] hover:text-[#d41c3d] disabled:opacity-50"
+              >
+                {preset.label}
+              </button>
+            ))}
           </div>
         </div>
 

@@ -1,0 +1,352 @@
+====================================
+TEMPULLI 2.0 - ADMIN SECURITY AUDIT
+====================================
+
+===== components\AdminGuard.tsx =====
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "../lib/supabase";
+
+export default function AdminGuard({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const router = useRouter();
+  const [authorized, setAuthorized] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function checkUser() {
+      try {
+        const { data, error } = await supabase.auth.getUser();
+
+        if (!active) return;
+
+        if (error || !data.user) {
+          setAuthorized(false);
+          router.replace("/login");
+          return;
+        }
+
+        if (data.user.app_metadata?.role !== "admin") {
+          setAuthorized(false);
+          router.replace("/");
+          return;
+        }
+
+        setAuthorized(true);
+      } catch {
+        if (!active) return;
+
+        setAuthorized(false);
+        router.replace("/login");
+      }
+    }
+
+    checkUser();
+
+    const { data: listener } =
+      supabase.auth.onAuthStateChange((event) => {
+        if (event === "SIGNED_OUT") {
+          setAuthorized(false);
+          router.replace("/login");
+        }
+      });
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, [router]);
+
+  if (!authorized) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f5f6f8]">
+        <div className="text-center">
+          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-[#d41c3d]" />
+
+          <h2 className="text-xl font-extrabold text-[#d41c3d]">
+            TEMPULLI
+          </h2>
+
+          <p className="mt-2 text-sm text-gray-500">
+            Duke verifikuar qasjen...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
+===== app\admin\layout.tsx =====
+import Link from "next/link";
+import LogoutButton from "../../components/LogoutButton";
+import AdminGuard from "../../components/AdminGuard";
+
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <AdminGuard>
+      <main className="min-h-screen bg-[#f5f6f8] text-black">
+        <div className="flex min-h-screen">
+          <aside className="hidden w-72 shrink-0 border-r bg-white lg:block">
+            <div className="sticky top-0 flex h-screen flex-col p-6">
+              <h2 className="mb-8 text-3xl font-extrabold text-[#d41c3d]">
+                Tempulli
+              </h2>
+
+              <nav className="flex-1 space-y-1 text-sm font-bold">
+                <Link href="/admin" className="block rounded-xl bg-[#d41c3d] px-4 py-3 text-white">
+                  Dashboard
+                </Link>
+
+                <Link href="/admin/articles" className="block rounded-xl px-4 py-3 hover:bg-gray-100">
+                  Articles
+                </Link>
+
+                <Link href="/admin/breaking" className="block rounded-xl px-4 py-3 hover:bg-gray-100">
+                  Breaking News
+                </Link>
+
+                <Link href="/admin/live" className="block rounded-xl px-4 py-3 hover:bg-gray-100">
+                  LIVE Updates
+                </Link>
+
+                <Link href="/admin/advertising" className="block rounded-xl px-4 py-3 hover:bg-gray-100">
+                  Advertising
+                </Link>
+
+                <Link href="/admin/video-stories" className="block rounded-xl px-4 py-3 hover:bg-gray-100">
+                  Video Stories
+                </Link>
+
+                <div className="pt-6 text-xs font-extrabold uppercase text-gray-400">
+                  Coming soon
+                </div>
+
+                <Link href="/admin" className="block rounded-xl px-4 py-3 text-gray-400">
+                  Analytics
+                </Link>
+
+                <Link href="/admin" className="block rounded-xl px-4 py-3 text-gray-400">
+                  SEO
+                </Link>
+
+                <Link href="/admin" className="block rounded-xl px-4 py-3 text-gray-400">
+                  Settings
+                </Link>
+              </nav>
+
+              <div className="border-t pt-4">
+                <a
+                  href="/"
+                  target="_blank"
+                  className="block rounded-xl border border-[#d41c3d] px-4 py-3 text-center text-sm font-extrabold text-[#d41c3d] transition hover:bg-[#d41c3d] hover:text-white"
+                >
+                  Shiko faqen ↗
+                </a>
+
+                <div className="mt-3">
+                  <LogoutButton />
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <section className="min-w-0 flex-1 px-6 py-6 lg:px-10">
+            {children}
+          </section>
+        </div>
+      </main>
+    </AdminGuard>
+  );
+}
+
+===== app\login\page.tsx =====
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { supabase } from "../../lib/supabase";
+
+export default function LoginPage() {
+  const router = useRouter();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const [loading, setLoading] = useState(false);
+
+  async function handleLogin(e: React.FormEvent) {
+    e.preventDefault();
+
+    if (!email || !password) {
+      alert("Shkruaj emailin dhe fjalëkalimin.");
+      return;
+    }
+
+    setLoading(true);
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    setLoading(false);
+
+    if (error) {
+      alert("Email ose fjalëkalim i pasaktë.");
+      return;
+    }
+
+    router.push("/admin");
+  }
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-gray-100 px-4">
+      <div className="w-full max-w-md">
+        <div className="mb-8 text-center">
+          <h1 className="text-5xl font-extrabold text-[#d41c3d]">
+            TEMPULLI
+          </h1>
+          <p className="mt-2 text-sm font-medium text-gray-600">
+            Hyr në panelin e administrimit
+          </p>
+        </div>
+
+        <form onSubmit={handleLogin} className="rounded-xl bg-white p-8 shadow">
+          <label className="mb-2 block text-sm font-bold text-black">
+            Email
+          </label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="email@tempulli.info"
+            className="mb-5 w-full rounded border p-3 text-black outline-none focus:border-[#d41c3d]"
+          />
+
+          <label className="mb-2 block text-sm font-bold text-black">
+            Fjalëkalimi
+          </label>
+          <div className="mb-5 flex rounded border focus-within:border-[#d41c3d]">
+            <input
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Shkruaj fjalëkalimin"
+              className="w-full rounded-l p-3 text-black outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              className="px-4 text-sm font-bold text-[#d41c3d]"
+            >
+              {showPassword ? "Fsheh" : "Shfaq"}
+            </button>
+          </div>
+
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+              />
+              Mbamë mend
+            </label>
+
+            <Link
+              href="/forgot-password"
+              className="text-sm font-bold text-[#d41c3d]"
+            >
+              Harrove fjalëkalimin?
+            </Link>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded bg-[#d41c3d] px-4 py-3 font-extrabold text-white disabled:opacity-60"
+          >
+            {loading ? "Duke hyrë..." : "Hyr"}
+          </button>
+        </form>
+
+        <div className="mt-6 text-center text-sm">
+          <Link href="/" className="font-bold text-gray-700">
+            ← Shko te Tempulli
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+===== lib\supabase.ts =====
+import { createClient } from "@supabase/supabase-js";
+
+export const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
+
+===== next.config.ts =====
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  /* config options here */
+};
+
+export default nextConfig;
+
+===== AUTHENTICATION PATTERNS =====
+C:\Projects\tempulli\app\admin\analytics\page.tsx:315 - MATCH
+C:\Projects\tempulli\app\admin\analytics-test\page.tsx:19 - MATCH
+C:\Projects\tempulli\app\admin\analytics-test\page.tsx:26 - MATCH
+C:\Projects\tempulli\app\admin\analytics-test\page.tsx:31 - MATCH
+C:\Projects\tempulli\app\admin\analytics-test\page.tsx:35 - MATCH
+C:\Projects\tempulli\app\admin\analytics-test\page.tsx:38 - MATCH
+C:\Projects\tempulli\app\admin\analytics-test\page.tsx:44 - MATCH
+C:\Projects\tempulli\app\login\page.tsx:27 - MATCH
+C:\Projects\tempulli\app\login\page.tsx:39 - MATCH
+C:\Projects\tempulli\components\AdminGuard.tsx:20 - MATCH
+C:\Projects\tempulli\components\AdminGuard.tsx:26 - MATCH
+C:\Projects\tempulli\components\AdminGuard.tsx:30 - MATCH
+C:\Projects\tempulli\components\AdminGuard.tsx:32 - MATCH
+C:\Projects\tempulli\components\AdminGuard.tsx:41 - MATCH
+C:\Projects\tempulli\components\AdminGuard.tsx:48 - MATCH
+C:\Projects\tempulli\components\AdminGuard.tsx:51 - MATCH
+C:\Projects\tempulli\components\DiscoverFeed.tsx:173 - MATCH
+C:\Projects\tempulli\components\DiscoverFeed.tsx:183 - MATCH
+C:\Projects\tempulli\components\DiscoverFeed.tsx:269 - MATCH
+C:\Projects\tempulli\components\DiscoverFeed.tsx:332 - MATCH
+C:\Projects\tempulli\components\Header.tsx:140 - MATCH
+C:\Projects\tempulli\components\LogoutButton.tsx:10 - MATCH
+C:\Projects\tempulli\components\LogoutButton.tsx:11 - MATCH
+C:\Projects\tempulli\components\PreferencesProvider.tsx:38 - MATCH
+C:\Projects\tempulli\components\PreferencesProvider.tsx:41 - MATCH
+C:\Projects\tempulli\components\PreferencesProvider.tsx:70 - MATCH
+C:\Projects\tempulli\components\PreferencesProvider.tsx:80 - MATCH
+C:\Projects\tempulli\components\TopBar.tsx:175 - MATCH
+C:\Projects\tempulli\components\TopBar.tsx:194 - MATCH
+C:\Projects\tempulli\components\TrackPageView.tsx:30 - MATCH
+C:\Projects\tempulli\components\TrackPageView.tsx:34 - MATCH
+C:\Projects\tempulli\components\TrackPageView.tsx:40 - MATCH
+C:\Projects\tempulli\components\TrackPageView.tsx:43 - MATCH
+C:\Projects\tempulli\components\TrackPageView.tsx:45 - MATCH
+C:\Projects\tempulli\components\TrackPageView.tsx:57 - MATCH
+C:\Projects\tempulli\components\TrackPageView.tsx:58 - MATCH
+C:\Projects\tempulli\components\TrackPageView.tsx:64 - MATCH
+C:\Projects\tempulli\components\TrackPageView.tsx:259 - MATCH

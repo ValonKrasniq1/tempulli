@@ -17,6 +17,9 @@ type Post = {
   is_featured?: boolean;
   is_sidebar?: boolean;
   is_breaking?: boolean;
+  author_name?: string | null;
+  is_sponsored?: boolean;
+  sponsor_name?: string | null;
   created_at?: string;
 };
 
@@ -71,6 +74,9 @@ export default function AdminPage() {
   const [isFeatured, setIsFeatured] = useState(false);
   const [isSidebar, setIsSidebar] = useState(false);
   const [isBreaking, setIsBreaking] = useState(false);
+  const [authorName, setAuthorName] = useState("");
+  const [isSponsored, setIsSponsored] = useState(false);
+  const [sponsorName, setSponsorName] = useState("");
   const [editingPost, setEditingPost] = useState<Post | null>(null);
 
   const [posts, setPosts] = useState<Post[]>([]);
@@ -175,6 +181,9 @@ export default function AdminPage() {
     setIsFeatured(false);
     setIsSidebar(false);
     setIsBreaking(false);
+    setAuthorName("");
+    setIsSponsored(false);
+    setSponsorName("");
     setEditingPost(null);
   }
 
@@ -187,9 +196,14 @@ export default function AdminPage() {
     setLoading(true);
     const imageUrl = await uploadImage();
 
+    // Linku duhet te jete unik: nese ekziston, shto nje numer ne fund
+    let slug = createSlug(title);
+    const { data: same } = await supabase.from("posts").select("id").eq("slug", slug).limit(1);
+    if (same && same.length) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
+
     const { error } = await supabase.from("posts").insert({
       title,
-      slug: createSlug(title),
+      slug,
       category,
       subcategory,
       lead,
@@ -199,6 +213,9 @@ export default function AdminPage() {
       is_featured: isFeatured,
       is_sidebar: isSidebar,
       is_breaking: isBreaking,
+      author_name: authorName.trim() || null,
+      is_sponsored: isSponsored,
+      sponsor_name: isSponsored ? sponsorName.trim() || null : null,
     });
 
     setLoading(false);
@@ -229,7 +246,6 @@ export default function AdminPage() {
       .from("posts")
       .update({
         title,
-        slug: createSlug(title),
         category,
         subcategory,
         lead,
@@ -238,6 +254,10 @@ export default function AdminPage() {
         is_featured: isFeatured,
         is_sidebar: isSidebar,
         is_breaking: isBreaking,
+        author_name: authorName.trim() || null,
+        is_sponsored: isSponsored,
+        sponsor_name: isSponsored ? sponsorName.trim() || null : null,
+        updated_at: new Date().toISOString(),
       })
       .eq("id", editingPost.id);
 
@@ -263,6 +283,9 @@ export default function AdminPage() {
     setIsFeatured(!!post.is_featured);
     setIsSidebar(!!post.is_sidebar);
     setIsBreaking(!!post.is_breaking);
+    setAuthorName(post.author_name || "");
+    setIsSponsored(!!post.is_sponsored);
+    setSponsorName(post.sponsor_name || "");
     setImageFile(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -422,6 +445,13 @@ export default function AdminPage() {
               className="w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]"
             />
 
+            <input
+              value={authorName}
+              onChange={(e) => setAuthorName(e.target.value)}
+              placeholder="Autori (p.sh. Emri Mbiemri) – bosh = Redaksia Tempulli"
+              className="w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]"
+            />
+
             <div className="grid gap-4 md:grid-cols-2">
               <select
                 value={category}
@@ -516,6 +546,24 @@ export default function AdminPage() {
                   />
                   Shfaq si Breaking News
                 </label>
+
+                <label className="flex items-center gap-3 text-sm font-bold text-black">
+                  <input
+                    type="checkbox"
+                    checked={isSponsored}
+                    onChange={(e) => setIsSponsored(e.target.checked)}
+                  />
+                  Artikull i sponsorizuar (me pagesë)
+                </label>
+
+                {isSponsored && (
+                  <input
+                    value={sponsorName}
+                    onChange={(e) => setSponsorName(e.target.value)}
+                    placeholder="Emri i sponsorit (p.sh. Studio Foto Fari)"
+                    className="w-full rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-black outline-none"
+                  />
+                )}
               </div>
             </div>
 

@@ -1,0 +1,167 @@
+"use client";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { supabase } from "../../../lib/supabase";
+
+type Listing = {
+  id: string;
+  kind: "jobs" | "market";
+  title: string;
+  description: string;
+  category: string;
+  city: string;
+  price: number | null;
+  contact_phone: string;
+  image_paths: string[];
+  status: "pending" | "approved" | "rejected";
+  created_at: string;
+};
+type Status = "all" | Listing["status"];
+type Kind = "all" | Listing["kind"];
+
+export default function AdminShpalljet() {
+  const [items, setItems] = useState<Listing[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [status, setStatus] = useState<Status>("pending");
+  const [kind, setKind] = useState<Kind>("all");
+  const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError || auth.user?.app_metadata?.role !== "admin") {
+        setAuthorized(false);
+        setItems([]);
+        throw new Error("Qasja lejohet vetëm për administratorin.");
+      }
+      setAuthorized(true);
+      const { data, error: dbError } = await supabase
+        .from("marketplace_listings")
+        .select("id,kind,title,description,category,city,price,contact_phone,image_paths,status,created_at")
+        .order("created_at", { ascending: false })
+        .limit(500);
+      if (dbError) throw dbError;
+      setItems((data ?? []) as Listing[]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gabim gjatë ngarkimit.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const counts = useMemo(() => ({
+    all: items.length,
+    pending: items.filter(x => x.status === "pending").length,
+    approved: items.filter(x => x.status === "approved").length,
+    rejected: items.filter(x => x.status === "rejected").length,
+  }), [items]);
+
+  const filtered = useMemo(() => items.filter(x => {
+    if (status !== "all" && x.status !== status) return false;
+    if (kind !== "all" && x.kind !== kind) return false;
+    const q = query.trim().toLowerCase();
+    return !q || [x.title, x.description, x.category, x.city, x.contact_phone]
+      .some(s => s.toLowerCase().includes(q));
+  }), [items, status, kind, query]);
+
+  async function updateStatus(item: Listing, next: "approved" | "rejected") {
+    if (busyId || !authorized) return;
+    if (!window.confirm(`${next === "approved" ? "Mirato" : "Refuzo"} shpalljen “${item.title}”?`)) return;
+    setBusyId(item.id); setError(""); setNotice("");
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      if (auth.user?.app_metadata?.role !== "admin") throw new Error("Sesioni admin ka skaduar.");
+      const { data, error: dbError } = await supabase.from("marketplace_listings")
+        .update({ status: next, updated_at: new Date().toISOString() })
+        .eq("id", item.id).select("id,status").single();
+      if (dbError) throw dbError;
+      if (!data) throw new Error("Ndryshimi nuk u konfirmua.");
+      setItems(current => current.map(x => x.id === item.id ? { ...x, status: next } : x));
+      setNotice(next === "approved" ? "Shpallja u miratua." : "Shpallja u refuzua.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Veprimi dështoi."); }
+    finally { setBusyId(null); }
+  }
+
+  async function remove(item: Listing) {
+    if (busyId || !authorized) return;
+    if (!window.confirm(`Fshije përgjithmonë shpalljen “${item.title}”?`)) return;
+    setBusyId(item.id); setError(""); setNotice("");
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      if (auth.user?.app_metadata?.role !== "admin") throw new Error("Sesioni admin ka skaduar.");
+      const { data, error: dbError } = await supabase.from("marketplace_listings")
+        .delete().eq("id", item.id).select("id").single();
+      if (dbError) throw dbError;
+      if (!data) throw new Error("Fshirja nuk u konfirmua.");
+      setItems(current => current.filter(x => x.id !== item.id));
+      setNotice("Shpallja u fshi.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Fshirja dështoi."); }
+    finally { setBusyId(null); }
+  }
+
+  const labels = { pending: "Në pritje", approved: "Publikuar", rejected: "Refuzuar" };
+  return <div className="space-y-6 pb-12">
+    <div className="flex flex-wrap items-start justify-between gap-4">
+      <div><p className="text-xs font-bold uppercase tracking-widest text-gray-500">TEMPULLI CMS</p>
+        <h1 className="mt-2 text-3xl font-extrabold text-[#d41c3d]">Shpalljet</h1>
+        <p className="mt-2 text-sm text-gray-500">Menaxhimi i ofertave të punës dhe shpalljeve Shit-Bli.</p>
+      </div>
+      <button onClick={() => void load()} disabled={loading || !!busyId} className="rounded-xl border bg-white px-5 py-3 text-sm font-bold disabled:opacity-50">â†» Rifresko</button>
+    </div>
+    {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
+    {notice && <p role="status" className="rounded-xl bg-green-50 p-4 text-sm text-green-700">{notice}</p>}
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      {([ ["all", "Gjithsej", counts.all], ["pending", "Në pritje", counts.pending], ["approved", "Publikuar", counts.approved], ["rejected", "Refuzuar", counts.rejected] ] as const).map(([key,label,count]) =>
+        <button key={key} onClick={() => setStatus(key)} className={`rounded-2xl border bg-white p-5 text-left ${status === key ? "border-[#d41c3d] ring-1 ring-[#d41c3d]" : "border-gray-200"}`}>
+          <p className="text-xs font-bold text-gray-500">{label}</p><p className="mt-2 text-3xl font-extrabold">{count}</p>
+        </button>)}
+    </div>
+    <div className="flex flex-wrap gap-3 rounded-2xl border bg-white p-4">
+      <input type="search" placeholder="Kërko shpallje..." value={query} onChange={e => setQuery(e.target.value)} className="min-w-0 flex-1 rounded-xl border px-4 py-3 text-sm" />
+      <select value={kind} onChange={e => setKind(e.target.value as Kind)} className="rounded-xl border px-4 py-3 text-sm">
+        <option value="all">Punë dhe Shit-Bli</option><option value="jobs">Vetëm Punë</option><option value="market">Vetëm Shit-Bli</option>
+      </select>
+    </div>
+    {loading ? <div className="rounded-2xl bg-white p-12 text-center">Duke ngarkuar...</div>
+      : !authorized ? <div className="rounded-2xl bg-white p-12 text-center">Nuk ke qasje.</div>
+      : filtered.length === 0 ? <div className="rounded-2xl bg-white p-12 text-center text-gray-500">Nuk ka shpallje për këtë filtër.</div>
+      : <div className="space-y-4">{filtered.map(item => <article key={item.id} className="rounded-2xl border bg-white p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="mb-2 flex flex-wrap gap-2 text-xs font-extrabold">
+              <span className="rounded-full bg-gray-100 px-3 py-1">{item.kind === "jobs" ? "PUNË" : "SHIT-BLI"}</span>
+              <span className="rounded-full bg-amber-50 px-3 py-1 text-amber-700">{labels[item.status]}</span>
+            </div>
+            <h2 className="break-words text-xl font-extrabold">{item.title}</h2>
+            <p className="mt-2 text-sm text-gray-500">{item.category} · {item.city} · {new Date(item.created_at).toLocaleDateString("sq-AL")}</p>
+            {item.price !== null && <p className="mt-2 font-bold text-[#d41c3d]">{Number(item.price).toLocaleString("de-DE")} â‚¬</p>}
+          </div>
+          <button onClick={() => setExpanded(expanded === item.id ? null : item.id)} className="rounded-xl border px-4 py-2 text-sm font-bold">{expanded === item.id ? "Mbyll" : "Detajet"}</button>
+        </div>
+        {expanded === item.id && <div className="mt-4 space-y-3 border-t pt-4">
+          <p className="whitespace-pre-wrap break-words text-sm leading-7">{item.description}</p>
+          <p className="text-sm"><strong>Kontakt:</strong> {item.contact_phone}</p>
+          {item.image_paths?.map(path => {
+            const { data } = supabase.storage.from("marketplace-images").getPublicUrl(path);
+            return <a key={path} href={data.publicUrl} target="_blank" rel="noopener noreferrer" className="mr-4 inline-block text-sm font-bold text-[#d41c3d] underline">Shiko fotografinë</a>;
+          })}
+        </div>}
+        <div className="mt-5 flex flex-wrap gap-2 border-t pt-4">
+          {item.status !== "approved" && <button disabled={!!busyId} onClick={() => void updateStatus(item,"approved")} className="rounded-xl bg-green-700 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">âœ“ Mirato</button>}
+          {item.status !== "rejected" && <button disabled={!!busyId} onClick={() => void updateStatus(item,"rejected")} className="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">Refuzo</button>}
+          <button disabled={!!busyId} onClick={() => void remove(item)} className="rounded-xl border border-red-200 px-5 py-2.5 text-sm font-bold text-red-600 disabled:opacity-50">Fshij</button>
+          {item.status === "approved" && <Link href={`/shpallje/${item.id}`} target="_blank" className="rounded-xl border px-5 py-2.5 text-sm font-bold">Shiko publikimin â†—</Link>}
+        </div>
+      </article>)}</div>}
+    <p className="text-xs text-gray-500">Shfaqen maksimumi 500 shpallje. Fshirja e shpalljes nuk i fshin automatikisht fotografitë nga Storage.</p>
+  </div>;
+}

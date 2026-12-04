@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -893,7 +893,7 @@ export default function DiscoverFeed({
                   : t("Nuk ka lajme në këtë kategori.", "No articles in this category.")}
               </div>
             ) : view === "grid" ? (
-  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 xl:auto-rows-[300px]">
+  <div className="grid grid-cols-2 items-start gap-2.5 sm:gap-4 xl:grid-cols-3 xl:auto-rows-[300px]">
     {filteredArticles.map((article, index) => (
       <article
         key={article.id}
@@ -904,7 +904,7 @@ export default function DiscoverFeed({
           onClick={() => changeView("feed", index)}
           className="relative block w-full flex-1 min-h-0 text-left"
         >
-          <div className={`relative overflow-hidden bg-[#15171b] ${true ? (index === 0 ? "h-[340px] sm:h-[550px]" : "h-[250px]") : "aspect-[4/3]"}`}>
+          <div className={`relative overflow-hidden bg-[#15171b] ${true ? (index === 0 ? "h-[260px] sm:h-[550px]" : "h-[205px] sm:h-[250px]") : "aspect-[4/3]"}`}>
             {article.image_url ? (
               <img
                 src={article.image_url}
@@ -977,14 +977,14 @@ export default function DiscoverFeed({
   <div ref={feedRef}
                 tabIndex={0}
                 aria-label="Rrjedha e lajmeve Discover"
-                className="h-[calc(100dvh-260px)] min-h-[340px] max-h-[760px] snap-y snap-mandatory overflow-y-auto overscroll-contain outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:h-[calc(100dvh-240px)] lg:min-h-[400px]"
+                className="h-[calc(100dvh-190px)] min-h-[420px] max-h-none snap-y snap-mandatory overflow-y-auto overscroll-contain outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:h-[calc(100dvh-240px)] lg:min-h-[400px]"
               >
 
                 {filteredArticles.map((article) => (
                   <div
                     key={article.id}
                     data-discover-card
-                    className="flex h-full shrink-0 snap-start snap-always pb-3"
+                    className="flex h-full shrink-0 snap-start snap-always pb-1 sm:pb-3"
                   >
 
                     <article className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">

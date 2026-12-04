@@ -1,0 +1,243 @@
+/* =====================================================================
+   TEMPULLI – Pamja e BARDHE (light), me ngjyra te buta "letre".
+   Default eshte e zeza. Aktivizohet me <html data-mode="light"> (butoni ne meny).
+   Paneli admin (.tp-admin) nuk preket.
+   ===================================================================== */
+
+html[data-mode="light"] { color-scheme: light; }
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)),
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) main {
+  background-color: #f7f6f3 !important;
+  color: #1d1d1f;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#0B0D0F\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#0b0e10\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#111315\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#151515\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#15171b\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#0c0d0e\] {
+  background-color: #f7f6f3;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#0d1936\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#101e3d\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#101d3c\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#172447\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#202124\] {
+  background-color: #efede8;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#17284b\] {
+  background-color: #e4e2dc;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#151a22\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#202326\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#25282e\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#17191b\] {
+  background-color: #ffffff;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-white\/5,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-white\/10 {
+  background-color: rgba(0,0,0,0.04);
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/20 {
+  background-color: rgba(0,0,0,0.03);
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:bg-white\/10:hover,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:bg-white\/20:hover {
+  background-color: rgba(0,0,0,0.06);
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-\[\#f5f5f5\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-\[\#e2e2e2\] {
+  color: #1d1d1f;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/80,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/75 {
+  color: #3f4147;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/60,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/50 {
+  color: #6b6e76;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/40,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/30,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/25 {
+  color: #8a8d94;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-\[\#b9c6df\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-\[\#d5dff0\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-\[\#c7d3e9\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-\[\#b7c3dc\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-\[\#D8DADD\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-\[\#d1d5db\] {
+  color: #3f4147;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-\[\#aebbd3\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-\[\#899ab8\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-\[\#A6ABB3\] {
+  color: #6b6e76;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-\[\#f04b68\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-\[\#f25b76\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-\[\#ff8096\],
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-\[\#D41C3D\] {
+  color: #C8102E;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:text-\[\#ff647e\]:hover,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:text-\[\#f04b68\]:hover,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:text-\[\#D41C3D\]:hover {
+  color: #C8102E;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:text-white:hover {
+  color: #1d1d1f;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .border-white\/10,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .border-white\/15 {
+  border-color: rgba(0,0,0,0.09);
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .border-white\/20,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .border-white\/50 {
+  border-color: rgba(0,0,0,0.16);
+}
+
+/* Teksti mbi butona te kuq dhe mbi foto/video mbetet i bardhe */
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#D41C3D\].text-white, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#D41C3D\] .text-white,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#D41C3D\].text-white\/80, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#D41C3D\] .text-white\/80,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#D41C3D\].text-white\/60, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#D41C3D\] .text-white\/60,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#d41c3d\].text-white, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#d41c3d\] .text-white,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#d41c3d\].text-white\/80, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#d41c3d\] .text-white\/80,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#d41c3d\].text-white\/60, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#d41c3d\] .text-white\/60,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#ff4058\].text-white, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#ff4058\] .text-white,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#ff4058\].text-white\/80, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#ff4058\] .text-white\/80,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#ff4058\].text-white\/60, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#ff4058\] .text-white\/60,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black.text-white, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black .text-white,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black.text-white\/80, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black .text-white\/80,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black.text-white\/60, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black .text-white\/60,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/70.text-white, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/70 .text-white,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/70.text-white\/80, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/70 .text-white\/80,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/70.text-white\/60, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/70 .text-white\/60,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/85.text-white, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/85 .text-white,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/85.text-white\/80, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/85 .text-white\/80,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/85.text-white\/60, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/85 .text-white\/60,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/55.text-white, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/55 .text-white,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/55.text-white\/80, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/55 .text-white\/80,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/55.text-white\/60, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/55 .text-white\/60,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .from-black\/90.text-white, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .from-black\/90 .text-white,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .from-black\/90.text-white\/80, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .from-black\/90 .text-white\/80,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .from-black\/90.text-white\/60, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .from-black\/90 .text-white\/60,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:bg-\[\#D41C3D\].text-white, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:bg-\[\#D41C3D\] .text-white,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:bg-\[\#D41C3D\].text-white\/80, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:bg-\[\#D41C3D\] .text-white\/80,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:bg-\[\#D41C3D\].text-white\/60, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:bg-\[\#D41C3D\] .text-white\/60 {
+  color: #ffffff;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#D41C3D\]:hover, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:bg-\[\#D41C3D\]:hover { color: #ffffff; }
+
+/* Opsionet e qytetit te motit */
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) select option { background-color: #ffffff; color: #1d1d1f; }
+
+
+/* Nuancat shtese te tekstit (shtuar me vone) */
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/95,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/90,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/85 {
+  color: #1d1d1f;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/70,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/65 {
+  color: #3f4147;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/45,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/35,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/20 {
+  color: #8a8d94;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:bg-white\/5:hover,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:bg-white\/15:hover {
+  background-color: rgba(0,0,0,0.05);
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-white\/15,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-white\/20 {
+  background-color: rgba(0,0,0,0.08);
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .border-white\/5,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .border-white\/25,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .border-white\/30 {
+  border-color: rgba(0,0,0,0.12);
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .hover\:text-\[\#f04b68\]:hover {
+  color: #C8102E;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#D41C3D\] .text-white\/90, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#D41C3D\].text-white\/90,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#D41C3D\] .text-white\/70, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-\[\#D41C3D\].text-white\/70,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black .text-white\/90, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black.text-white\/90,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black .text-white\/70, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black.text-white\/70,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/55 .text-white\/90, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/55.text-white\/90,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/55 .text-white\/70, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/55.text-white\/70,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/70 .text-white\/90, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/70.text-white\/90,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/70 .text-white\/70, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .bg-black\/70.text-white\/70,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .from-black\/90 .text-white\/90, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .from-black\/90.text-white\/90,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .from-black\/90 .text-white\/70, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .from-black\/90.text-white\/70 {
+  color: #ffffff;
+}
+
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/55 { color: #6b6e76; }
+
+
+/* =====================================================================
+   RREGULLA TE PERGJITHSHME per pamjen e bardhe.
+   Mbulojne CDO ngjyre te erret/te celet qe mund te shtohet ne te ardhmen
+   (faqet Pune, Shit-Bli, Video, Feed, Llogaria...). Kane prioritet te ulet
+   (:where), keshtu qe rregullat specifike me lart fitojne gjithmone.
+   ===================================================================== */
+
+/* Sfondet e erreta -> leter / karta te bardha */
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="bg-[#0"]) { background-color: #f7f6f3; }
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="bg-[#1"]) { background-color: #ffffff; }
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="bg-[#2"], [class*="bg-[#3"]) { background-color: #efede8; }
+
+/* Gradientet e erreta */
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"]) { --tw-gradient-from: #f2f0eb; }
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="to-[#0"], [class*="to-[#1"], [class*="to-[#2"]) { --tw-gradient-to: #f7f6f3; }
+
+/* Kufijte e erret -> kufij te lehte */
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="border-[#2"], [class*="border-[#3"], [class*="border-[#4"], [class*="border-[#5"], [class*="border-[#1"]) { border-color: rgba(0,0,0,0.12); }
+
+/* Tekstet e celeta (gri / blu te zbehte) -> gri te erret */
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="text-[#9"], [class*="text-[#a"], [class*="text-[#A"], [class*="text-[#b"], [class*="text-[#B"], [class*="text-[#c"], [class*="text-[#C"], [class*="text-[#d"], [class*="text-[#D8"], [class*="text-[#e"], [class*="text-[#E"]) { color: #464a52; }
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="text-gray-100"], [class*="text-gray-200"], [class*="text-gray-300"]) { color: #4a4d55; }
+
+/* Roze te celet -> e kuqja e Tempullit (lexohet me mire ne te bardhe) */
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="text-[#F4"], [class*="text-[#f4"], [class*="text-[#F2"], [class*="text-[#f2"], [class*="text-[#FF6"], [class*="text-[#ff6"], [class*="text-[#ff8"], [class*="text-[#FF8"], [class*="text-[#F43"]) { color: #C8102E; }
+
+/* Placeholder-at ne fushat e kerkimit */
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) input::placeholder, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) textarea::placeholder { color: rgba(17,17,17,0.45); }
+
+/* Teksti i bardhe mbi foto, video dhe butona te kuq/te gjelber MBETET i bardhe */
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="bg-black"], [class*="from-black"], [class*="via-black"], [class*="bg-[#D41C3D]"], [class*="bg-[#d41c3d]"], [class*="bg-[#288"], [class*="bg-[#ff4058]"]) :where(.text-white, [class*="text-white/"]),
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="bg-black"], [class*="bg-[#D41C3D]"], [class*="bg-[#d41c3d]"], [class*="bg-[#288"]):where(.text-white, [class*="text-white/"]) { color: #ffffff !important; }

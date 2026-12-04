@@ -1,11 +1,11 @@
-
-"use client";
+﻿"use client";
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
 const HEARTBEAT_INTERVAL = 30_000;
+const SESSION_TIMEOUT = 30 * 60 * 1000;
 
 const EXCLUDED_PATHS =
   /^\/(admin|login|register|account|api|forgot-password|reset-password)(\/|$)/;
@@ -13,7 +13,20 @@ const EXCLUDED_PATHS =
 const TECH_PATHS =
   /^\/subcategory\/(teknologji|telefona|lojera)(\/|$)/;
 
-function getVisitorId() {
+type TrafficData = {
+  referrer: string | null;
+  traffic_source: string;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+};
+
+type LocationData = {
+  country: string | null;
+  city: string | null;
+};
+
+function getVisitorId(): string {
   let id = localStorage.getItem("visitor_id");
 
   if (!id) {
@@ -24,16 +37,44 @@ function getVisitorId() {
   return id;
 }
 
-function getDeviceType() {
+function getSessionId(): string {
+  const now = Date.now();
+
+  const storedId = sessionStorage.getItem("tempulli_session_id");
+  const lastActivity = Number(
+    sessionStorage.getItem("tempulli_last_activity") || "0"
+  );
+
+  const expired =
+    !lastActivity ||
+    now - lastActivity > SESSION_TIMEOUT ||
+    now < lastActivity;
+
+  const id = !storedId || expired
+    ? crypto.randomUUID()
+    : storedId;
+
+  sessionStorage.setItem("tempulli_session_id", id);
+  sessionStorage.setItem("tempulli_last_activity", String(now));
+
+  return id;
+}
+
+function refreshSessionActivity() {
+  sessionStorage.setItem(
+    "tempulli_last_activity",
+    String(Date.now())
+  );
+}
+
+function getDeviceType(): string {
   const ua = navigator.userAgent;
 
   if (
     /iPad|Tablet|PlayBook/i.test(ua) ||
     (/Android/i.test(ua) && !/Mobile/i.test(ua)) ||
-    (
-      navigator.platform === "MacIntel" &&
-      navigator.maxTouchPoints > 1
-    )
+    (navigator.platform === "MacIntel" &&
+      navigator.maxTouchPoints > 1)
   ) {
     return "tablet";
   }
@@ -45,7 +86,7 @@ function getDeviceType() {
   return "desktop";
 }
 
-function getBrowser() {
+function getBrowser(): string {
   const ua = navigator.userAgent;
 
   if (/FBAN|FBAV|FB_IAB/i.test(ua)) return "Facebook";
@@ -61,7 +102,7 @@ function getBrowser() {
   return "Other";
 }
 
-function getOperatingSystem() {
+function getOperatingSystem(): string {
   const ua = navigator.userAgent;
 
   if (/Windows Phone/i.test(ua)) return "Windows Phone";
@@ -69,10 +110,8 @@ function getOperatingSystem() {
 
   if (
     /iPhone|iPad|iPod/i.test(ua) ||
-    (
-      navigator.platform === "MacIntel" &&
-      navigator.maxTouchPoints > 1
-    )
+    (navigator.platform === "MacIntel" &&
+      navigator.maxTouchPoints > 1)
   ) {
     return "iOS / iPadOS";
   }
@@ -85,14 +124,17 @@ function getOperatingSystem() {
   return "Other";
 }
 
-function getTrafficData() {
-  const params = new URLSearchParams(
-    window.location.search
-  );
+function getTrafficData(): TrafficData {
+  const params = new URLSearchParams(window.location.search);
 
-  const utmSource = params.get("utm_source")?.slice(0, 150) || null;
-  const utmMedium = params.get("utm_medium")?.slice(0, 150) || null;
-  const utmCampaign = params.get("utm_campaign")?.slice(0, 150) || null;
+  const utmSource =
+    params.get("utm_source")?.slice(0, 150) || null;
+
+  const utmMedium =
+    params.get("utm_medium")?.slice(0, 150) || null;
+
+  const utmCampaign =
+    params.get("utm_campaign")?.slice(0, 150) || null;
 
   let referrer: string | null = null;
   let domain = "";
@@ -100,11 +142,12 @@ function getTrafficData() {
   try {
     if (document.referrer) {
       const url = new URL(document.referrer);
-
       referrer = url.origin;
       domain = url.hostname.toLowerCase();
     }
-  } catch {}
+  } catch {
+    // Referrer i pavlefshëm.
+  }
 
   let trafficSource = "Direct";
 
@@ -152,42 +195,68 @@ function getTrafficData() {
   };
 }
 
-function isExcludedHost() {
+function isExcludedHost(): boolean {
   return ![
     "tempulli.info",
     "www.tempulli.info",
   ].includes(window.location.hostname);
 }
 
+function normalize(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+async function getVisitorLocation(): Promise<LocationData> {
+  try {
+    const response = await fetch("/api/visitor-location", {
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      return { country: null, city: null };
+    }
+
+    const data = await response.json();
+
+    return {
+      country:
+        typeof data.country === "string"
+          ? data.country.slice(0, 100)
+          : null,
+      city:
+        typeof data.city === "string"
+          ? data.city.slice(0, 150)
+          : null,
+    };
+  } catch {
+    return { country: null, city: null };
+  }
+}
+
 export default function TrackPageView() {
   const pathname = usePathname();
 
-  const sessionId = useRef<string | null>(null);
   const lastTrackedPath = useRef<string | null>(null);
-
-  const trafficData = useRef<
-    ReturnType<typeof getTrafficData> | null
-  >(null);
+  const trafficData = useRef<TrafficData | null>(null);
 
   useEffect(() => {
     if (!pathname) return;
 
-    if (
-      isExcludedHost() ||
-      EXCLUDED_PATHS.test(pathname)
-    ) {
+    if (isExcludedHost() || EXCLUDED_PATHS.test(pathname)) {
       lastTrackedPath.current = null;
       return;
     }
 
     let visitorId: string;
+    let sessionId: string;
 
     try {
       visitorId = getVisitorId();
-
-      if (!sessionId.current) {
-        sessionId.current = crypto.randomUUID();
-      }
+      sessionId = getSessionId();
 
       if (!trafficData.current) {
         trafficData.current = getTrafficData();
@@ -196,30 +265,19 @@ export default function TrackPageView() {
       return;
     }
 
-    const currentSession = sessionId.current;
     const currentTraffic = trafficData.current;
-
-    let cancelled = false;
-    let heartbeatRunning = false;
-    let initialized = false;
-
     const deviceType = getDeviceType();
     const browser = getBrowser();
     const operatingSystem = getOperatingSystem();
 
-    let pageTitle =
-      pathname === "/" ? "Ballina" : pathname;
+    let cancelled = false;
+    let initialized = false;
+    let heartbeatRunning = false;
+
+    let pageTitle = pathname === "/" ? "Ballina" : pathname;
 
     let platform: "info" | "tech" =
       TECH_PATHS.test(pathname) ? "tech" : "info";
-
-    function normalize(value: string) {
-      return value
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .trim();
-    }
 
     async function resolvePage() {
       const articleSlug = pathname.startsWith("/article/")
@@ -237,17 +295,15 @@ export default function TrackPageView() {
         if (data) {
           pageTitle = data.title;
 
-          const category = normalize(
-            data.category || ""
-          );
-
+          const category = normalize(data.category || "");
           const subcategory = normalize(
             data.subcategory || ""
           );
 
           if (
-            ["teknologji", "telefona", "lojera"]
-              .includes(subcategory) ||
+            ["teknologji", "telefona", "lojera"].includes(
+              subcategory
+            ) ||
             category === "teknologji"
           ) {
             platform = "tech";
@@ -260,10 +316,8 @@ export default function TrackPageView() {
       } else if (pathname !== "/") {
         try {
           pageTitle = decodeURIComponent(
-            pathname
-              .split("/")
-              .filter(Boolean)
-              .pop() || pathname
+            pathname.split("/").filter(Boolean).pop() ||
+              pathname
           ).replace(/-/g, " ");
         } catch {
           pageTitle = pathname;
@@ -284,12 +338,21 @@ export default function TrackPageView() {
       lastTrackedPath.current = pathname;
 
       try {
+        const location = await getVisitorLocation();
+
+        if (cancelled) {
+          if (lastTrackedPath.current === pathname) {
+            lastTrackedPath.current = null;
+          }
+          return;
+        }
+
         const { error } = await supabase
           .from("page_views")
           .insert({
             path: pathname,
             visitor_id: visitorId,
-            session_id: currentSession,
+            session_id: sessionId,
             page_title: pageTitle,
             platform,
             device_type: deviceType,
@@ -297,32 +360,26 @@ export default function TrackPageView() {
             operating_system: operatingSystem,
             referrer: currentTraffic?.referrer ?? null,
             traffic_source:
-              currentTraffic?.traffic_source ?? "Unknown",
+              currentTraffic?.traffic_source ?? "Direct",
             utm_source: currentTraffic?.utm_source ?? null,
             utm_medium: currentTraffic?.utm_medium ?? null,
-            utm_campaign: currentTraffic?.utm_campaign ?? null,
+            utm_campaign:
+              currentTraffic?.utm_campaign ?? null,
+            country: location.country,
+            city: location.city,
           });
 
         if (error) {
-          console.error(
-            "Page view error:",
-            error.message
-          );
+          console.error("Page view error:", error.message);
 
-          if (
-            !cancelled &&
-            lastTrackedPath.current === pathname
-          ) {
+          if (lastTrackedPath.current === pathname) {
             lastTrackedPath.current = null;
           }
         }
       } catch (error) {
         console.error("Tracking error:", error);
 
-        if (
-          !cancelled &&
-          lastTrackedPath.current === pathname
-        ) {
+        if (lastTrackedPath.current === pathname) {
           lastTrackedPath.current = null;
         }
       }
@@ -333,8 +390,7 @@ export default function TrackPageView() {
         cancelled ||
         !initialized ||
         heartbeatRunning ||
-        document.visibilityState !== "visible" ||
-        !currentSession
+        document.visibilityState !== "visible"
       ) {
         return;
       }
@@ -342,10 +398,12 @@ export default function TrackPageView() {
       heartbeatRunning = true;
 
       try {
+        refreshSessionActivity();
+
         const { error } = await supabase.rpc(
           "track_live_visitor",
           {
-            p_session_id: currentSession,
+            p_session_id: sessionId,
             p_visitor_id: visitorId,
             p_path: pathname,
             p_page_title: pageTitle,
@@ -361,10 +419,7 @@ export default function TrackPageView() {
           );
         }
       } catch (error) {
-        console.error(
-          "Live tracking error:",
-          error
-        );
+        console.error("Live tracking error:", error);
       } finally {
         heartbeatRunning = false;
       }
@@ -374,10 +429,7 @@ export default function TrackPageView() {
       try {
         await resolvePage();
       } catch (error) {
-        console.error(
-          "Page information error:",
-          error
-        );
+        console.error("Page information error:", error);
       }
 
       if (cancelled) return;
@@ -410,7 +462,6 @@ export default function TrackPageView() {
 
     return () => {
       cancelled = true;
-
       window.clearInterval(interval);
 
       document.removeEventListener(

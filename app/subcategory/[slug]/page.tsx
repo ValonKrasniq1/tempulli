@@ -1,7 +1,7 @@
+import EditorialNav from "../../../components/EditorialNav";
+import MobileDiscoverFeed from "../../../components/MobileDiscoverFeed";
 
 import Link from "next/link";
-import TopBar from "../../../components/TopBar";
-import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
 import DiscoverFeed from "../../../components/DiscoverFeed";
 import { supabase } from "../../../lib/supabase";
@@ -46,7 +46,7 @@ export default async function SubcategoryPage({ params }: Props) {
   const { slug } = await params;
 
   if (slug === "teknologji") {
-    return <DiscoverFeed brand="tech" />;
+    return <><MobileDiscoverFeed brand="tech" /><div className="hidden lg:block"><DiscoverFeed brand="tech" /></div></>;
   }
 
   const subcategory = subcategoryMap[slug] || slug;
@@ -60,8 +60,7 @@ export default async function SubcategoryPage({ params }: Props) {
 
   return (
     <main className="min-h-screen bg-white">
-      <TopBar />
-      <Header />
+      <EditorialNav />
 
       <section className="mx-auto max-w-7xl px-4 py-10">
         <h1 className="mb-8 border-b pb-4 text-4xl font-bold text-black">
@@ -105,3 +104,4 @@ export default async function SubcategoryPage({ params }: Props) {
     </main>
   );
 }
+

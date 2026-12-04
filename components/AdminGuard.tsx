@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -14,12 +14,17 @@ export default function AdminGuard({
 
   useEffect(() => {
     let active = true;
+    let verification = 0;
 
     async function checkUser() {
+      const currentVerification = ++verification;
+
       try {
         const { data, error } = await supabase.auth.getUser();
 
-        if (!active) return;
+        if (!active || currentVerification !== verification) {
+          return;
+        }
 
         if (error || !data.user) {
           setAuthorized(false);
@@ -35,25 +40,39 @@ export default function AdminGuard({
 
         setAuthorized(true);
       } catch {
-        if (!active) return;
+        if (!active || currentVerification !== verification) {
+          return;
+        }
 
         setAuthorized(false);
         router.replace("/login");
       }
     }
 
-    checkUser();
+    void checkUser();
 
-    const { data: listener } =
-      supabase.auth.onAuthStateChange((event) => {
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (event) => {
         if (event === "SIGNED_OUT") {
+          verification++;
           setAuthorized(false);
           router.replace("/login");
+          return;
         }
-      });
+
+        if (
+          event === "SIGNED_IN" ||
+          event === "TOKEN_REFRESHED" ||
+          event === "USER_UPDATED"
+        ) {
+          void checkUser();
+        }
+      }
+    );
 
     return () => {
       active = false;
+      verification++;
       listener.subscription.unsubscribe();
     };
   }, [router]);
@@ -63,11 +82,9 @@ export default function AdminGuard({
       <div className="flex min-h-screen items-center justify-center bg-[#f5f6f8]">
         <div className="text-center">
           <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-[#d41c3d]" />
-
           <h2 className="text-xl font-extrabold text-[#d41c3d]">
             TEMPULLI
           </h2>
-
           <p className="mt-2 text-sm text-gray-500">
             Duke verifikuar qasjen...
           </p>

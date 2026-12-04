@@ -147,3 +147,48 @@ body {
     gap: 16px;
   }
 }
+/* ===== TEMPULLI: pa zoom ne telefon + pa levizje anash ===== */
+html {
+  /* lejon scroll lart-poshte/anash, por bllokon pinch-zoom dhe double-tap zoom (iOS 13+, Android) */
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* iPhone zmadhon faqen kur klikon ne nje fushe me shkronja < 16px – kjo e ndalon */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Kalimi i bute kur nderrohet baneri ne rotacion */
+@keyframes tpAdFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Raporti i reklamave: printim/PDF i paster */
+@media print {
+  .no-print { display: none !important; }
+  .tp-report { background: #ffffff !important; }
+  .tp-report section, .tp-report footer { break-inside: avoid; }
+}
+
+/* Shiriti LIVE / Breaking */
+@keyframes tpTickerIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes tpTickerProgress {
+  from { width: 0%; }
+  to { width: 100%; }
+}

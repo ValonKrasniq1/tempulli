@@ -1,0 +1,285 @@
+====================================
+TEMPULLI 2.0 - SECURITY PHASE 2
+====================================
+
+===== components\AdminGuard.tsx =====
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "../lib/supabase";
+
+export default function AdminGuard({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const router = useRouter();
+  const [authorized, setAuthorized] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function checkUser() {
+      try {
+        const { data, error } = await supabase.auth.getUser();
+
+        if (!active) return;
+
+        if (error || !data.user) {
+          setAuthorized(false);
+          router.replace("/login");
+          return;
+        }
+
+        if (data.user.app_metadata?.role !== "admin") {
+          setAuthorized(false);
+          router.replace("/");
+          return;
+        }
+
+        setAuthorized(true);
+      } catch {
+        if (!active) return;
+
+        setAuthorized(false);
+        router.replace("/login");
+      }
+    }
+
+    checkUser();
+
+    const { data: listener } =
+      supabase.auth.onAuthStateChange((event) => {
+        if (event === "SIGNED_OUT") {
+          setAuthorized(false);
+          router.replace("/login");
+        }
+      });
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, [router]);
+
+  if (!authorized) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f5f6f8]">
+        <div className="text-center">
+          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-[#d41c3d]" />
+
+          <h2 className="text-xl font-extrabold text-[#d41c3d]">
+            TEMPULLI
+          </h2>
+
+          <p className="mt-2 text-sm text-gray-500">
+            Duke verifikuar qasjen...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
+===== lib\supabase.ts =====
+import { createClient } from "@supabase/supabase-js";
+
+export const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
+
+===== app\api\visitor-location\route.ts =====
+
+import { NextRequest, NextResponse } from "next/server";
+
+export const dynamic = "force-dynamic";
+
+export function GET(request: NextRequest) {
+  const headers = request.headers;
+
+  const rawCity = headers.get("x-vercel-ip-city");
+  const rawCountry = headers.get("x-vercel-ip-country");
+  const rawLatitude = headers.get("x-vercel-ip-latitude");
+  const rawLongitude = headers.get("x-vercel-ip-longitude");
+  const rawTimezone = headers.get("x-vercel-ip-timezone");
+
+  let city: string | null = null;
+
+  if (rawCity) {
+    try {
+      city = decodeURIComponent(rawCity);
+    } catch {
+      city = rawCity;
+    }
+  }
+
+  const latitude =
+    rawLatitude !== null ? Number(rawLatitude) : null;
+
+  const longitude =
+    rawLongitude !== null ? Number(rawLongitude) : null;
+
+  const validCoordinates =
+    latitude !== null &&
+    longitude !== null &&
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude) &&
+    latitude >= -90 &&
+    latitude <= 90 &&
+    longitude >= -180 &&
+    longitude <= 180;
+
+  const validTimezone =
+    rawTimezone &&
+    Intl.supportedValuesOf("timeZone").includes(rawTimezone);
+
+  return NextResponse.json(
+    {
+      city,
+      country: rawCountry || null,
+      latitude: validCoordinates ? latitude : null,
+      longitude: validCoordinates ? longitude : null,
+      timezone: validTimezone ? rawTimezone : null,
+      source: validCoordinates ? "ip" : "unavailable",
+    },
+    {
+      headers: {
+        "Cache-Control": "private, no-store",
+      },
+    }
+  );
+}
+
+===== next.config.ts =====
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  /* config options here */
+};
+
+export default nextConfig;
+
+===== AUTH / DATABASE OPERATIONS =====
+C:\Projects\tempulli\app\admin\advertising\[position]\page.tsx:101 - .from("ad_banners")
+C:\Projects\tempulli\app\admin\advertising\[position]\page.tsx:207 - .from(STORAGE_BUCKET)
+C:\Projects\tempulli\app\admin\advertising\[position]\page.tsx:223 - .from(STORAGE_BUCKET)
+C:\Projects\tempulli\app\admin\advertising\[position]\page.tsx:295 - .from("ad_banners")
+C:\Projects\tempulli\app\admin\advertising\[position]\page.tsx:311 - .from("ad_banners")
+C:\Projects\tempulli\app\admin\analytics\page.tsx:315 - } = await supabase.auth.getSession();
+C:\Projects\tempulli\app\admin\analytics\page.tsx:330 - supabase.rpc("get_advanced_analytics", {
+C:\Projects\tempulli\app\admin\analytics\page.tsx:333 - supabase.rpc("get_analytics_timeline", {
+C:\Projects\tempulli\app\admin\analytics-test\page.tsx:19 - await supabase.auth.getUser();
+C:\Projects\tempulli\app\admin\analytics-test\page.tsx:50 - const { error } = await supabase.rpc(
+C:\Projects\tempulli\app\admin\articles\page.tsx:93 - .from("posts")
+C:\Projects\tempulli\app\admin\articles\page.tsx:105 - .from("page_views")
+C:\Projects\tempulli\app\admin\articles\page.tsx:112 - .from("page_views")
+C:\Projects\tempulli\app\admin\articles\page.tsx:116 - const { data: views } = await supabase.from("page_views").select("path");
+C:\Projects\tempulli\app\admin\articles\page.tsx:153 - .from("news-images")
+C:\Projects\tempulli\app\admin\articles\page.tsx:162 - .from("news-images")
+C:\Projects\tempulli\app\admin\articles\page.tsx:190 - const { error } = await supabase.from("posts").insert({
+C:\Projects\tempulli\app\admin\articles\page.tsx:229 - .from("posts")
+C:\Projects\tempulli\app\admin\articles\page.tsx:272 - .from("posts")
+C:\Projects\tempulli\app\admin\articles\page.tsx:286 - .from("posts")
+C:\Projects\tempulli\app\admin\articles\page.tsx:302 - const { error } = await supabase.from("posts").delete().eq("id", id);
+C:\Projects\tempulli\app\admin\articles\page.tsx:771 - {Array.from({ length: totalPages }).map((_, index) => {
+C:\Projects\tempulli\app\admin\billboard\page.tsx:29 - .from("billboard_ads")
+C:\Projects\tempulli\app\admin\billboard\page.tsx:48 - .from("news-images")
+C:\Projects\tempulli\app\admin\billboard\page.tsx:58 - .from("news-images")
+C:\Projects\tempulli\app\admin\billboard\page.tsx:76 - await supabase.from("billboard_ads").insert({
+C:\Projects\tempulli\app\admin\billboard\page.tsx:97 - .from("billboard_ads")
+C:\Projects\tempulli\app\admin\billboard\page.tsx:106 - .from("billboard_ads")
+C:\Projects\tempulli\app\admin\billboard\page.tsx:116 - await supabase.from("billboard_ads").delete().eq("id", id);
+C:\Projects\tempulli\app\admin\breaking\page.tsx:25 - .from("breaking_settings")
+C:\Projects\tempulli\app\admin\breaking\page.tsx:56 - await supabase.from("breaking_settings").update(payload).eq("id", settings.id);
+C:\Projects\tempulli\app\admin\breaking\page.tsx:58 - await supabase.from("breaking_settings").insert(payload);
+C:\Projects\tempulli\app\admin\campaigns\page.tsx:39 - .from("top_campaigns")
+C:\Projects\tempulli\app\admin\campaigns\page.tsx:101 - await supabase.from("top_campaigns").update(payload).eq("id", editingId);
+C:\Projects\tempulli\app\admin\campaigns\page.tsx:103 - await supabase.from("top_campaigns").insert({
+C:\Projects\tempulli\app\admin\campaigns\page.tsx:117 - .from("top_campaigns")
+C:\Projects\tempulli\app\admin\campaigns\page.tsx:126 - .from("top_campaigns")
+C:\Projects\tempulli\app\admin\campaigns\page.tsx:135 - .from("top_campaigns")
+C:\Projects\tempulli\app\admin\campaigns\page.tsx:144 - .from("top_campaigns")
+C:\Projects\tempulli\app\admin\campaigns\page.tsx:155 - await supabase.from("top_campaigns").delete().eq("id", id);
+C:\Projects\tempulli\app\admin\live\page.tsx:29 - .from("live_messages")
+C:\Projects\tempulli\app\admin\live\page.tsx:75 - await supabase.from("live_messages").update(payload).eq("id", editingId);
+C:\Projects\tempulli\app\admin\live\page.tsx:77 - await supabase.from("live_messages").insert({
+C:\Projects\tempulli\app\admin\live\page.tsx:90 - .from("live_messages")
+C:\Projects\tempulli\app\admin\live\page.tsx:101 - await supabase.from("live_messages").delete().eq("id", id);
+C:\Projects\tempulli\app\admin\video-stories\page.tsx:53 - .from("video_story_settings")
+C:\Projects\tempulli\app\admin\video-stories\page.tsx:68 - .from("video_stories")
+C:\Projects\tempulli\app\admin\video-stories\page.tsx:93 - .from("video_story_settings")
+C:\Projects\tempulli\app\admin\video-stories\page.tsx:97 - await supabase.from("video_story_settings").insert(payload);
+C:\Projects\tempulli\app\admin\video-stories\page.tsx:118 - const { error } = await supabase.from("video_stories").insert({
+C:\Projects\tempulli\app\admin\video-stories\page.tsx:145 - .from("video_stories")
+C:\Projects\tempulli\app\admin\video-stories\page.tsx:155 - await supabase.from("video_stories").delete().eq("id", id);
+C:\Projects\tempulli\app\admin\page.tsx:68 - supabase.rpc("get_dashboard_analytics"),
+C:\Projects\tempulli\app\admin\page.tsx:71 - .from("posts")
+C:\Projects\tempulli\app\admin\page.tsx:78 - .from("billboard_ads")
+C:\Projects\tempulli\app\admin\page.tsx:84 - .from("top_campaigns")
+C:\Projects\tempulli\app\admin\page.tsx:89 - .from("breaking_settings")
+C:\Projects\tempulli\app\article\[slug]\page.tsx:22 - .from("posts")
+C:\Projects\tempulli\app\article\[slug]\page.tsx:70 - .from("posts")
+C:\Projects\tempulli\app\category\[slug]\page.tsx:26 - .from("posts")
+C:\Projects\tempulli\app\login\page.tsx:27 - const { error } = await supabase.auth.signInWithPassword({
+C:\Projects\tempulli\app\search\SearchContent.tsx:31 - .from("posts")
+C:\Projects\tempulli\app\subcategory\[slug]\page.tsx:55 - .from("posts")
+C:\Projects\tempulli\app\sitemap.ts:8 - .from("posts")
+C:\Projects\tempulli\components\advertising\BannerForm.tsx:273 - .from("ad_banners")
+C:\Projects\tempulli\components\advertising\BannerForm.tsx:337 - .from("ad_banners")
+C:\Projects\tempulli\components\advertising\BannerForm.tsx:351 - .from("ad_banners")
+C:\Projects\tempulli\components\advertising\BannerList.tsx:41 - .from("ad_banners")
+C:\Projects\tempulli\components\advertising\BannerList.tsx:108 - .from("ad_banners")
+C:\Projects\tempulli\components\advertising\BannerList.tsx:171 - .from("ad_banners")
+C:\Projects\tempulli\components\advertising\BannerList.tsx:206 - .from("ad_banners")
+C:\Projects\tempulli\components\advertising\BannerList.tsx:256 - .from("ad_banners")
+C:\Projects\tempulli\components\advertising\ImageUploader.tsx:109 - .from("ad-banners")
+C:\Projects\tempulli\components\advertising\ImageUploader.tsx:121 - .from("ad-banners")
+C:\Projects\tempulli\components\advertising\ImageUploader.tsx:239 - .from("ad-banners")
+C:\Projects\tempulli\components\advertising\PositionSettings.tsx:134 - .from("ad_positions")
+C:\Projects\tempulli\components\advertising\PositionSettings.tsx:140 - .from("ad_banners")
+C:\Projects\tempulli\components\advertising\PositionSettings.tsx:161 - .from("ad_positions")
+C:\Projects\tempulli\components\advertising\PositionSettings.tsx:229 - .from("ad_positions")
+C:\Projects\tempulli\components\analytics\LiveMonitor.tsx:54 - await supabase.rpc("get_live_analytics");
+C:\Projects\tempulli\components\AdminGuard.tsx:20 - const { data, error } = await supabase.auth.getUser();
+C:\Projects\tempulli\components\AdminGuard.tsx:48 - supabase.auth.onAuthStateChange((event) => {
+C:\Projects\tempulli\components\AdSlot.tsx:44 - .from("ad_banners")
+C:\Projects\tempulli\components\BreakingNews.tsx:32 - .from("breaking_settings")
+C:\Projects\tempulli\components\BreakingNews.tsx:72 - .from("posts")
+C:\Projects\tempulli\components\BreakingNews.tsx:96 - .from("posts")
+C:\Projects\tempulli\components\DiscoverFeed.tsx:225 - .from("posts")
+C:\Projects\tempulli\components\DiscoverFeed.tsx:408 - const cards = Array.from(
+C:\Projects\tempulli\components\DiscoverFeed.tsx:490 - const cards = Array.from(
+C:\Projects\tempulli\components\Hero.tsx:40 - .from("posts")
+C:\Projects\tempulli\components\Hero.tsx:49 - .from("posts")
+C:\Projects\tempulli\components\LatestNews.tsx:82 - .from("posts")
+C:\Projects\tempulli\components\LatestNews.tsx:163 - Array.from({ length: 6 }).map((_, index) => (
+C:\Projects\tempulli\components\LogoutButton.tsx:10 - await supabase.auth.signOut();
+C:\Projects\tempulli\components\MostRead.tsx:67 - const { data, error } = await supabase.rpc(
+C:\Projects\tempulli\components\MostRead.tsx:157 - {Array.from({ length: 6 }).map((_, index) => (
+C:\Projects\tempulli\components\TopBar.tsx:265 - process.env.NEXT_PUBLIC_WEATHER_API_URL;
+C:\Projects\tempulli\components\TopBar.tsx:348 - .from("live_messages")
+C:\Projects\tempulli\components\TopCampaign.tsx:27 - .from("top_campaigns")
+C:\Projects\tempulli\components\TrackPageView.tsx:289 - .from("posts")
+C:\Projects\tempulli\components\TrackPageView.tsx:351 - .from("page_views")
+C:\Projects\tempulli\components\TrackPageView.tsx:403 - const { error } = await supabase.rpc(
+C:\Projects\tempulli\components\VideoStories.tsx:247 - .from("video_story_settings")
+C:\Projects\tempulli\components\VideoStories.tsx:270 - .from("video_stories")
+C:\Projects\tempulli\components\VideoStories.tsx:620 - const cards = Array.from(
+C:\Projects\tempulli\components\VideoStories.tsx:687 - Array.from(carousel.children).forEach(
+C:\Projects\tempulli\lib\supabase.ts:4 - process.env.NEXT_PUBLIC_SUPABASE_URL!,
+C:\Projects\tempulli\lib\supabase.ts:5 - process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+
+===== SUPABASE SQL FILES =====
+C:\Projects\tempulli\supabase\.temp\cli-latest
+C:\Projects\tempulli\supabase\.temp\gotrue-version
+C:\Projects\tempulli\supabase\.temp\linked-project.json
+C:\Projects\tempulli\supabase\.temp\pooler-url
+C:\Projects\tempulli\supabase\.temp\postgres-version
+C:\Projects\tempulli\supabase\.temp\project-ref
+C:\Projects\tempulli\supabase\.temp\rest-version
+C:\Projects\tempulli\supabase\.temp\storage-migration
+C:\Projects\tempulli\supabase\.temp\storage-version

@@ -879,7 +879,7 @@ export default function VideoStories() {
 
   return (
     <>
-      <section className="w-full min-w-0 max-w-full overflow-hidden bg-white p-4 sm:p-5">
+      <section className="w-full min-w-0 max-w-full overflow-hidden bg-transparent p-0">
 
         {/* HEADER */}
 
@@ -887,13 +887,13 @@ export default function VideoStories() {
 
           <div className="flex items-center gap-2.5">
 
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#dc123c] text-white">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#D41C3D] text-white">
 
               <PlayIcon />
 
             </span>
 
-            <h2 className="text-lg font-extrabold tracking-tight text-[#151515] sm:text-xl">
+            <h2 className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
 
               {settings.title || "Video Stories"}
 
@@ -903,7 +903,7 @@ export default function VideoStories() {
 
           <Link
             href="/videos"
-            className="flex items-center gap-2 text-[11px] font-extrabold text-[#dc123c] hover:underline sm:text-xs"
+            className="flex items-center gap-2 text-[11px] font-extrabold text-[#D41C3D] hover:underline sm:text-xs"
           >
             Shiko të gjitha
             <span>↗</span>
@@ -973,7 +973,7 @@ export default function VideoStories() {
                   }
                 }}
                 onPointerLeave={stopPreview}
-                className="group relative flex w-[145px] shrink-0 flex-col overflow-hidden rounded-xl bg-[#15171b] text-left text-white transition-shadow hover:shadow-lg focus-within:ring-2 focus-within:ring-[#dc123c] sm:w-[160px] xl:w-[175px]"
+                className="group relative flex w-[145px] shrink-0 flex-col overflow-hidden rounded-lg bg-transparent text-left text-white transition-shadow hover:shadow-lg focus-within:ring-2 focus-within:ring-[#D41C3D] sm:w-[160px] xl:w-[175px]"
               >
 
                 {/* VIDEO COVER */}
@@ -1028,7 +1028,7 @@ export default function VideoStories() {
                   {/* PLAY ICON */}
 
                   {!isPlaying && (
-                    <span className="pointer-events-none absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-black/25 text-white backdrop-blur-sm transition group-hover:scale-110 group-hover:border-[#dc123c] group-hover:bg-[#dc123c]">
+                    <span className="pointer-events-none absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-black/25 text-white backdrop-blur-sm transition group-hover:scale-110 group-hover:border-[#D41C3D] group-hover:bg-[#D41C3D]">
 
                       <PlayIcon className="ml-0.5 h-6 w-6" />
 
@@ -1112,7 +1112,7 @@ export default function VideoStories() {
                   aria-label={`Shiko: ${video.title}`}
                   draggable={false}
                   onClick={() => openVideo(video)}
-                  className={`absolute inset-0 z-30 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#dc123c] ${
+                  className={`absolute inset-0 z-30 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D41C3D] ${
                     isDragging
                       ? "cursor-grabbing"
                       : "cursor-grab"
@@ -1162,7 +1162,7 @@ export default function VideoStories() {
               aria-label="Videot e mëparshme"
               disabled={!canScrollLeft}
               onClick={() => scrollVideos("left")}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 text-gray-600 transition hover:border-[#dc123c] hover:text-[#dc123c] disabled:opacity-25"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 text-gray-600 transition hover:border-[#D41C3D] hover:text-[#D41C3D] disabled:opacity-25"
             >
 
               <ArrowIcon direction="left" />
@@ -1174,7 +1174,7 @@ export default function VideoStories() {
               aria-label="Videot e radhës"
               disabled={!canScrollRight}
               onClick={() => scrollVideos("right")}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 text-gray-600 transition hover:border-[#dc123c] hover:text-[#dc123c] disabled:opacity-25"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 text-gray-600 transition hover:border-[#D41C3D] hover:text-[#D41C3D] disabled:opacity-25"
             >
 
               <ArrowIcon direction="right" />
@@ -1189,7 +1189,7 @@ export default function VideoStories() {
 
         <div className="mt-3 flex items-center justify-center gap-1.5">
 
-          <span className="h-1.5 w-1.5 rounded-full bg-[#dc123c]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#D41C3D]" />
 
           <span className="text-[9px] font-bold tracking-widest text-gray-400">
 
@@ -1227,7 +1227,7 @@ export default function VideoStories() {
 
             <div className="flex items-center gap-2">
 
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#dc123c]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D41C3D]">
 
                 <PlayIcon />
 

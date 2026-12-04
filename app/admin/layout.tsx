@@ -9,7 +9,7 @@ export default function AdminLayout({
 }) {
   return (
     <AdminGuard>
-      <main className="min-h-screen bg-[#f5f6f8] text-black">
+      <main className="tp-admin min-h-screen bg-[#f5f6f8] text-black">
         <div className="flex min-h-screen">
           <aside className="hidden w-72 shrink-0 border-r bg-white lg:block">
             <div className="sticky top-0 flex h-screen flex-col p-6">
@@ -38,11 +38,20 @@ export default function AdminLayout({
                   Advertising
                 </Link>
 
+                <Link href="/admin/rreth-nesh" className="block rounded-xl px-4 py-3 hover:bg-gray-100">
+                  Rreth nesh & Politika
+                </Link>
+                <Link href="/admin/njoftimet" className="block rounded-xl px-4 py-3 hover:bg-gray-100">
+                  🔔 Njoftimet push
+                </Link>
                 <Link href="/admin/video-stories" className="block rounded-xl px-4 py-3 hover:bg-gray-100">
                   Video Stories
                 </Link>
 
-                <div className="pt-6 text-xs font-extrabold uppercase text-gray-400">
+                <Link href="/admin/shpalljet" className="block rounded-xl px-4 py-3 hover:bg-gray-100">
+                  Shpalljet · Punë / Shit-Bli
+                </Link>
+<div className="pt-6 text-xs font-extrabold uppercase text-gray-400">
                   Coming soon
                 </div>
 

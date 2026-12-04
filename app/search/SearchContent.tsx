@@ -1,10 +1,10 @@
 "use client";
 
+import EditorialNav from "../../components/EditorialNav";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import TopBar from "../../components/TopBar";
-import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { supabase } from "../../lib/supabase";
 
@@ -42,8 +42,7 @@ export default function SearchPage() {
 
   return (
     <main className="min-h-screen bg-white">
-      <TopBar />
-      <Header />
+      <EditorialNav />
 
       <section className="mx-auto max-w-7xl px-4 py-12">
         <h1 className="mb-8 border-b pb-4 text-4xl font-bold text-black">

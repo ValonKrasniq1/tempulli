@@ -1,5 +1,12 @@
-import TopBar from "../../components/TopBar";
-import Header from "../../components/Header";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Lugina e Preshevës",
+  description: "Lajme nga Lugina e Preshevës: Preshevë, Bujanoc, Medvegjë – politikë, komunitet dhe zhvillime lokale.",
+  alternates: { canonical: "/lugina" },
+};
+
+import EditorialNav from "../../components/EditorialNav";
 import Footer from "../../components/Footer";
 import Link from "next/link";
 
@@ -15,8 +22,7 @@ const news = [
 export default function LuginaPage() {
   return (
     <main className="min-h-screen bg-white">
-      <TopBar />
-      <Header />
+      <EditorialNav />
 
       <section className="mx-auto max-w-7xl px-4 py-12">
         <h1 className="mb-8 border-b pb-4 text-5xl font-bold text-black">

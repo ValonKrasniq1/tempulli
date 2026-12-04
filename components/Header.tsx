@@ -1,4 +1,5 @@
 ﻿"use client";
+import { createPortal } from "react-dom";
 
 import Link from "next/link";
 import PreferencesControls from "./PreferencesControls";
@@ -315,131 +316,133 @@ export default function Header() {
       )}
 
       {/* Menu anësore */}
-      {menuOpen && (
-        <div className="fixed inset-0 z-[100]">
+      {menuOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-x-0 bottom-0 top-[36px] z-[9999]">
+            <button
+              type="button"
+              aria-label={t("Mbyll menynë", "Close menu")}
+              onClick={() => setMenuOpen(false)}
+              className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+            />
 
-          <button
-            type="button"
-            aria-label={t("Mbyll menynë", "Close menu")}
-            onClick={() => setMenuOpen(false)}
-            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-          />
+            <aside className="relative flex h-full w-[320px] max-w-[90vw] flex-col overflow-y-auto bg-white p-5 shadow-2xl">
+              <div className="mb-6 flex items-center justify-between">
+                <Link
+                  href="/"
+                  onClick={() => setMenuOpen(false)}
+                  className="text-3xl font-black tracking-tight text-[#d41c3d]"
+                >
+                  TEMPULLI
+                </Link>
 
-          <aside className="relative flex h-full w-[320px] max-w-[90vw] flex-col overflow-y-auto bg-white p-5 shadow-2xl">
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label={t("Mbyll menynë", "Close menu")}
+                  className="rounded-lg px-3 py-1 text-2xl hover:bg-gray-100"
+                >
+                  ×
+                </button>
+              </div>
 
-            <div className="mb-6 flex items-center justify-between">
+              <p className="mb-3 text-[11px] font-bold tracking-widest text-gray-400">
+                {t("NAVIGIMI", "NAVIGATION")}
+              </p>
 
               <Link
                 href="/"
                 onClick={() => setMenuOpen(false)}
-                className="text-3xl font-black tracking-tight text-[#d41c3d]"
+                className={`mb-1 rounded-lg px-4 py-3 text-sm font-bold ${
+                  pathname === "/"
+                    ? "bg-red-50 text-[#d41c3d]"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`}
               >
-                TEMPULLI
+                {t("Ballina", "Home")}
               </Link>
 
-              <button
-                type="button"
+              <Link
+                href="/discover"
                 onClick={() => setMenuOpen(false)}
-                aria-label={t("Mbyll menynë", "Close menu")}
-                className="rounded-lg px-3 py-1 text-2xl hover:bg-gray-100"
+                className={`mb-4 rounded-lg px-4 py-3 text-sm font-bold ${
+                  pathname === "/discover"
+                    ? "bg-red-50 text-[#d41c3d]"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`}
               >
-                ×
-              </button>
+                Discover
+              </Link>
 
-            </div>
-
-            <p className="mb-3 text-[11px] font-bold tracking-widest text-gray-400">
-              {t("NAVIGIMI", "NAVIGATION")}
-            </p>
-
-            <Link
-              href="/"
-              onClick={() => setMenuOpen(false)}
-              className={`mb-1 rounded-lg px-4 py-3 text-sm font-bold ${pathname === "/" ? "bg-red-50 text-[#d41c3d]" : "text-gray-700 hover:bg-gray-100"}`}
-            >
-              {t("Ballina", "Home")}
-            </Link>
-
-            <Link
-  href="/discover"
-  onClick={() => setMenuOpen(false)}
-  className={`mb-4 rounded-lg px-4 py-3 text-sm font-bold ${pathname === "/discover" ? "bg-red-50 text-[#d41c3d]" : "text-gray-700 hover:bg-gray-100"}`}
->
-  Discover
-</Link>
-
-<div className="mb-5 flex flex-wrap gap-2">
-              <PlatformLinks onNavigate={() => setMenuOpen(false)} />
-            </div>
-
-            <p className="mb-3 text-[11px] font-bold tracking-widest text-gray-400">
-              {t("KATEGORITË", "CATEGORIES")}
-            </p>
-
-            {menu.map((group) => (
-              <div key={group.label} className="border-b border-gray-100">
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setExpanded(
-                      expanded === group.label ? null : group.label
-                    )
-                  }
-                  aria-expanded={expanded === group.label}
-                  className="flex w-full items-center justify-between rounded-lg px-4 py-3 text-left text-sm font-bold hover:bg-gray-50"
-                >
-                  {translateLabel(group.label)}
-
-                  <span className="text-lg text-gray-400">
-                    {expanded === group.label ? "−" : "+"}
-                  </span>
-                </button>
-
-                {expanded === group.label && (
-                  <div className="space-y-1 pb-3 pl-4">
-
-                    <Link
-                      href={group.href}
-                      onClick={() => setMenuOpen(false)}
-                      className="block py-2 text-sm font-bold text-[#d41c3d]"
-                    >
-                      {t("Të gjitha", "All")}
-                    </Link>
-
-                    {group.items.map(([label, href]) => (
-                      <Link
-                        key={href}
-                        href={href}
-                        onClick={() => setMenuOpen(false)}
-                        className="block rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 hover:text-[#d41c3d]"
-                      >
-                        {translateLabel(label)}
-                      </Link>
-                    ))}
-
-                  </div>
-                )}
-
+              <div className="mb-5 flex flex-wrap gap-2">
+                <PlatformLinks onNavigate={() => setMenuOpen(false)} />
               </div>
-            ))}
 
-            <div className="mt-8 rounded-xl bg-gray-100 p-4">
-
-              <p className="text-xs font-bold text-gray-500">
-                TEMPULLI MEDIA
+              <p className="mb-3 text-[11px] font-bold tracking-widest text-gray-400">
+                {t("KATEGORITË", "CATEGORIES")}
               </p>
 
-              <p className="mt-2 text-sm text-gray-600">
-                {t("Informohu. Zbulo. Lexo.", "Stay informed. Discover. Read.")}
-              </p>
+              {menu.map((group) => (
+                <div key={group.label} className="border-b border-gray-100">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpanded(
+                        expanded === group.label ? null : group.label
+                      )
+                    }
+                    aria-expanded={expanded === group.label}
+                    className="flex w-full items-center justify-between rounded-lg px-4 py-3 text-left text-sm font-bold hover:bg-gray-50"
+                  >
+                    {translateLabel(group.label)}
 
-            </div>
+                    <span className="text-lg text-gray-400">
+                      {expanded === group.label ? "−" : "+"}
+                    </span>
+                  </button>
 
-          </aside>
-        </div>
-      )}
+                  {expanded === group.label && (
+                    <div className="space-y-1 pb-3 pl-4">
+                      <Link
+                        href={group.href}
+                        onClick={() => setMenuOpen(false)}
+                        className="block py-2 text-sm font-bold text-[#d41c3d]"
+                      >
+                        {t("Të gjitha", "All")}
+                      </Link>
 
+                      {group.items.map(([label, href]) => (
+                        <Link
+                          key={href}
+                          href={href}
+                          onClick={() => setMenuOpen(false)}
+                          className="block rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 hover:text-[#d41c3d]"
+                        >
+                          {translateLabel(label)}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              <div className="mt-8 rounded-xl bg-gray-100 p-4">
+                <p className="text-xs font-bold text-gray-500">
+                  TEMPULLI MEDIA
+                </p>
+
+                <p className="mt-2 text-sm text-gray-600">
+                  {t(
+                    "Informohu. Zbulo. Lexo.",
+                    "Stay informed. Discover. Read."
+                  )}
+                </p>
+              </div>
+            </aside>
+          </div>,
+          document.body
+        )}
     </header>
   );
 }
@@ -492,6 +495,8 @@ function PlatformLinks({ onNavigate }: { onNavigate?: () => void }) {
     </>
   );
 }
+
+
 
 
 

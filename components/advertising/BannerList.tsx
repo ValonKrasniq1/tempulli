@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
-import BannerCard, { type Banner } from "./BannerCard";
+import BannerCard, { type Banner, type BannerStats } from "./BannerCard";
 
 type Props = {
   position: string;
@@ -26,6 +26,7 @@ export default function BannerList({
   const [loading, setLoading] = useState(true);
   const [busyBannerId, setBusyBannerId] = useState<number | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
+  const [stats, setStats] = useState<Record<number, BannerStats>>({});
 
   const fetchBanners = useCallback(async () => {
     if (!position) {
@@ -39,23 +40,7 @@ export default function BannerList({
 
     const { data, error } = await supabase
       .from("ad_banners")
-      .select(
-        `
-          id,
-          title,
-          position,
-          image_url,
-          link_url,
-          is_active,
-          is_exclusive,
-          duration_seconds,
-          sort_order,
-          desktop_height,
-          mobile_height,
-          start_date,
-          end_date
-        `
-      )
+      .select("*")
       .eq("position", position)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
@@ -75,6 +60,21 @@ export default function BannerList({
 
     setBanners((data || []) as Banner[]);
     setLoading(false);
+
+    // Statistikat (shfaqje / klikime) per secilin baner
+    const statsResult = await supabase.rpc("get_ad_banner_stats", { p_position: position });
+    if (!statsResult.error && Array.isArray(statsResult.data)) {
+      const map: Record<number, BannerStats> = {};
+      for (const row of statsResult.data as Array<BannerStats & { banner_id: number }>) {
+        map[Number(row.banner_id)] = {
+          impressions: Number(row.impressions) || 0,
+          clicks: Number(row.clicks) || 0,
+          impressions_7d: Number(row.impressions_7d) || 0,
+          clicks_7d: Number(row.clicks_7d) || 0,
+        };
+      }
+      setStats(map);
+    }
   }, [position]);
 
   useEffect(() => {
@@ -355,6 +355,7 @@ export default function BannerList({
         <div className="space-y-4">
           {banners.map((banner) => (
             <BannerCard
+              stats={stats[banner.id] ?? null}
               key={banner.id}
               banner={banner}
               busy={busyBannerId === banner.id}

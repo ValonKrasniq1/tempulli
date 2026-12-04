@@ -1,3 +1,11 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Reklamo në Tempulli",
+  description: "Paketat e reklamimit në portalin Tempulli: banerë, sponsorizime dhe raporte me statistika reale.",
+  alternates: { canonical: "/reklamo" },
+};
+
 export default function ReklamoPage() {
   const packages = [
     {

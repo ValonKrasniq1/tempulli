@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { getAdPosition } from "../../lib/adPositions";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 
@@ -33,73 +34,14 @@ type PositionInformation = {
   description: string;
 };
 
-const POSITION_INFORMATION: Record<string, PositionInformation> = {
-  campaign: {
-    title: "Campaign Banner",
-    desktopSize: "1800 × 120 px",
-    mobileSize: "1080 × 200 px",
-    description:
-      "Shfaqet në pjesën e sipërme të portalit, para header-it kryesor.",
-  },
-
-  billboard: {
-    title: "Billboard Banner",
-    desktopSize: "1800 × 200 px",
-    mobileSize: "1080 × 300 px",
-    description:
-      "Shfaqet poshtë Breaking News dhe para seksionit kryesor Hero.",
-  },
-
-  hero: {
-    title: "Hero Banner",
-    desktopSize: "1800 × 200 px",
-    mobileSize: "1080 × 300 px",
-    description:
-      "Shfaqet menjëherë poshtë seksionit kryesor Hero.",
-  },
-
-  "latest-news": {
-    title: "Latest News Banner",
-    desktopSize: "1200 × 250 px",
-    mobileSize: "1080 × 300 px",
-    description:
-      "Shfaqet në kolonën e lajmeve të fundit.",
-  },
-
-  sidebar: {
-    title: "Sidebar Banner",
-    desktopSize: "600 × 600 px",
-    mobileSize: "1080 × 1080 px",
-    description:
-      "Shfaqet në anën e djathtë të portalit, poshtë lajmeve më të lexuara.",
-  },
-
-  "sticky-mobile": {
-    title: "Sticky Mobile Banner",
-    desktopSize: "Nuk shfaqet në desktop",
-    mobileSize: "1080 × 200 px",
-    description:
-      "Shfaqet vetëm në telefon dhe qëndron i fiksuar në fund të ekranit.",
-  },
-
-  footer: {
-    title: "Footer Banner",
-    desktopSize: "1800 × 200 px",
-    mobileSize: "1080 × 300 px",
-    description:
-      "Shfaqet në fund të faqes, menjëherë para footer-it.",
-  },
-};
-
 function getPositionInformation(position: string): PositionInformation {
-  return (
-    POSITION_INFORMATION[position] || {
-      title: `${position.replaceAll("-", " ")} Banner`,
-      desktopSize: "1800 × 200 px",
-      mobileSize: "1080 × 300 px",
-      description: "Pozicion reklamues në portal.",
-    }
-  );
+  const info = getAdPosition(position);
+  return {
+    title: info.title,
+    desktopSize: `${info.size} · Kompjuter: ${info.desktopSize}`,
+    mobileSize: info.mobileSize,
+    description: info.tip ? `${info.description} Këshillë: ${info.tip}` : info.description,
+  };
 }
 
 export default function PositionSettings({ position }: Props) {

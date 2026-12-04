@@ -41,7 +41,8 @@ export default function PreferencesProvider({
         localStorage.getItem("tempulli-language");
 
       const nextTheme =
-        savedTheme === "dark" ? "dark" : "light";
+        localStorage.getItem("tempulli-mode") === "light" ? "light" : "dark";
+      void savedTheme;
 
       const nextLanguage =
         savedLanguage === "en" ? "en" : "sq";
