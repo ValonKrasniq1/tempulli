@@ -392,6 +392,7 @@ export default function EditorialHome({
             <Link href="/rreth-nesh#kontakt">Kontakti</Link>
             <Link href="/politika-editoriale">Politika editoriale</Link>
             <Link href="/reklamo">Reklamo</Link>
+            <Link href="/app">📲 Shkarko aplikacionin</Link>
             <Link href="/discover?saved=1">Lajmet e ruajtura</Link>
             <a href="https://tempulli.info">tempulli.info</a>
           </div>

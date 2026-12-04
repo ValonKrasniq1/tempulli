@@ -38,6 +38,9 @@ export default function AdminLayout({
                   Advertising
                 </Link>
 
+                <Link href="/admin/trendet" className="block rounded-xl px-4 py-3 hover:bg-gray-100">
+                  🔥 Trendet
+                </Link>
                 <Link href="/admin/rreth-nesh" className="block rounded-xl px-4 py-3 hover:bg-gray-100">
                   Rreth nesh & Politika
                 </Link>

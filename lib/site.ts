@@ -53,6 +53,7 @@ export const SECTIONS = [
   { name: "Shit–Bli", path: "/shit-bli" },
   { name: "Reklamo", path: "/reklamo" },
   { name: "Rreth nesh", path: "/rreth-nesh" },
+  { name: "Aplikacioni", path: "/app" },
   { name: "Politika editoriale", path: "/politika-editoriale" },
 ];
 

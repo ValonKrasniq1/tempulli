@@ -7,6 +7,7 @@ export const FOOTER_LINKS = [
   { href: "/rreth-nesh#kontakt", label: "Kontakti" },
   { href: "/politika-editoriale", label: "Politika editoriale" },
   { href: "/reklamo", label: "Reklamo" },
+  { href: "/app", label: "📲 Shkarko aplikacionin" },
 ];
 
 export default function Footer() {
