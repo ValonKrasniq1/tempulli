@@ -62,6 +62,8 @@ export default function NewsTicker() {
         .order("created_at", { ascending: false });
 
       for (const m of (live.data as Array<Record<string, unknown>>) || []) {
+        // Shiriti eshte vetem per lajme (LIVE, Breaking, Ekskluzive...), jo per promovime
+        if (String(m.type || "") === "MARKETING") continue;
         const style = TYPE_STYLE[String(m.type || "LIVE")] || TYPE_STYLE.LIVE;
         const link = cleanLink((m.link_url as string) || null);
         list.push({
@@ -112,7 +114,7 @@ export default function NewsTicker() {
               color: isBreaking ? "#D41C3D" : "#475569",
               pulse: isBreaking,
               text: p.title,
-              href: `/article/${p.slug}`,
+              href: `/${p.slug}`,
               external: false,
               seconds,
             });

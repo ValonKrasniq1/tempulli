@@ -162,7 +162,7 @@ export default function AllNewsPage() {
                 {visible.map((article) => (
                   <Link
                     key={article.id}
-                    href={`/article/${article.slug}`}
+                    href={`/${article.slug}`}
                     className="group block min-w-0"
                   >
                     <div className="aspect-[16/10] overflow-hidden bg-[#17284b]">

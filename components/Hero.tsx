@@ -116,7 +116,7 @@ export default function Hero() {
           ) : featured ? (
 
             <Link
-              href={`/article/${featured.slug}`}
+              href={`/${featured.slug}`}
               className="group block"
             >
 
@@ -195,7 +195,7 @@ export default function Hero() {
             sideNews.map((post) => (
 
               <Link
-                href={`/article/${post.slug}`}
+                href={`/${post.slug}`}
                 key={post.id}
                 className="group block border-b border-gray-100 pb-4 last:border-b-0 last:pb-0"
               >

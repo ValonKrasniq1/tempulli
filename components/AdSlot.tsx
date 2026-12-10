@@ -10,6 +10,7 @@ type Ad = {
   title: string;
   position: string;
   image_url: string | null;
+  mobile_image_url?: string | null;
   link_url: string | null;
   is_active: boolean;
   is_exclusive?: boolean | null;
@@ -137,7 +138,7 @@ export default function AdSlot({
 
   const natural = (autoHeight || fill) && !isSticky;
 
-  const image = (
+  const img = (
     <img
       key={ad.id}
       src={ad.image_url}
@@ -155,6 +156,17 @@ export default function AdSlot({
     />
   );
 
+  // Ne telefon (< 768px) shfaqet fotoja e telefonit, nese baneri e ka.
+  const image =
+    ad.mobile_image_url && !isSticky ? (
+      <picture key={`p-${ad.id}`} className="contents">
+        <source media="(max-width: 767px)" srcSet={ad.mobile_image_url} />
+        {img}
+      </picture>
+    ) : (
+      img
+    );
+
   return (
     <div
       aria-label={label}
@@ -166,7 +178,7 @@ export default function AdSlot({
             : "w-full min-w-0"
       }
     >
-      {!isSticky && !labelInside && (
+      {false && !isSticky && !labelInside && (
         <div className="mb-1.5 flex items-center justify-center gap-2">
           <span className="h-px w-6 bg-white/15" />
           <span className="text-[8px] font-semibold uppercase tracking-[0.2em] text-white/40">
@@ -187,7 +199,7 @@ export default function AdSlot({
               : "h-[var(--ad-mobile-height)] md:h-[var(--ad-desktop-height)]"
         } ${isSticky ? "" : "rounded-lg border border-white/10"}`}
       >
-        {labelInside && !isSticky && (
+        {false && labelInside && !isSticky && (
           <span className="pointer-events-none absolute left-2 top-2 z-10 rounded bg-black/55 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.18em] text-white/80">
             {label}
           </span>

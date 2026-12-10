@@ -1,6 +1,15 @@
 "use client";
 
 import NotifyBox from "./NotifyBox";
+import ListingsStrip from "./ListingsStrip";
+import TechMoreBox from "./TechMoreBox";
+import ArticleBody from "./ArticleBody";
+import { rubrikaLabel } from "../lib/rubrikat";
+import ReadNext from "./ReadNext";
+import ShareBar from "./ShareBar";
+import { setSaved as storeSaved } from "../lib/saved";
+import NextUpBar from "./NextUpBar";
+import type { ReadItem } from "../lib/readNext";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,12 +27,20 @@ type Article = {
   author_name?: string | null;
   is_sponsored?: boolean;
   sponsor_name?: string | null;
+  source_name?: string | null;
+  source_url?: string | null;
+  image_caption?: string | null;
+  tags?: string[];
 };
 
 export default function MobileArticle({
   article,
+  related = [],
+  popular = [],
 }: {
   article: Article;
+  related?: ReadItem[];
+  popular?: ReadItem[];
 }) {
   const router = useRouter();
 
@@ -70,7 +87,7 @@ export default function MobileArticle({
       ? ids.filter((id) => id !== article.id)
       : [...ids, article.id];
 
-    localStorage.setItem("tempulli-saved", JSON.stringify(next));
+    storeSaved(next);
     setSaved(next.includes(article.id));
   }
 
@@ -145,8 +162,8 @@ export default function MobileArticle({
                 saved ? "Hiq nga të ruajturat" : "Ruaj lajmin"
               }
               aria-pressed={saved}
-              className="flex h-10 w-10 items-center justify-center rounded-full"
-              style={{ color: saved ? accent : "#fff" }}
+              className={`flex h-10 w-10 items-center justify-center rounded-full ${saved ? "" : "tp-art-save"}`}
+              style={saved ? { color: accent } : undefined}
             >
               <svg
                 width="21"
@@ -182,14 +199,14 @@ export default function MobileArticle({
         </div>
       </header>
 
-      <article className="mx-auto max-w-2xl pb-16">
+      <article className="mx-auto max-w-2xl pb-32">
         <div className="px-4 pb-5 pt-6">
           <div className="mb-4 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
             <span
               className="rounded-md px-2.5 py-1 text-white"
               style={{ background: accent }}
             >
-              {article.subcategory || article.category || "Lajme"}
+              {rubrikaLabel(article.subcategory || article.category) || "Lajme"}
             </span>
 
             {date && (
@@ -217,6 +234,7 @@ export default function MobileArticle({
               alt={article.title}
               className="aspect-[16/10] w-full rounded-xl bg-[#202326] object-cover"
             />
+            {article.image_caption && <p className="mt-2 text-xs text-white/50">{article.image_caption}</p>}
           </div>
         )}
 
@@ -227,8 +245,8 @@ export default function MobileArticle({
               onClick={toggleSaved}
               aria-label={saved ? "Hiq nga të ruajturat" : "Ruaj lajmin"}
               aria-pressed={saved}
-              className="inline-flex items-center gap-2 text-xs font-bold"
-              style={{ color: saved ? accent : "#e5e7eb" }}
+              className={`inline-flex items-center gap-2 text-xs font-bold ${saved ? "" : "tp-art-save"}`}
+              style={saved ? { color: accent } : undefined}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8">
                 <path d="M5 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v18l-7-5-7 5z" />
@@ -256,14 +274,46 @@ export default function MobileArticle({
         </div>
         <div className="px-4 pt-6">
           {article.lead && (
-            <p className="mb-6 text-[17px] font-semibold leading-[1.65] text-[#e2e2e2]">
+            <p data-speakable className="mb-6 text-[17px] font-semibold leading-[1.65] text-[#e2e2e2]">
               {article.lead}
             </p>
           )}
 
-          <div className="whitespace-pre-line break-words text-[16px] leading-[1.85] text-[#d1d5db]">
-            {article.content}
+          <ArticleBody text={article.content} inlineRead={related[1] ?? popular[0] ?? null} accent={accent} className="break-words text-[16px] leading-[1.85] text-[#d1d5db]" />
+
+          {article.tags && article.tags.length > 0 && (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {article.tags.map((t) => (
+                <a key={t} href={`/search?q=${encodeURIComponent(t)}`} className="rounded-full border border-white/15 px-3 py-1.5 text-sm font-semibold text-white/70">
+                  #{t}
+                </a>
+              ))}
+            </div>
+          )}
+
+          {article.source_name && (
+            <p className="mt-6 border-l-2 border-[#D41C3D] pl-3 text-sm text-white/60">
+              Burimi:{" "}
+              {article.source_url ? (
+                <a href={article.source_url} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-white/80 underline">
+                  {article.source_name}
+                </a>
+              ) : (
+                <span className="font-semibold text-white/80">{article.source_name}</span>
+              )}
+            </p>
+          )}
+
+          <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <p className="mb-3 text-base font-extrabold text-white">Shpërndaje me miqtë</p>
+            <ShareBar url={`https://www.tempulli.info/${article.slug}`} title={article.title} accent={accent} label={false} />
           </div>
+
+          <ReadNext className="mt-10" related={related.filter((r) => r.slug !== (related[1] ?? popular[0])?.slug)} popular={popular} accent={accent} />
+
+          {/tech|teknolog/i.test(article.category || "") && <TechMoreBox className="mt-10" />}
+
+          <ListingsStrip className="mt-10" limit={4} region={article.category === "Lugina e Preshevës" ? "lugina" : "all"} />
 
           <NotifyBox className="mt-10" />
 
@@ -292,6 +342,7 @@ export default function MobileArticle({
           </div>
         </div>
       </article>
+      <NextUpBar mobile item={related[0] ?? popular[0] ?? null} accent={accent} />
       <nav
         aria-label="Navigimi mobil"
         className="fixed inset-x-0 bottom-0 z-[100] grid grid-cols-4 border-t border-white/10 bg-[#0b0e10] pb-[max(env(safe-area-inset-bottom),8px)] pt-2 lg:hidden"
@@ -315,7 +366,7 @@ export default function MobileArticle({
         </Link>
 
         <Link
-          href={isTech ? "/teknologji?saved=1" : "/discover?saved=1"}
+          href="/te-ruajturat"
           className="flex flex-col items-center gap-1 py-1 text-[10px] font-bold"
           style={{ color: "#9ca3af" }}
         >

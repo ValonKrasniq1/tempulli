@@ -184,7 +184,7 @@ export default function LatestNews() {
           return (
             <Link
               key={post.id}
-              href={`/article/${post.slug}`}
+              href={`/${post.slug}`}
               className="group block min-w-0"
             >
 

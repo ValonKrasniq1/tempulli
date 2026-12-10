@@ -5,6 +5,7 @@ import { supabase } from "../../lib/supabase";
 import type { Banner } from "./BannerCard";
 import ImageUploader from "./ImageUploader";
 
+import LineIcon from "../LineIcon";
 type Props = {
   position: string;
   editingBanner: Banner | null;
@@ -20,6 +21,7 @@ type Message = {
 type FormState = {
   title: string;
   imageUrl: string;
+  mobileImageUrl: string;
   linkUrl: string;
   isActive: boolean;
   isExclusive: boolean;
@@ -95,6 +97,7 @@ function createInitialForm(position: string): FormState {
   return {
     title: "",
     imageUrl: "",
+    mobileImageUrl: "",
     linkUrl: "",
     isActive: true,
     isExclusive: false,
@@ -183,6 +186,7 @@ export default function BannerForm({
       setForm({
         title: editingBanner.title || "",
         imageUrl: editingBanner.image_url || "",
+        mobileImageUrl: editingBanner.mobile_image_url || "",
         linkUrl: editingBanner.link_url || "",
         isActive: editingBanner.is_active,
         isExclusive: editingBanner.is_exclusive,
@@ -327,6 +331,10 @@ export default function BannerForm({
         title: form.title.trim(),
         position,
         image_url: form.imageUrl.trim(),
+        // dergohet vetem kur perdoret (qe forma te punoje edhe para SQL 09)
+        ...(form.mobileImageUrl.trim() || editingBanner?.mobile_image_url
+          ? { mobile_image_url: form.mobileImageUrl.trim() || null }
+          : {}),
         link_url: normalizeLinkUrl(form.linkUrl),
         is_active: form.isActive,
         is_exclusive: form.isExclusive,
@@ -494,6 +502,24 @@ export default function BannerForm({
           onChange={(imageUrl) => updateForm("imageUrl", imageUrl)}
           disabled={saving}
         />
+
+        {position !== "sticky-mobile" && !position.startsWith("skin") && position !== "weather-sponsor" && (
+          <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50/60 p-5">
+            <h3 className="text-base font-extrabold text-gray-950"><LineIcon name="smartphone" /> Foto për telefon (opsionale)</h3>
+            <p className="mt-1 text-sm font-medium text-gray-500">
+              Në telefon baneri i gjerë del shumë i vogël dhe teksti s&apos;lexohet. Ngarko një version më të lartë,
+              <b className="text-gray-800"> 1080 × 360 px</b>, me logo dhe tekst të mëdha. Nëse e lë bosh, në telefon del fotoja kryesore.
+            </p>
+            <div className="mt-4">
+              <ImageUploader
+                position={`${position}-mobile`}
+                value={form.mobileImageUrl}
+                onChange={(url) => updateForm("mobileImageUrl", url)}
+                disabled={saving}
+              />
+            </div>
+          </div>
+        )}
 
         <div className="border-t border-gray-100 pt-8">
           <div>

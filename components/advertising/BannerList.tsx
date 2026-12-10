@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import BannerCard, { type Banner, type BannerStats } from "./BannerCard";
 
+import LineIcon from "../LineIcon";
 type Props = {
   position: string;
   refreshKey?: number;
@@ -339,7 +340,7 @@ export default function BannerList({
       {banners.length === 0 ? (
         <div className="rounded-2xl border-2 border-dashed border-gray-200 bg-white px-6 py-14 text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-100 text-2xl">
-            📢
+            <LineIcon name="megaphone" />
           </div>
 
           <h3 className="mt-4 text-lg font-extrabold text-gray-900">

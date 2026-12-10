@@ -27,11 +27,25 @@ export default function SearchPage() {
     async function searchPosts() {
       if (!q) return;
 
+      // Kerkim sipas fillimit te fjales, pa dallim per ë/e, ç/c dhe mbaresat:
+      // "Pejë" gjen "Peja", "Pejës"; "presheve" gjen "Preshevë"; "Pejë" NUK gjen "pije".
+      const stem = (w: string) => {
+        let x = w.toLowerCase().replace(/[^a-zçë0-9]/g, "");
+        if (x.length > 4) x = x.replace(/(ës|es|ët|et|ën|en|ë|e|a|i|s)$/, "");
+        else x = x.replace(/[ëea]$/, "");
+        x = x.replace(/[cç]/g, "_");
+        return x.length >= 5 ? x.replace(/[eë]/g, "_") : x;
+      };
+      const words = q.split(/\s+/).map(stem).filter((w) => w.length >= 2);
+      if (!words.length) return;
+      const pat = words.join("%");
+      const cols = ["title", "lead", "content"];
+      const filter = cols.flatMap((c) => [`${c}.ilike.${pat}%`, `${c}.ilike.% ${pat}%`, `${c}.ilike.%-${pat}%`]).join(",");
       const { data } = await supabase
         .from("posts")
         .select("*")
         .eq("status", "published")
-        .or(`title.ilike.%${q}%,content.ilike.%${q}%`)
+        .or(filter)
         .order("created_at", { ascending: false });
 
       setPosts((data as Post[]) || []);
@@ -50,11 +64,11 @@ export default function SearchPage() {
         </h1>
 
         {posts.length === 0 ? (
-          <p className="text-gray-500">Nuk u gjet asnjë lajm.</p>
+          <p className="text-gray-500">Ende s&apos;ka lajme për “{q}”. Provo një fjalë tjetër ose shiko <a href="/" className="font-semibold text-[#f04b68] underline">lajmet e fundit</a>.</p>
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {posts.map((post) => (
-              <Link href={`/article/${post.slug}`} key={post.id}>
+              <Link href={`/${post.slug}`} key={post.id}>
                 <article className="cursor-pointer transition hover:opacity-75">
                   {post.image_url ? (
                     <img

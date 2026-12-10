@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase";
 
+import LineIcon from "../../../components/LineIcon";
 type Post = { id: number; title: string; slug: string; lead: string | null; image_url: string | null; created_at: string };
 type Log = { id: number; title: string; body: string | null; url: string | null; sent: number; failed: number; created_at: string };
 type Stats = { total: number; mobile: number; desktop: number; last7: number };
@@ -50,7 +51,7 @@ export default function PushAdminPage() {
     if (!post) return;
     setTitle(post.title.slice(0, 120));
     setBody(shortText(post.lead, 160));
-    setUrl(`/article/${post.slug}`);
+    setUrl(`/${post.slug}`);
     setImage(post.image_url || "");
   }
 
@@ -149,7 +150,7 @@ export default function PushAdminPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
               <span className="mb-1.5 block text-sm font-bold text-gray-700">Linku (ku hapet)</span>
-              <input className={input} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="/article/..." />
+              <input className={input} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="/emri-i-lajmit" />
             </label>
             <label className="block">
               <span className="mb-1.5 block text-sm font-bold text-gray-700">Foto (opsionale)</span>
@@ -169,7 +170,7 @@ export default function PushAdminPage() {
             disabled={sending || !title.trim() || !!setupError}
             className="rounded-xl bg-[#d41c3d] px-6 py-3 font-extrabold text-white transition hover:bg-[#b51632] disabled:opacity-50"
           >
-            {sending ? "Duke dërguar..." : `🔔 Dërgo te ${stats?.total ?? 0} lexues`}
+            {sending ? "Duke dërguar..." : <><LineIcon name="bell" /> Dërgo te {stats?.total ?? 0} lexues</>}
           </button>
         </div>
 

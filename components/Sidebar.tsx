@@ -25,16 +25,16 @@ const marketplace: Item[] = [
 ];
 
 const categories: Item[] = [
-  { name: "Lajme", icon: "news", href: "/category/lajme" },
+  { name: "Lajme", icon: "news", href: "/lajmet" },
   { name: "Lugina e Preshevës", icon: "pin", href: "/subcategory/lugina-e-presheves" },
   { name: "Kosovë", icon: "pin", href: "/subcategory/kosove" },
   { name: "Botë", icon: "globe", href: "/subcategory/bote" },
-  { name: "Sport", icon: "trophy", href: "/category/sport" },
+  { name: "Sport", icon: "trophy", href: "/sport" },
   { name: "Automjete", icon: "car", href: "/subcategory/automjete" },
-  { name: "Ekonomi", icon: "chart", href: "/category/ekonomi" },
-  { name: "Kulturë", icon: "book", href: "/category/kulture" },
-  { name: "Magazina", icon: "star", href: "/category/magazina" },
-  { name: "Fun", icon: "smile", href: "/category/fun" },
+  { name: "Ekonomi", icon: "chart", href: "/ekonomi" },
+  { name: "Kulturë", icon: "book", href: "/kulture" },
+  { name: "Magazina", icon: "star", href: "/magazina" },
+  { name: "Fun", icon: "smile", href: "/magazina" },
 ];
 
 const media: Item[] = [

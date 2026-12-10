@@ -1,5 +1,11 @@
 "use client";
+import { buildHome } from "../lib/homeLayout";
+import ListingsStrip from "./ListingsStrip";
+import TechHomeBlock from "./TechHomeBlock";
+import PlusStrip from "./PlusStrip";
+import EventsStrip from "./EventsStrip";
 import TempulliLogo from "./TempulliLogo";
+import Footer from "./Footer";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -10,6 +16,10 @@ import AdSlot from "./AdSlot";
 import SkyscraperAds from "./SkyscraperAds";
 import WeatherWidget from "./WeatherWidget";
 import NotifyBox from "./NotifyBox";
+import PollBox from "./PollBox";
+import KufiriMini from "./KufiriMini";
+import { editionOf, setEdition, useEdition } from "../lib/edition";
+import { rubrikaPath } from "../lib/rubrikat";
 
 export type Article = {
   id: number;
@@ -20,6 +30,9 @@ export type Article = {
   image_url: string | null;
   lead: string | null;
   created_at: string | null;
+  is_featured?: boolean | null;
+  is_sidebar?: boolean | null;
+  updated_at?: string | null;
 };
 
 const RED = "#D41C3D";
@@ -104,7 +117,7 @@ function NewsCard({
 }) {
   return (
     <Link
-      href={`/article/${article.slug}`}
+      href={`/${article.slug}`}
       className="group block min-w-0"
     >
       <div className={`overflow-hidden bg-[#17284b] ${featured ? "aspect-[4/3] sm:aspect-[16/9]" : "aspect-[16/10]"}`}>
@@ -135,13 +148,18 @@ function NewsCard({
 
 export default function EditorialHome({
   initialArticles,
+  mostRead = [],
 }: {
   /** Lajmet e ngarkuara ne server – Google i sheh menjehere ne HTML. */
   initialArticles?: Article[];
+  /** Me te lexuarat ne 24 oret e fundit (nga serveri). */
+  mostRead?: (Article & { views: number })[];
 } = {}) {
   const [articles, setArticles] = useState<Article[]>(initialArticles ?? []);
   const [loading, setLoading] = useState(!initialArticles?.length);
   const [search, setSearch] = useState("");
+  const [editionKey] = useEdition();
+  const edition = editionOf(editionKey);
 
   useEffect(() => {
     let active = true;
@@ -149,7 +167,7 @@ export default function EditorialHome({
     async function load() {
       const { data, error } = await supabase
         .from("posts")
-        .select("id,title,slug,category,subcategory,image_url,lead,created_at")
+        .select("id,title,slug,category,subcategory,image_url,lead,created_at,updated_at,is_featured,is_sidebar")
         .eq("status", "published")
         .order("created_at", { ascending: false })
         .limit(80);
@@ -178,10 +196,64 @@ export default function EditorialHome({
     return value.includes(search.toLowerCase().trim());
   });
 
-  const main = filtered[0];
-  const secondary = filtered.slice(1, 5);
-  const latest = filtered.slice(5, 13);
-  const more = filtered.slice(13, 25);
+  /* Renditja e ballines:
+     - Lajmi kryesor: ai qe e ke shenuar "lajm kryesor" ne admin, per 12 ore.
+       Pastaj (ose pa asnje te shenuar) del lajmi me i ri me foto.
+     - Djathtas (4): fillimisht ata qe i ke shenuar "anen e djathte", pastaj lajmet me te reja.
+     - Lajmet e fundit: te gjitha te tjerat, nga me i riu.
+     Kur kerkohet dicka, lista del thjesht sipas dates. */
+  const searching = search.trim().length > 0;
+  // lajmet e edicionit te zgjedhur dalin te parat (djathtas dhe te "Lajmet e fundit")
+  const lower = (a: Article) => `${a.category || ""} ${a.subcategory || ""}`.toLowerCase();
+  const isLugina = (a: Article) => /lugin|preshev|bujano|medveg/.test(`${lower(a)} ${a.title} ${a.lead || ""}`.toLowerCase());
+  const chosenAll = edition.key === "te-gjitha";
+  const edMatch = (a: Article) =>
+    edition.key === "lugina"
+      ? isLugina(a)
+      : edition.key === "diaspora"
+        ? /diaspor|mërgim|mergim/.test(`${lower(a)} ${a.title} ${a.lead || ""}`.toLowerCase())
+        : edition.key === "kosove"
+          ? /kosov/.test(lower(a))
+          : true;
+  // Te gjitha: e gjithe ballina. Edicion i zgjedhur: lart dalin VETEM lajmet e atij edicioni.
+  // Nese edicioni s'ka ende asnje lajm, ballina nuk mbetet bosh: dalin te gjitha lajmet
+  // (me moti, reklamat dhe gjithcka tjeter) dhe lart shkruhet qe edicioni s'ka ende lajme.
+  const edPool = chosenAll ? filtered : filtered.filter(edMatch);
+  const emptyEdition = !chosenAll && !searching && edPool.length === 0;
+  const isAll = chosenAll || emptyEdition;
+  const pool = isAll ? filtered : edPool;
+  const home = buildHome(pool, isAll ? isLugina : () => false);
+  const main = searching ? filtered[0] : home.main;
+  const secondary = searching ? filtered.slice(1, 5) : home.secondary;
+  const others = searching ? filtered.slice(5) : home.others;
+  const latest = others.slice(0, 8);
+  const more = others.slice(8, mostRead.length ? 18 : 20);
+
+  /* Blloqet sipas rubrikave (poshte faqes). Merren nga lajmet qe nuk jane lart ne ballinë. */
+  const text = (a: Article) => `${a.category || ""} ${a.subcategory || ""}`.toLowerCase();
+  const BLOCKS: { name: string; href: string; color: string; match: (a: Article) => boolean }[] = [
+    { name: "Tempulli Sport", href: "/sport", color: "#3b82f6", match: (a) => /sport|futboll|basketboll/.test(text(a)) },
+    { name: "Tempulli Tech", href: "/teknologji", color: "#22a35a", match: (a) => /tech|teknolog|auto/.test(text(a)) },
+    { name: "Magazina", href: "/magazina", color: "#a855f7", match: (a) => /magazin/.test(text(a)) && !/shëndet/.test(text(a)) },
+    edition.key === "kosove"
+      ? { name: "Lugina e Preshevës", href: "/lugina", color: "#D41C3D", match: (a) => /lugin|preshev|bujano|medveg/.test(`${text(a)} ${a.title} ${a.lead || ""}`.toLowerCase()) }
+      : { name: "Kosova", href: "/kosove", color: "#f59e0b", match: (a) => /kosov/.test(text(a)) },
+  ];
+  /* Lugina e Preshevës: gjithmone poshte lajmit kryesor (3 lajmet me te fundit). */
+  // Blloku poshte lajmit kryesor: rubrika e edicionit (Kosova / Lugina / Diaspora)
+  const lugina = searching || !isAll ? [] : home.editionBlock;
+  // Blloku poshte lajmit kryesor del vetem te "Te gjitha" (Lugina e Preshevës)
+  const edHref = "/lugina";
+  const edLabel = "Lugina e Preshevës";
+
+  // Ne nje edicion (Kosovë / Lugina / Diaspora) dalin vetem lajmet e tij, pa blloqet e rubrikave te tjera
+  const blocks = searching || !isAll
+    ? []
+    : BLOCKS.map((b) => {
+        // lajmet me te fundit te rubrikes (articles vjen nga me i riu); pa lajmin kryesor
+        const items = articles.filter((a) => b.match(a) && a.id !== main?.id).slice(0, 4);
+        return { ...b, items };
+      }).filter((b) => b.items.length > 0);
 
   return (
     <div className="min-h-screen bg-[#0B0D0F] text-white">
@@ -200,19 +272,70 @@ export default function EditorialHome({
           </div>
         ) : !main ? (
           <div className="mx-auto max-w-[1280px] px-4 py-24 text-center text-white/60">
-            Nuk u gjetën lajme.
+            {isAll || searching ? (
+              "Nuk u gjetën lajme."
+            ) : (
+              <>
+                <p>Ende s&apos;ka lajme për edicionin {edition.label}.</p>
+                <button type="button" onClick={() => setEdition("te-gjitha")} className="mt-5 rounded-xl bg-[#D41C3D] px-5 py-3 font-bold text-white">
+                  Shiko të gjitha lajmet
+                </button>
+              </>
+            )}
           </div>
         ) : (
           <>
+            {emptyEdition && (
+              <div className="mx-auto max-w-[1280px] px-4 pt-5 sm:px-6">
+                <div className="tp-box flex flex-wrap items-center justify-between gap-3 rounded-xl px-5 py-4 text-sm">
+                  <p className="tp-box-text">
+                    Ende s&apos;ka lajme për edicionin <b>{edition.label}</b>. Po shfaqen të gjitha lajmet.
+                  </p>
+                  <div className="flex gap-2">
+                    {edition.key === "diaspora" && (
+                      <Link href="/kufiri" className="rounded-lg bg-[#D41C3D] px-4 py-2 font-bold text-white">● Kufiri sot</Link>
+                    )}
+                    <button type="button" onClick={() => setEdition("te-gjitha")} className="tp-box-btn2 rounded-lg px-4 py-2 font-bold">Të gjitha</button>
+                  </div>
+                </div>
+              </div>
+            )}
             <section className="mx-auto max-w-[1280px] px-4 pb-12 pt-5 sm:px-6 lg:pt-9">
               <div className="grid gap-9 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-                <NewsCard article={main} featured />
+                <div className="min-w-0">
+                  <NewsCard article={main} featured />
 
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-1">
+                  {lugina.length > 0 && (
+                    <div className="mt-10">
+                      <div className="mb-4 flex items-center justify-between gap-3 border-b-2 border-[#D41C3D] pb-2.5">
+                        <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
+                          <span className="h-3 w-3 shrink-0 rounded-sm bg-[#D41C3D]" aria-hidden="true" />
+                          <Link href={edHref} className="hover:text-[#ff647e]">{edLabel}</Link>
+                        </h2>
+                        <Link href={edHref} className="shrink-0 text-sm font-semibold text-white/70 hover:text-[#f04b68]">
+                          Më shumë →
+                        </Link>
+                      </div>
+                      <div className="grid gap-6 sm:grid-cols-3">
+                        {lugina.map((a) => (
+                          <Link key={a.id} href={`/${a.slug}`} className="group block min-w-0">
+                            <div className="aspect-[16/10] overflow-hidden rounded-md bg-[#17284b]">
+                              <ArticleImage article={a} className="transition-transform duration-500 group-hover:scale-[1.04]" />
+                            </div>
+                            <h3 className="mt-2.5 line-clamp-3 text-[15px] font-bold leading-snug group-hover:text-[#ff647e]">{a.title}</h3>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {isAll && !searching && <KufiriMini />}
+                </div>
+
+                <div className="grid grid-cols-1 content-start gap-6 sm:grid-cols-2 lg:grid-cols-1">
                   {secondary.map((article) => (
                     <Link
                       key={article.id}
-                      href={`/article/${article.slug}`}
+                      href={`/${article.slug}`}
                       className="group flex min-w-0 gap-4 border-b border-white/10 pb-5"
                     >
                       <div className="h-24 w-32 shrink-0 overflow-hidden bg-[#17284b] sm:h-28 sm:w-36">
@@ -228,12 +351,13 @@ export default function EditorialHome({
                       </div>
                     </Link>
                   ))}
+                  <PollBox className="sm:col-span-2 lg:col-span-1" />
                 </div>
               </div>
             </section>
 
             {/* MOTI (me sponsor) + REKLAMA Hero inline */}
-            <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 pb-12 pt-10 sm:px-6 lg:flex-row lg:items-stretch lg:pt-12">
+            <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 pb-12 pt-0 sm:px-6 sm:pt-10 lg:flex-row lg:items-stretch lg:pt-12">
               <div className="w-full shrink-0 lg:h-[150px] lg:w-[380px]">
                 <WeatherWidget />
               </div>
@@ -242,11 +366,11 @@ export default function EditorialHome({
               </div>
             </div>
 
-            <section className="border-y border-white/10 bg-[#0d1936] py-12">
+            <section className={`border-y border-white/10 bg-[#0d1936] py-12 ${latest.length ? "" : "hidden"}`}>
               <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
                 <div className="mb-7 flex items-center justify-between gap-3">
                   <h2 className="text-2xl font-bold tracking-tight text-[#f04b68] sm:text-3xl">
-                    Lajmet e fundit
+                    Lajmet e fundit{isAll ? "" : ` · ${edition.label}`}
                   </h2>
                   <Link href="/lajmet" className="flex items-center gap-2 text-sm font-semibold text-white/80 transition-colors hover:text-[#f04b68]">
                     Shiko të gjitha <Icon name="arrow" size={18} />
@@ -262,74 +386,185 @@ export default function EditorialHome({
             </section>
 
             {/* NJOFTIMET */}
-            <div className="mx-auto max-w-[1280px] px-4 pt-12 sm:px-6 empty:hidden">
+            <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 sm:py-12 empty:hidden">
               <NotifyBox />
             </div>
 
             {/* REKLAMA: pas "Lajmet e fundit" */}
-            <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 empty:hidden">
+            <div className="mx-auto max-w-[1280px] px-4 pb-10 sm:px-6 sm:pb-12 empty:hidden">
               <AdSlot position="latest-news" autoHeight />
+            </div>
+
+            {/* TEMPULLI TECH: blloku me ngjyren e vet (vetem ne "Te gjitha") */}
+            {chosenAll && (
+              <div className="mx-auto max-w-[1280px] px-4 pb-4 pt-10 sm:px-6 sm:pt-14 empty:hidden">
+                <TechHomeBlock />
+              </div>
+            )}
+
+            {/* EVENTET NE KOSOVE (te gjitha edicionet) */}
+            <div className="mx-auto max-w-[1280px] px-4 pt-10 sm:px-6 empty:hidden">
+              <EventsStrip />
+            </div>
+
+            {/* TEMPULLI+: eventet dhe podcastet, del vetem kur ka */}
+            <div className="mx-auto max-w-[1280px] px-4 pt-10 sm:px-6 empty:hidden">
+              <PlusStrip />
+            </div>
+
+            {/* Shpalljet (Shit–Bli & Punë) brenda ballines, sipas edicionit */}
+            <div className="mx-auto max-w-[1280px] px-4 pb-14 pt-12 sm:px-6">
+              <ListingsStrip region={edition.key === "lugina" ? "lugina" : edition.key === "kosove" ? "kosove" : "all"} />
             </div>
 
             <section className="border-t border-white/10 bg-[#0B0D0F] py-12">
               <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
-                <h2 className="mb-7 text-2xl font-bold text-[#f04b68] sm:text-3xl">
-                  Video të shkurtra
-                </h2>
                 <VideoStories />
               </div>
             </section>
             <section className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6">
-              <h2 className="mb-7 text-2xl font-bold text-[#f04b68] sm:text-3xl">
-                Kronika &amp; Analiza
-              </h2>
+              <div className={`grid gap-10 ${mostRead.length ? "lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]" : ""}`}>
+                {/* Blloqet sipas rubrikave */}
+                <div className="min-w-0">
+                  {blocks.length > 0 ? (
+                    <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2">
+                      {blocks.map((b) => (
+                        <div key={b.name} className="min-w-0">
+                          <div className="mb-4 flex items-center justify-between gap-3 border-b-2 pb-2.5" style={{ borderColor: b.color }}>
+                            <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
+                              <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: b.color }} aria-hidden="true" />
+                              <Link href={b.href} className="hover:text-[#ff647e]">{b.name}</Link>
+                            </h2>
+                            <Link href={b.href} className="shrink-0 text-sm font-semibold text-white/70 hover:text-[#f04b68]">
+                              Më shumë →
+                            </Link>
+                          </div>
 
-              <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-                {more.map((article) => (
-                  <NewsCard key={article.id} article={article} />
-                ))}
+                          <Link href={`/${b.items[0].slug}`} className="group block">
+                            <div className="aspect-[16/9] overflow-hidden rounded-md bg-[#17284b]">
+                              <ArticleImage article={b.items[0]} className="transition-transform duration-500 group-hover:scale-[1.04]" />
+                            </div>
+                            <h3 className="mt-3 line-clamp-3 text-lg font-extrabold leading-snug group-hover:text-[#ff647e]">
+                              {b.items[0].title}
+                            </h3>
+                          </Link>
+
+                          <ul className="mt-3">
+                            {b.items.slice(1).map((a) => (
+                              <li key={a.id} className="tp-line border-t border-white/10">
+                                <Link href={`/${a.slug}`} className="group flex gap-3 py-3">
+                                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: b.color }} aria-hidden="true" />
+                                  <span className="line-clamp-2 text-[15px] font-bold leading-snug group-hover:text-[#ff647e]">{a.title}</span>
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  ) : more.length === 0 ? null : (
+                    <>
+                      <h2 className="mb-6 flex items-center gap-3 text-2xl font-bold text-[#f04b68] sm:text-3xl">
+                        <span className="tp-live-dot" aria-hidden="true" />
+                        Në fokus
+                      </h2>
+                      <div className="grid gap-x-8 sm:grid-cols-2">
+                        {more.map((article) => (
+                          <Link key={article.id} href={`/${article.slug}`} className="tp-line group flex min-w-0 gap-4 border-b border-white/10 py-4">
+                            <div className="h-[72px] w-[108px] shrink-0 overflow-hidden rounded-md bg-[#17284b]">
+                              <ArticleImage article={article} />
+                            </div>
+                            <h3 className="line-clamp-3 text-[15px] font-bold leading-snug group-hover:text-[#ff647e]">{article.title}</h3>
+                          </Link>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Me te lexuarat */}
+                {mostRead.length > 0 && (
+                  <aside className="tp-box h-fit rounded-2xl p-6 lg:sticky lg:top-6" aria-label="Më të lexuarat">
+                    <div className="mb-5 flex items-baseline justify-between gap-3">
+                      <h2 className="tp-box-title text-xl font-bold">Më të lexuarat</h2>
+                      <span className="tp-box-text text-[11px] font-semibold uppercase tracking-wider">Sot</span>
+                    </div>
+
+                    <Link href={`/${mostRead[0].slug}`} className="group block">
+                      <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-[#17284b]">
+                        <ArticleImage article={mostRead[0]} className="transition-transform duration-500 group-hover:scale-[1.04]" />
+                        <span className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-base font-black" style={{ background: "#D41C3D", color: "#fff" }}>1</span>
+                      </div>
+                      <h3 className="tp-box-title mt-3 line-clamp-3 text-[17px] font-extrabold leading-snug group-hover:text-[#ff647e]">
+                        {mostRead[0].title}
+                      </h3>
+                    </Link>
+
+                    <ol className="mt-4">
+                      {mostRead.slice(1).map((article, i) => (
+                        <li key={article.id} className="tp-line border-t border-white/10">
+                          <Link href={`/${article.slug}`} className="group flex items-start gap-4 py-3.5">
+                            <span className="w-7 shrink-0 text-3xl font-black leading-none" style={{ color: "#D41C3D" }}>{i + 2}</span>
+                            <span className="tp-box-title line-clamp-3 text-[15px] font-bold leading-snug group-hover:text-[#ff647e]">
+                              {article.title}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ol>
+                  </aside>
+                )}
               </div>
             </section>
 
-            <section className="border-t border-white/10 bg-[#101e3d] py-12">
-              <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
-                <h2 className="mb-5 text-2xl font-bold text-[#f04b68] sm:text-3xl">
-                  Lexo lajmet sipas mënyrës tënde
-                </h2>
-                <p className="mb-6 max-w-2xl text-[#b9c6df]">
-                  Zgjidh pamjen Feed për lajme një nga një, ose Pamje Grid për të eksploruar më shumë lajme njëkohësisht.
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  {/* TEMPULLI-JOBS-MARKETPLACE */}
-<div className="hidden lg:flex items-center gap-7 mr-8">
-  <Link
-    href="/pune"
-    className="inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#D41C3D]"
-  >
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="7" width="18" height="14" rx="2" />
-      <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18" />
-    </svg>
-    Punë
-  </Link>
+            <section className="mx-auto max-w-[1280px] px-4 pb-4 pt-2 sm:px-6">
+              <div className="grid gap-4 md:grid-cols-3">
+                {/* 1. Menyra e leximit */}
+                <div className="tp-box flex flex-col justify-between gap-5 rounded-2xl p-6">
+                  <div>
+                    <span className="tp-box-icon"><Icon name="feed" /></span>
+                    <p className="tp-box-title mt-4 text-lg font-bold">Lexo sipas mënyrës tënde</p>
+                    <p className="tp-box-text mt-1 text-sm leading-relaxed">Feed për lajme një nga një, ose Grid për të parë shumë lajme njëherësh.</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Link href="/discover" className="tp-box-btn flex-1 rounded-lg px-4 py-3 text-center text-sm font-bold">Hap Feed</Link>
+                    <Link href="/discover?view=grid" className="tp-box-btn2 flex-1 rounded-lg px-4 py-3 text-center text-sm font-bold">Pamje Grid</Link>
+                  </div>
+                </div>
 
-  <Link
-    href="/shit-bli"
-    className="inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#D41C3D]"
-  >
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 8h14l-1 13H6L5 8Z" />
-      <path d="M9 9V6a3 3 0 0 1 6 0v3" />
-    </svg>
-    Shit–Bli
-  </Link>
-</div>
-<Link href="/discover" className="inline-flex items-center gap-3 rounded-lg bg-[#D41C3D] px-6 py-4 font-bold">
-                    <Icon name="feed" /> Hap Feed
-                  </Link>
-                  <Link href="/discover?view=grid" className="inline-flex items-center gap-3 rounded-lg border border-white/20 px-6 py-4 font-bold">
-                    <Icon name="grid" /> Pamje Grid
-                  </Link>
+                {/* 2. Pune & Shit-Bli */}
+                <div className="tp-box flex flex-col justify-between gap-5 rounded-2xl p-6">
+                  <div>
+                    <span className="tp-box-icon">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="7" width="18" height="14" rx="2" />
+                        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18" />
+                      </svg>
+                    </span>
+                    <p className="tp-box-title mt-4 text-lg font-bold">Punë &amp; Shit–Bli</p>
+                    <p className="tp-box-text mt-1 text-sm leading-relaxed">Gjej punë të reja ose shit e bli gjëra në Kosovë dhe Luginë.</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Link href="/pune" className="tp-box-btn flex-1 rounded-lg px-4 py-3 text-center text-sm font-bold">Punë</Link>
+                    <Link href="/shit-bli" className="tp-box-btn2 flex-1 rounded-lg px-4 py-3 text-center text-sm font-bold">Shit–Bli</Link>
+                  </div>
+                </div>
+
+                {/* 3. Lajmet e ruajtura + aplikacioni */}
+                <div className="tp-box flex flex-col justify-between gap-5 rounded-2xl p-6">
+                  <div>
+                    <span className="tp-box-icon">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z" />
+                      </svg>
+                    </span>
+                    <p className="tp-box-title mt-4 text-lg font-bold">Ruaji për më vonë</p>
+                    <p className="tp-box-text mt-1 text-sm leading-relaxed">Lajmet që i ruan të presin këtu. Me aplikacionin i ke gjithmonë në telefon.</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Link href="/discover?saved=1" className="tp-box-btn flex-1 rounded-lg px-4 py-3 text-center text-sm font-bold">Të ruajturat</Link>
+                    <Link href="/app" className="tp-box-btn2 flex-1 rounded-lg px-4 py-3 text-center text-sm font-bold">Aplikacioni</Link>
+                  </div>
                 </div>
               </div>
             </section>
@@ -343,65 +578,7 @@ export default function EditorialHome({
       </div>
       <AdSlot position="sticky-mobile" height="70px" fixedHeight label="REKLAMË" />
 
-      <footer className="border-t border-white/10 bg-[#202124]">
-        <div className="mx-auto grid max-w-[1280px] gap-9 px-4 py-12 sm:grid-cols-3 sm:px-6">
-          <div>
-            <p className="mb-4 text-2xl font-black tracking-tight">
-              <TempulliLogo size={32} />
-            </p>
-            <p className="text-sm leading-relaxed text-[#aebbd3]">
-              Lajme, zhvillime dhe histori nga Kosova dhe bota.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 text-sm text-[#d5dff0]">
-            <h3 className="mb-1 font-bold text-white">Navigimi</h3>
-            <Link href="/">Kryesore</Link>
-            {/* TEMPULLI-JOBS-MARKETPLACE */}
-<div className="hidden lg:flex items-center gap-7 mr-8">
-  <Link
-    href="/pune"
-    className="inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#D41C3D]"
-  >
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="7" width="18" height="14" rx="2" />
-      <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18" />
-    </svg>
-    Punë
-  </Link>
-
-  <Link
-    href="/shit-bli"
-    className="inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#D41C3D]"
-  >
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 8h14l-1 13H6L5 8Z" />
-      <path d="M9 9V6a3 3 0 0 1 6 0v3" />
-    </svg>
-    Shit–Bli
-  </Link>
-</div>
-<Link href="/discover">Feed</Link>
-            <Link href="/discover?view=grid">Pamje Grid</Link>
-            <Link href="/teknologji">TEMPULLI Tech</Link>
-          </div>
-
-          <div className="flex flex-col gap-3 text-sm text-[#d5dff0]">
-            <h3 className="mb-1 font-bold text-white">TEMPULLI</h3>
-            <Link href="/rreth-nesh">Rreth nesh</Link>
-            <Link href="/rreth-nesh#kontakt">Kontakti</Link>
-            <Link href="/politika-editoriale">Politika editoriale</Link>
-            <Link href="/reklamo">Reklamo</Link>
-            <Link href="/app">📲 Shkarko aplikacionin</Link>
-            <Link href="/discover?saved=1">Lajmet e ruajtura</Link>
-            <a href="https://tempulli.info">tempulli.info</a>
-          </div>
-        </div>
-
-        <div className="border-t border-white/10 px-4 py-5 text-center text-xs text-[#899ab8]">
-          © {new Date().getFullYear()} TEMPULLI. Të gjitha të drejtat e rezervuara.
-        </div>
-      </footer>
+      <Footer className="" />
     </div>
   );
 }

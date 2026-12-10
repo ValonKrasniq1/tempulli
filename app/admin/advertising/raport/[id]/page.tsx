@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { supabase } from "../../../../../lib/supabase";
 import AdReportView, { type AdReport } from "../../../../../components/advertising/AdReportView";
 
+import LineIcon from "../../../../../components/LineIcon";
 type Range = "campaign" | "7" | "30" | "90";
 
 export default function AdminAdReportPage() {
@@ -130,7 +131,7 @@ export default function AdminAdReportPage() {
                 onClick={createShareLink}
                 className="rounded-xl bg-[#D41C3D] px-4 py-2.5 text-sm font-extrabold text-white hover:bg-[#b51632]"
               >
-                🔗 {shareUrl ? "Kopjo prapë" : "Linku për klientin"}
+                <LineIcon name="link" /> {shareUrl ? "Kopjo prapë" : "Linku për klientin"}
               </button>
               {shareUrl && (
                 <button

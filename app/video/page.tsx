@@ -1,8 +1,9 @@
 import TempulliVideo from "../../components/TempulliVideo";
 
 export const metadata = {
-  title: "TEMPULLI VIDEO | Video Stories",
-  description: "Shiko videot më të fundit nga TEMPULLI.",
+  title: "Video – lajme në video",
+  description: "Shiko videot më të fundit nga Tempulli: lajme, histori dhe ngjarje nga Kosova, Lugina e Preshevës dhe diaspora.",
+  alternates: { canonical: "/video" },
 };
 
 export default function VideoPage() {

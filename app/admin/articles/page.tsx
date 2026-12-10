@@ -1,15 +1,27 @@
 "use client";
 
+import { confirmArticle } from "../../../lib/checkArticle";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { RUBRIKA_NAMES, toRubrika, rubrikaLabel } from "../../../lib/rubrikat";
+import RichEditor from "../../../components/admin/RichEditor";
+import StoryMaker from "../../../components/admin/StoryMaker";
+import { autoCaption, autoSeoDescription, autoSeoTitle, autoTags } from "../../../lib/autoSeo";
 import { supabase } from "../../../lib/supabase";
 
+import LineIcon from "../../../components/LineIcon";
 type Post = {
   id: number;
   title: string;
   slug: string;
   category: string;
   subcategory?: string | null;
+  source_name?: string | null;
+  source_url?: string | null;
+  tags?: string[] | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
+  image_caption?: string | null;
   lead?: string | null;
   content: string;
   status: "published" | "draft" | "archived";
@@ -64,9 +76,22 @@ function createSlug(title: string) {
     .replace(/-+/g, "-");
 }
 
+/* Njofton Bing-un (IndexNow) menjehere kur publikohet ose ndryshohet nje lajm */
+function pingIndexNow(slug: string) {
+  void supabase.auth.getSession().then(({ data }) => {
+    const token = data.session?.access_token;
+    if (!token) return;
+    fetch("/api/indexnow", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ paths: [`/${slug}`, "/", "/lajmet"] }),
+    }).catch(() => {});
+  });
+}
+
 export default function AdminPage() {
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("LAJME");
+  const [category, setCategory] = useState("Kosova");
   const [subcategory, setSubcategory] = useState("");
   const [lead, setLead] = useState("");
   const [content, setContent] = useState("");
@@ -77,6 +102,21 @@ export default function AdminPage() {
   const [authorName, setAuthorName] = useState("");
   const [isSponsored, setIsSponsored] = useState(false);
   const [sponsorName, setSponsorName] = useState("");
+  const [sourceName, setSourceName] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [sourceOptions, setSourceOptions] = useState<string[]>([]);
+  const [rssImage, setRssImage] = useState("");
+  const [tags, setTags] = useState("");
+  const [seoTitle, setSeoTitle] = useState("");
+  const [seoDescription, setSeoDescription] = useState("");
+  const [imageCaption, setImageCaption] = useState("");
+  const [restoredDraft, setRestoredDraft] = useState(false);
+  const [storyPost, setStoryPost] = useState<Post | null>(null);
+  // Fushat qe plotesohen vete (derisa redaktori t'i ndryshoje me dore)
+  const [auto, setAuto] = useState({ tags: true, seoTitle: true, seoDescription: true, imageCaption: true });
+  const [refText, setRefText] = useState("");
+  const [refState, setRefState] = useState<"" | "loading" | "error">("");
+  const [refOpen, setRefOpen] = useState(true);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
 
   const [posts, setPosts] = useState<Post[]>([]);
@@ -89,6 +129,18 @@ export default function AdminPage() {
   });
 
   const [loading, setLoading] = useState(false);
+
+  // ✨ Plotesimi automatik: sa here ndryshon lajmi, perditesohen fushat qe s'i ke ndryshuar vete
+  useEffect(() => {
+    if (!title.trim() && !content.trim()) return;
+    const t = setTimeout(() => {
+      if (auto.tags) setTags(autoTags(title, lead, content, category));
+      if (auto.seoTitle) setSeoTitle(autoSeoTitle(title));
+      if (auto.seoDescription) setSeoDescription(autoSeoDescription(lead, content));
+      if (auto.imageCaption) setImageCaption(autoCaption(sourceName));
+    }, 700);
+    return () => clearTimeout(t);
+  }, [title, lead, content, category, sourceName, auto]);
 
   const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
   const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
@@ -141,12 +193,107 @@ export default function AdminPage() {
   }
 
   useEffect(() => {
+    // burimet per listen "Burimi i lajmit"
+    supabase
+      .from("news_sources")
+      .select("name")
+      .order("name")
+      .then(({ data }) => setSourceOptions(((data as { name: string }[]) || []).map((d) => d.name)));
+    // lajm i zgjedhur nga RSS -> forme e paster me titullin, burimin dhe tekstin e burimit si reference
+    try {
+      const raw = sessionStorage.getItem("tempulli-rss-draft");
+      if (raw) {
+        sessionStorage.removeItem("tempulli-rss-draft");
+        const d = JSON.parse(raw);
+        setTitle(d.title || "");
+        setLead("");
+        setContent("");
+        setSourceName(d.source_name || "");
+        setSourceUrl(d.source_url || "");
+        setRssImage(d.image || "");
+        setRefText(d.lead || "");
+        setLead(d.lead || "");
+        const t = `${d.title || ""} ${d.lead || ""}`.toLowerCase();
+        setCategory(
+          /bujano|preshev|preševo|medveg|medveđ|lugin/.test(t) ? "Lugina e Preshevës"
+          : /futboll|superlig|ndeshj|gol\b|sport|basketboll|kampionat|uefa|fifa/.test(t) ? "Sport"
+          : /iphone|android|samsung|apple|google|ai\b|inteligjenc|teknolog|tesla|vetur|makin/.test(t) ? "Tech & Auto"
+          : /shëndet|mjek|spital|vaksin|sëmund|diet/.test(t) ? "Shëndeti"
+          : /mërgimtar|diaspor|gjermani|zvicër|austri/.test(t) ? "Diaspora"
+          : /shqipëri|tiranë|rama\b|berisha/.test(t) ? "Shqipëria"
+          : /ekonomi|çmim|euro|bank|biznes|tatim/.test(t) ? "Ekonomi"
+          : /serbi|maqedoni|mal i zi|beograd|vuçiq/.test(t) ? "Rajoni"
+          : /trump|putin|rusi|ukrain|izrael|bota|nato|be\b|evrop/.test(t) ? "Bota"
+          : /showbiz|këngëtar|aktor|film|muzik/.test(t) ? "Magazina"
+          : "Kosova"
+        );
+        if (d.source_url) void loadReference(d.source_url, true);
+        window.scrollTo({ top: 0 });
+        return;
+      }
+    } catch {}
+
+    // Ruajtja automatike e lajmit te ri (vetem kur s'vjen nga RSS)
+    try {
+      const raw = localStorage.getItem("tempulli-draft-lajmi");
+      if (raw) {
+        const d = JSON.parse(raw);
+        if ((d.title || d.content) && Date.now() - (d.at || 0) < 7 * 86400000) {
+          setTitle(d.title || "");
+          setLead(d.lead || "");
+          setContent(d.content || "");
+          setCategory(d.category || "Kosova");
+          setRestoredDraft(true);
+        }
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (editingPost) return;
+    const t = setTimeout(() => {
+      try {
+        if (title || content) localStorage.setItem("tempulli-draft-lajmi", JSON.stringify({ title, lead, content, category, at: Date.now() }));
+      } catch {}
+    }, 800);
+    return () => clearTimeout(t);
+  }, [title, lead, content, category, editingPost]);
+
+  useEffect(() => {
     fetchPosts();
     fetchStats();
 
     const interval = setInterval(fetchStats, 10000);
     return () => clearInterval(interval);
   }, []);
+
+  async function loadReference(url: string, autoFill = false) {
+    setRefState("loading");
+    setRefOpen(true);
+    const { data } = await supabase.auth.getSession();
+    try {
+      const res = await fetch("/api/rss/article", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token || ""}` },
+        body: JSON.stringify({ url }),
+      });
+      const json = await res.json();
+      if (!res.ok) return setRefState("error");
+      const text: string = json.text || "";
+      setRefText(text);
+      setRefState("");
+      if (autoFill && text) {
+        // fut lajmin e plote: paragrafi i pare = hyrja, pjesa tjeter = teksti
+        const paras = text.split(/\n{2,}/);
+        const first = paras[0] && !paras[0].startsWith("#") ? paras.shift() || "" : "";
+        setLead((l) => l || first);
+        setContent((c) => c || paras.join("\n\n"));
+        setRefOpen(false);
+      }
+    } catch {
+      setRefState("error");
+    }
+  }
 
   async function uploadImage() {
     if (!imageFile) return null;
@@ -173,7 +320,7 @@ export default function AdminPage() {
 
   function resetForm() {
     setTitle("");
-    setCategory("LAJME");
+    setCategory("Kosova");
     setSubcategory("");
     setLead("");
     setContent("");
@@ -184,6 +331,19 @@ export default function AdminPage() {
     setAuthorName("");
     setIsSponsored(false);
     setSponsorName("");
+    setSourceName("");
+    setSourceUrl("");
+    setRssImage("");
+    setRefText("");
+    setRefState("");
+    setTags("");
+    setSeoTitle("");
+    setSeoDescription("");
+    setImageCaption("");
+    setAuto({ tags: true, seoTitle: true, seoDescription: true, imageCaption: true });
+    try {
+      localStorage.removeItem("tempulli-draft-lajmi");
+    } catch {}
     setEditingPost(null);
   }
 
@@ -192,6 +352,7 @@ export default function AdminPage() {
       alert("Shkruaj titullin dhe përmbajtjen.");
       return;
     }
+    if (status === "published" && !confirmArticle({ title, lead, content, hasImage: !!imageFile, category })) return;
 
     setLoading(true);
     const imageUrl = await uploadImage();
@@ -201,11 +362,16 @@ export default function AdminPage() {
     const { data: same } = await supabase.from("posts").select("id").eq("slug", slug).limit(1);
     if (same && same.length) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
 
+    // Vetem nje lajm kryesor: i vjetri hiqet kur zgjidhet i riu
+    if (isFeatured) {
+      await supabase.from("posts").update({ is_featured: false }).eq("is_featured", true);
+    }
+
     const { error } = await supabase.from("posts").insert({
       title,
       slug,
       category,
-      subcategory,
+      subcategory: category,
       lead,
       content,
       status,
@@ -216,6 +382,13 @@ export default function AdminPage() {
       author_name: authorName.trim() || null,
       is_sponsored: isSponsored,
       sponsor_name: isSponsored ? sponsorName.trim() || null : null,
+      ...(sourceName.trim() || sourceUrl.trim()
+        ? { source_name: sourceName.trim() || null, source_url: sourceUrl.trim() || null }
+        : {}),
+      ...(tags.trim() ? { tags: tags.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 15) } : {}),
+      ...(seoTitle.trim() ? { seo_title: seoTitle.trim() } : {}),
+      ...(seoDescription.trim() ? { seo_description: seoDescription.trim() } : {}),
+      ...(imageCaption.trim() ? { image_caption: imageCaption.trim() } : {}),
     });
 
     setLoading(false);
@@ -225,6 +398,7 @@ export default function AdminPage() {
       return;
     }
 
+    if (status === "published") pingIndexNow(slug);
     resetForm();
     fetchPosts();
     fetchStats();
@@ -237,17 +411,23 @@ export default function AdminPage() {
       alert("Shkruaj titullin dhe përmbajtjen.");
       return;
     }
+    if (editingPost.status === "published" && !confirmArticle({ title, lead, content, hasImage: !!imageFile || !!editingPost.image_url, category })) return;
 
     setLoading(true);
 
     const newImageUrl = imageFile ? await uploadImage() : editingPost.image_url;
+
+    // Vetem nje lajm kryesor: i vjetri hiqet kur zgjidhet i riu
+    if (isFeatured) {
+      await supabase.from("posts").update({ is_featured: false }).eq("is_featured", true).neq("id", editingPost.id);
+    }
 
     const { error } = await supabase
       .from("posts")
       .update({
         title,
         category,
-        subcategory,
+        subcategory: category,
         lead,
         content,
         image_url: newImageUrl,
@@ -257,6 +437,13 @@ export default function AdminPage() {
         author_name: authorName.trim() || null,
         is_sponsored: isSponsored,
         sponsor_name: isSponsored ? sponsorName.trim() || null : null,
+        ...(sourceName.trim() || sourceUrl.trim() || editingPost.source_name || editingPost.source_url
+          ? { source_name: sourceName.trim() || null, source_url: sourceUrl.trim() || null }
+          : {}),
+        ...(tags.trim() || editingPost.tags?.length ? { tags: tags.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 15) } : {}),
+        ...(seoTitle.trim() || editingPost.seo_title ? { seo_title: seoTitle.trim() || null } : {}),
+        ...(seoDescription.trim() || editingPost.seo_description ? { seo_description: seoDescription.trim() || null } : {}),
+        ...(imageCaption.trim() || editingPost.image_caption ? { image_caption: imageCaption.trim() || null } : {}),
         updated_at: new Date().toISOString(),
       })
       .eq("id", editingPost.id);
@@ -268,6 +455,7 @@ export default function AdminPage() {
       return;
     }
 
+    if (editingPost.status === "published" && editingPost.slug) pingIndexNow(editingPost.slug);
     resetForm();
     fetchPosts();
     fetchStats();
@@ -276,13 +464,20 @@ export default function AdminPage() {
   function startEdit(post: Post) {
     setEditingPost(post);
     setTitle(post.title);
-    setCategory(post.category || "LAJME");
+    setCategory(toRubrika(post.category, post.subcategory, post.title));
     setSubcategory(post.subcategory || "");
     setLead(post.lead || "");
     setContent(post.content);
     setIsFeatured(!!post.is_featured);
     setIsSidebar(!!post.is_sidebar);
     setIsBreaking(!!post.is_breaking);
+    setSourceName(post.source_name || "");
+    setSourceUrl(post.source_url || "");
+    setTags((post.tags || []).join(", "));
+    setSeoTitle(post.seo_title || "");
+    setSeoDescription(post.seo_description || "");
+    setImageCaption(post.image_caption || "");
+    setAuto({ tags: !post.tags?.length, seoTitle: !post.seo_title, seoDescription: !post.seo_description, imageCaption: !post.image_caption });
     setAuthorName(post.author_name || "");
     setIsSponsored(!!post.is_sponsored);
     setSponsorName(post.sponsor_name || "");
@@ -345,18 +540,24 @@ export default function AdminPage() {
         </div>
 
         <div className="flex flex-wrap gap-3">
+          <a
+            href="#lajmet-e-fundit"
+            className="rounded-xl bg-pink-600 px-4 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-pink-700"
+          >
+            <LineIcon name="palette" /> Postim / Story nga një lajm ↓
+          </a>
           <Link
             href="/admin/breaking"
             className="rounded-xl border bg-white px-4 py-3 text-sm font-extrabold shadow-sm hover:bg-gray-50"
           >
-            ⚡ Breaking
+            <LineIcon name="zap" /> Breaking
           </Link>
 
           <Link
             href="/admin/billboard"
             className="rounded-xl border bg-white px-4 py-3 text-sm font-extrabold shadow-sm hover:bg-gray-50"
           >
-            🖼 Billboard
+            <LineIcon name="image" /> Billboard
           </Link>
 
           <a
@@ -452,36 +653,48 @@ export default function AdminPage() {
               className="w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]"
             />
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <label className="block text-sm font-bold text-gray-700">
+              Rubrika
               <select
                 value={category}
-                onChange={(e) => {
-                  setCategory(e.target.value);
-                  setSubcategory("");
-                }}
-                className="w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]"
+                onChange={(e) => setCategory(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]"
               >
-                <option>LAJME</option>
-                <option>SPORT</option>
-                <option>TECH & AUTO</option>
-                <option>FUN</option>
-                <option>KULTURË</option>
-                <option>EKONOMI</option>
-                <option>MAGAZINA</option>
-              </select>
-
-              <select
-                value={subcategory}
-                onChange={(e) => setSubcategory(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]"
-              >
-                <option value="">Zgjidh nënkategorinë</option>
-                {categoryOptions[
-                  category as keyof typeof categoryOptions
-                ]?.map((item) => (
-                  <option key={item}>{item}</option>
+                {RUBRIKA_NAMES.map((r) => (
+                  <option key={r} value={r}>{rubrikaLabel(r)}</option>
                 ))}
               </select>
+            </label>
+
+            <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+              <p className="text-sm font-bold text-gray-700">Burimi i lajmit <span className="font-medium text-gray-400">(bosh = lajm i Tempullit)</span></p>
+              <div className="mt-2 grid gap-3 md:grid-cols-2">
+                <select
+                  value={sourceName}
+                  onChange={(e) => setSourceName(e.target.value)}
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]"
+                  aria-label="Burimi i lajmit"
+                >
+                  <option value="">— Pa burim (lajm i Tempullit)</option>
+                  {[...new Set([...sourceOptions, ...(sourceName ? [sourceName] : [])])].map((n) => (
+                    <option key={n}>{n}</option>
+                  ))}
+                </select>
+                <input
+                  value={sourceUrl}
+                  onChange={(e) => setSourceUrl(e.target.value)}
+                  placeholder="Linku i lajmit origjinal (opsional)"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]"
+                />
+              </div>
+              {rssImage && (
+                <p className="mt-2 text-xs text-gray-500">
+                  Nga RSS: fotoja e burimit nuk merret automatikisht (të drejtat e autorit). Ngarko foton tënde ose një foto me leje.
+                </p>
+              )}
+              <p className="mt-2 text-xs text-gray-500">
+                Shto burime të reja te <LineIcon name="news" /> Burimet &amp; RSS. Rishkruaje lajmin me fjalët e tua – mos e kopjo tekstin e plotë.
+              </p>
             </div>
 
             <textarea
@@ -492,17 +705,100 @@ export default function AdminPage() {
               className="w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]"
             />
 
-            <textarea
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="Përmbajtja e lajmit"
-              rows={9}
-              className="w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]"
-            />
+            {restoredDraft && !editingPost && (
+              <p className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+                U rikthye lajmi që po shkruaje (ruajtje automatike).
+                <button type="button" onClick={() => { resetForm(); setRestoredDraft(false); }} className="rounded-lg border border-amber-300 px-3 py-1 text-xs font-bold">Fillo nga e para</button>
+              </p>
+            )}
+            {(refText || refState || sourceUrl) && !editingPost && (
+              <div className="rounded-xl border border-blue-200 bg-blue-50/60">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                  <p className="text-sm font-extrabold text-blue-900">
+                    <LineIcon name="file" /> Teksti i burimit {sourceName ? `(${sourceName})` : ""} – vetëm për referencë, rishkruaje me fjalët e tua
+                  </p>
+                  <div className="flex gap-2">
+                    {sourceUrl && (
+                      <button type="button" onClick={() => loadReference(sourceUrl)} className="rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-blue-800">
+                        {refState === "loading" ? "Duke marrë…" : "↻ Merr tekstin e plotë"}
+                      </button>
+                    )}
+                    {refText && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (content.trim() && !confirm("Editori ka tekst. Ta zëvendësoj me tekstin e burimit?")) return;
+                          const paras = refText.split(/\n{2,}/);
+                          if (!lead.trim() && paras[0] && !paras[0].startsWith("#")) setLead(paras.shift() || "");
+                          setContent(paras.join("\n\n"));
+                        }}
+                        className="rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-bold text-white"
+                      >
+                        ↓ Fute në editor
+                      </button>
+                    )}
+                    <button type="button" onClick={() => setRefOpen((v) => !v)} className="rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-blue-800">
+                      {refOpen ? "Fshihe" : "Shfaqe"}
+                    </button>
+                  </div>
+                </div>
+                {refOpen && (
+                  <div className="max-h-[420px] overflow-y-auto whitespace-pre-line border-t border-blue-200 bg-white px-5 py-4 text-[15px] leading-relaxed text-gray-800">
+                    {refState === "loading" && !refText ? "Duke marrë tekstin e plotë nga burimi…" : refText || "Teksti nuk u mor."}
+                    {refState === "error" && (
+                      <p className="mt-3 text-sm font-semibold text-amber-700">
+                        Teksti i plotë nuk u mor nga kjo faqe (mund të jetë video ose faqe e mbyllur). Hape origjinalin:{" "}
+                        <a href={sourceUrl} target="_blank" rel="noreferrer" className="underline">lexo te burimi ↗</a>
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+            <RichEditor value={content} onChange={setContent} />
+
+            <details className="rounded-xl border border-gray-200 bg-gray-50 p-4" open>
+              <summary className="cursor-pointer text-sm font-extrabold text-gray-800">Më shumë: etiketat, SEO dhe përshkrimi i fotos <span className="ml-1 rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-800"><LineIcon name="sparkles" /> plotësohen vetë</span></summary>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3 text-xs text-gray-500">
+                <span>Fushat plotësohen vetë nga lajmi. Kur e ndryshon një fushë me dorë, ajo s&apos;ndryshohet më vetë.</span>
+                <button
+                  type="button"
+                  onClick={() => setAuto({ tags: true, seoTitle: true, seoDescription: true, imageCaption: true })}
+                  className="shrink-0 rounded-lg border border-gray-300 px-3 py-1.5 font-bold text-gray-700 hover:bg-gray-100"
+                >
+                  ↻ Plotëso prapë automatikisht
+                </button>
+              </div>
+              <div className="mt-4 grid gap-4">
+                <label className="block text-sm font-bold text-gray-700">
+                  Etiketat <span className="font-medium text-gray-400">(të ndara me presje, p.sh. Kurti, zgjedhjet, Preshevë)</span>
+                  <input value={tags} onChange={(e) => { setTags(e.target.value); setAuto((a) => ({ ...a, tags: false })); }} className="mt-1.5 w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]" />
+                </label>
+                <label className="block text-sm font-bold text-gray-700">
+                  Përshkrimi / burimi i fotos kryesore <span className="font-medium text-gray-400">(p.sh. "Foto: Tempulli" ose "Foto ilustruese")</span>
+                  <input value={imageCaption} onChange={(e) => { setImageCaption(e.target.value); setAuto((a) => ({ ...a, imageCaption: false })); }} maxLength={160} className="mt-1.5 w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]" />
+                </label>
+                <label className="block text-sm font-bold text-gray-700">
+                  Titulli për Google <span className={`font-medium ${seoTitle.length > 60 ? "text-red-600" : "text-gray-400"}`}>({seoTitle.length}/60 · bosh = titulli i lajmit)</span>
+                  <input value={seoTitle} onChange={(e) => { setSeoTitle(e.target.value); setAuto((a) => ({ ...a, seoTitle: false })); }} maxLength={90} placeholder={title} className="mt-1.5 w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]" />
+                </label>
+                <label className="block text-sm font-bold text-gray-700">
+                  Përshkrimi për Google <span className={`font-medium ${seoDescription.length > 160 ? "text-red-600" : "text-gray-400"}`}>({seoDescription.length}/160 · bosh = hyrja e lajmit)</span>
+                  <textarea value={seoDescription} onChange={(e) => { setSeoDescription(e.target.value); setAuto((a) => ({ ...a, seoDescription: false })); }} rows={2} maxLength={220} placeholder={lead} className="mt-1.5 w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]" />
+                </label>
+                {/* Si duket ne Google */}
+                <div className="rounded-xl border border-gray-200 bg-white p-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Si duket në Google</p>
+                  <p className="mt-2 truncate text-xs text-gray-500">tempulli.info › article</p>
+                  <p className="truncate text-lg text-[#1a0dab]">{(seoTitle || title || "Titulli i lajmit") + " | TEMPULLI"}</p>
+                  <p className="line-clamp-2 text-sm text-gray-600">{seoDescription || lead || "Përshkrimi i lajmit del këtu."}</p>
+                </div>
+              </div>
+            </details>
 
             <div className="grid gap-4 md:grid-cols-2">
               <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-4 text-center hover:bg-gray-100">
-                <span className="text-2xl">☁️</span>
+                <span className="text-2xl"><LineIcon name="cloud" /></span>
                 <span className="mt-2 text-sm font-extrabold text-black">
                   Kliko për të ngarkuar
                 </span>
@@ -656,28 +952,28 @@ export default function AdminPage() {
                 href="/admin/breaking"
                 className="rounded-xl border px-4 py-3 text-sm font-extrabold hover:bg-gray-50"
               >
-                ⚡ Breaking News
+                <LineIcon name="zap" /> Breaking News
               </Link>
 
               <Link
                 href="/admin/live"
                 className="rounded-xl border px-4 py-3 text-sm font-extrabold hover:bg-gray-50"
               >
-                📡 LIVE Updates
+                <LineIcon name="signal" /> LIVE Updates
               </Link>
 
               <Link
                 href="/admin/billboard"
                 className="rounded-xl border px-4 py-3 text-sm font-extrabold hover:bg-gray-50"
               >
-                🖼 Billboard Ads
+                <LineIcon name="image" /> Billboard Ads
               </Link>
 
               <Link
                 href="/admin/campaigns"
                 className="rounded-xl border px-4 py-3 text-sm font-extrabold hover:bg-gray-50"
               >
-                📢 Campaigns
+                <LineIcon name="megaphone" /> Campaigns
               </Link>
             </div>
           </div>
@@ -712,7 +1008,7 @@ export default function AdminPage() {
         </aside>
       </div>
 
-      <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100">
+      <section id="lajmet-e-fundit" className="scroll-mt-20 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100">
         <div className="mb-6 flex items-center justify-between gap-4">
           <div>
             <h2 className="text-2xl font-extrabold text-black">
@@ -751,8 +1047,7 @@ export default function AdminPage() {
                       </h3>
 
                       <p className="mt-1 text-sm font-extrabold text-[#d41c3d]">
-                        {post.category}
-                        {post.subcategory ? ` • ${post.subcategory}` : ""} •{" "}
+                        {toRubrika(post.category, post.subcategory, post.title)} •{" "}
                         {post.status}
                         {post.is_featured ? " • LAJM KRYESOR" : ""}
                         {post.is_sidebar ? " • ANASH" : ""}
@@ -771,12 +1066,28 @@ export default function AdminPage() {
                     </div>
 
                     <div className="flex flex-wrap gap-2 md:flex-col">
+                      {post.status === "draft" && (
+                        <button
+                          onClick={() => restorePost(post.id)}
+                          className="rounded-xl bg-[#d41c3d] px-3 py-2 text-sm font-extrabold text-white"
+                        >
+                          Publiko
+                        </button>
+                      )}
                       <button
                         onClick={() => startEdit(post)}
                         className="rounded-xl bg-blue-50 px-3 py-2 text-sm font-extrabold text-blue-700"
                       >
                         Edito
                       </button>
+                      {post.status === "published" && (
+                        <button
+                          onClick={() => setStoryPost(post)}
+                          className="rounded-xl bg-pink-50 px-3 py-2 text-sm font-extrabold text-pink-700"
+                        >
+                          <LineIcon name="palette" /> Postim / Story
+                        </button>
+                      )}
 
                       {post.status === "archived" ? (
                         <button
@@ -848,6 +1159,7 @@ export default function AdminPage() {
           </>
         )}
       </section>
+      {storyPost && <StoryMaker post={storyPost} onClose={() => setStoryPost(null)} />}
     </div>
   );
 }

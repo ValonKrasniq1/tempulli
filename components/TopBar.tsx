@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { usePreferences } from "./PreferencesProvider";
 
+import { EmojiText } from "./LineIcon";
 type LiveMessage = {
   id: number;
   message: string;
@@ -597,7 +598,7 @@ export default function TopBar() {
 
                 <div className="flex items-center gap-1.5">
                   <span className="text-base leading-none">
-                    {weatherSymbol(weather.code)}
+                    <EmojiText text={weatherSymbol(weather.code)} />
                   </span>
 
                   <span className="font-bold text-white">

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { getPushState, subscribeToPush, unsubscribeFromPush, type PushState } from "../lib/push";
 
+import LineIcon from "./LineIcon";
 /* Butoni ne meny: "Aktivizo njoftimet" / "Njoftimet aktive". */
 export default function NotifyToggle() {
   const [state, setState] = useState<PushState | null>(null);
@@ -22,7 +23,7 @@ export default function NotifyToggle() {
     return (
       <div className="rounded-lg px-3 py-2.5 text-[15px] text-white">
         <p className="flex items-center gap-3 font-semibold">
-          <span aria-hidden="true">🔔</span> Njoftimet
+          <span aria-hidden="true"><LineIcon name="bell" /></span> Njoftimet
         </p>
         <p className="mt-1 pl-8 text-xs leading-relaxed text-white/60">
           Ke hapur Tempullin brenda Facebook/Instagram, ku njoftimet nuk lejohen.{" "}
@@ -54,7 +55,7 @@ export default function NotifyToggle() {
       }}
       className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] font-semibold text-white transition-colors hover:bg-white/10 disabled:cursor-default disabled:opacity-70"
     >
-      <span aria-hidden="true">🔔</span>
+      <span aria-hidden="true"><LineIcon name="bell" /></span>
       <span>{busy ? "Një moment..." : label}</span>
     </button>
   );

@@ -8,7 +8,7 @@ export default function DesktopViewButton({
   brand?: "info" | "tech";
 }) {
   const href = brand === "tech"
-    ? "/category/teknologji"
+    ? "/teknologji"
     : "/";
 
   return (

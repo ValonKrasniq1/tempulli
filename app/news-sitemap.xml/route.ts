@@ -17,7 +17,7 @@ export async function GET() {
   const items = (data || [])
     .map(
       (p) => `  <url>
-    <loc>${SITE_URL}/article/${xmlEscape(p.slug)}</loc>
+    <loc>${SITE_URL}/${xmlEscape(p.slug)}</loc>
     <news:news>
       <news:publication>
         <news:name>${SITE_NAME}</news:name>

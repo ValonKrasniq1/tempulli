@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase";
 
+import LineIcon from "../../../components/LineIcon";
 type Item = { path: string; title: string | null; category: string | null; image_url?: string | null; views: number; visitors?: number; prev_views: number };
 type Trends = {
   hours: number;
@@ -78,7 +79,7 @@ export default function TrendsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 rounded-2xl bg-white p-8 shadow-sm lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold text-[#d41c3d]">🔥 Trendet</h1>
+          <h1 className="text-3xl font-extrabold text-[#d41c3d]"><LineIcon name="flame" /> Trendet</h1>
           <p className="mt-2 text-gray-500">Çfarë po lexojnë njerëzit tani në Tempull – përdore për të vendosur çfarë të shkruash dhe çfarë të ndash në rrjete. Rifreskohet çdo minutë.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -153,7 +154,7 @@ export default function TrendsPage() {
 
             <div className="space-y-6">
               <section className="rounded-2xl border border-orange-200 bg-orange-50 p-6">
-                <h2 className="mb-1 text-lg font-extrabold">🚀 Në rritje të shpejtë</h2>
+                <h2 className="mb-1 text-lg font-extrabold"><LineIcon name="rocket" /> Në rritje të shpejtë</h2>
                 <p className="mb-4 text-xs text-orange-800/70">Lajme që po lexohen shumë më shumë se më parë – shkruaj vazhdimin, ndaje në rrjete ose dërgo njoftim.</p>
                 {data.rising.length === 0 ? (
                   <p className="text-sm text-gray-500">Asgjë në rritje të fortë tani.</p>

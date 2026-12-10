@@ -229,11 +229,11 @@ html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="to-
 html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="border-[#2"], [class*="border-[#3"], [class*="border-[#4"], [class*="border-[#5"], [class*="border-[#1"]) { border-color: rgba(0,0,0,0.12); }
 
 /* Tekstet e celeta (gri / blu te zbehte) -> gri te erret */
-html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="text-[#9"], [class*="text-[#a"], [class*="text-[#A"], [class*="text-[#b"], [class*="text-[#B"], [class*="text-[#c"], [class*="text-[#C"], [class*="text-[#d"], [class*="text-[#D8"], [class*="text-[#e"], [class*="text-[#E"]) { color: #464a52; }
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class^="text-[#9"], [class*=" text-[#9"], [class^="text-[#a"], [class*=" text-[#a"], [class^="text-[#A"], [class*=" text-[#A"], [class^="text-[#b"], [class*=" text-[#b"], [class^="text-[#B"], [class*=" text-[#B"], [class^="text-[#c"], [class*=" text-[#c"], [class^="text-[#C"], [class*=" text-[#C"], [class^="text-[#d"], [class*=" text-[#d"], [class^="text-[#D8"], [class*=" text-[#D8"], [class^="text-[#e"], [class*=" text-[#e"], [class^="text-[#E"], [class*=" text-[#E"]) { color: #464a52; }
 html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="text-gray-100"], [class*="text-gray-200"], [class*="text-gray-300"]) { color: #4a4d55; }
 
 /* Roze te celet -> e kuqja e Tempullit (lexohet me mire ne te bardhe) */
-html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="text-[#F4"], [class*="text-[#f4"], [class*="text-[#F2"], [class*="text-[#f2"], [class*="text-[#FF6"], [class*="text-[#ff6"], [class*="text-[#ff8"], [class*="text-[#FF8"], [class*="text-[#F43"]) { color: #C8102E; }
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class^="text-[#F4"], [class*=" text-[#F4"], [class^="text-[#f4"], [class*=" text-[#f4"], [class^="text-[#F2"], [class*=" text-[#F2"], [class^="text-[#f2"], [class*=" text-[#f2"], [class^="text-[#FF6"], [class*=" text-[#FF6"], [class^="text-[#ff6"], [class*=" text-[#ff6"], [class^="text-[#ff8"], [class*=" text-[#ff8"], [class^="text-[#FF8"], [class*=" text-[#FF8"], [class^="text-[#F43"], [class*=" text-[#F43"]) { color: #C8102E; }
 
 /* Placeholder-at ne fushat e kerkimit */
 html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) input::placeholder, html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) textarea::placeholder { color: rgba(17,17,17,0.45); }
@@ -241,3 +241,53 @@ html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) input::placeholder,
 /* Teksti i bardhe mbi foto, video dhe butona te kuq/te gjelber MBETET i bardhe */
 html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="bg-black"], [class*="from-black"], [class*="via-black"], [class*="bg-[#D41C3D]"], [class*="bg-[#d41c3d]"], [class*="bg-[#288"], [class*="bg-[#ff4058]"]) :where(.text-white, [class*="text-white/"]),
 html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :where([class*="bg-black"], [class*="bg-[#D41C3D]"], [class*="bg-[#d41c3d]"], [class*="bg-[#288"]):where(.text-white, [class*="text-white/"]) { color: #ffffff !important; }
+
+/* Kufiri sot: minutat, ylli dhe paralajmerimi ne modalitetin e bardhe */
+html[data-mode="light"] .tp-wait { color: #1d1d1f !important; }
+html[data-mode="light"] .tp-star { color: #888780; }
+html[data-mode="light"] .tp-star:hover { background: rgba(0,0,0,.06); }
+html[data-mode="light"] .tp-stale { background: #FAEEDA !important; color: #633806 !important; }
+
+/* Lajmi ne telefon: butoni "Ruaj" */
+.tp-art-save { color: #e5e7eb; }
+html[data-mode="light"] .tp-art-save { color: #1d1d1f; }
+
+/* Diaspora: kartat ne modalitetin e bardhe */
+html[data-mode="light"] .tp-dia-card { background: #ffffff !important; border-color: rgba(212,28,61,.35) !important; }
+html[data-mode="light"] .tp-dia-box { background: #ffffff; border-color: rgba(0,0,0,.08) !important; }
+html[data-mode="light"] .tp-dia-title { color: #1d1d1f !important; }
+html[data-mode="light"] .tp-dia-card:hover .tp-dia-title { color: #D41C3D !important; }
+html[data-mode="light"] .tp-dia-text { color: #55575c !important; }
+
+/* Te gjitha nuancat e tekstit te bardhe qe mungonin: ne te bardhe dalin gri te lexueshme */
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/90,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/85,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/70 {
+  color: #3f4147;
+}
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/65,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/55,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/45 {
+  color: #6b6e76;
+}
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/35,
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) .text-white\/20 {
+  color: #8a8d94;
+}
+/* ...por mbi foto, video, butona te kuq dhe motin mbeten te bardha */
+html[data-mode="light"] body:not(:has(.tp-admin, .tp-light)) :is(.bg-black, .bg-black\/70, .bg-black\/85, .bg-black\/55, .from-black\/90, .from-black\/80, .from-black\/70, .bg-\[\#D41C3D\], .bg-\[\#d41c3d\], .bg-\[\#1b2433\]) :is(.text-white\/90, .text-white\/85, .text-white\/70, .text-white\/65, .text-white\/55, .text-white\/45, .text-white\/35) {
+  color: #ffffff;
+}
+
+/* Shit–Bli & Punë: fushat, rajonet dhe kategorite ne te bardhe */
+html[data-mode="light"] .tp-mk-field { background: #ffffff !important; border-color: rgba(0,0,0,.14) !important; color: #1d1d1f !important; }
+html[data-mode="light"] .tp-mk-field input { color: #1d1d1f !important; }
+html[data-mode="light"] .tp-mk-pill { border-color: rgba(0,0,0,.15) !important; color: #3f4147 !important; background: #ffffff; }
+html[data-mode="light"] .tp-mk-cat { background: #ffffff !important; border-color: rgba(0,0,0,.1) !important; }
+html[data-mode="light"] .tp-mk-drop { border-color: rgba(0,0,0,.2) !important; }
+html[data-mode="light"] .tp-mk-card { background: #ffffff !important; border-color: rgba(0,0,0,.08) !important; }
+html[data-mode="light"] .tp-mk-card .text-white\/50 { color: #6b6e76 !important; }
+
+/* Kalkulatoret (rruga, paga): paneli i rezultatit ne te bardhe */
+html[data-mode="light"] .tp-trip-result { background: #f7f6f3 !important; border-color: rgba(0,0,0,.08) !important; }
+html[data-mode="light"] .tp-trip-result .border-white\/10 { border-color: rgba(0,0,0,.1) !important; }

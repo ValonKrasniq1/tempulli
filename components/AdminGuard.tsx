@@ -38,6 +38,10 @@ export default function AdminGuard({
           return;
         }
 
+        // Kjo pajisje eshte e redaksise: vizitat e saj nuk numerohen ne statistika
+        try {
+          localStorage.setItem("tp-no-track", "1");
+        } catch {}
         setAuthorized(true);
       } catch {
         if (!active || currentVerification !== verification) {

@@ -1,0 +1,137 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { RUBRIKA_NAMES } from "../../../../lib/rubrikat";
+
+/* Merr nje lajm nga RSS, e perkthen/pershtat ne shqip me AI dhe e ruan si DRAFT.
+   Asgjë nuk publikohet vete: admini e lexon dhe kliko "Publiko". */
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 TempulliRSS/1.0";
+
+async function articleText(url: string) {
+  try {
+    const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8000), redirect: "follow" });
+    if (!r.ok) return "";
+    const html = (await r.text()).slice(0, 1_500_000);
+    const body = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<nav[\s\S]*?<\/nav>|<footer[\s\S]*?<\/footer>/gi, " ");
+    const paras = [...body.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
+      .map((m) => m[1].replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, " ").trim())
+      .filter((t) => t.length > 60);
+    return paras.join("\n").slice(0, 9000);
+  } catch {
+    return "";
+  }
+}
+
+function slugify(t: string) {
+  return t
+    .toLowerCase()
+    .replace(/ë/g, "e")
+    .replace(/ç/g, "c")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 90);
+}
+
+export async function POST(request: NextRequest) {
+  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token) return NextResponse.json({ error: "Kyçu si admin." }, { status: 401 });
+  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: u, error: ue } = await supabase.auth.getUser(token);
+  if (ue || u.user?.app_metadata?.role !== "admin") return NextResponse.json({ error: "Nuk keni qasje." }, { status: 403 });
+
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) return NextResponse.json({ error: "Mungon ANTHROPIC_API_KEY në Vercel." }, { status: 500 });
+
+  const b = await request.json().catch(() => ({}));
+  const item = {
+    title: String(b.title || "").slice(0, 300),
+    excerpt: String(b.excerpt || "").slice(0, 1500),
+    link: String(b.link || ""),
+    source: String(b.source || "").slice(0, 80),
+    lang: String(b.lang || "sq"),
+    rubrika: RUBRIKA_NAMES.includes(b.rubrika) ? String(b.rubrika) : "",
+  };
+  if (!item.title || !/^https?:\/\//.test(item.link)) return NextResponse.json({ error: "Lajmi nuk është i plotë." }, { status: 400 });
+
+  // mos e pergatit dy here
+  const { data: dup } = await supabase.from("posts").select("id,status").eq("source_url", item.link).limit(1);
+  if (dup && dup.length) return NextResponse.json({ ok: true, id: dup[0].id, existed: true });
+
+  const text = await articleText(item.link);
+  const lang = item.lang === "en" ? "anglisht" : item.lang === "sr" ? "serbisht" : "shqip";
+
+  const prompt = `Je redaktor i portalit shqip TEMPULLI. Më poshtë është një lajm nga "${item.source}" (në ${lang}).
+Shkruaj një lajm ORIGJINAL në gjuhën shqipe standarde, bazuar VETËM në faktet e dhëna.
+
+Rregulla:
+- Mos përkthe fjali për fjali dhe mos kopjo fjali; rishkruaje me strukturë dhe fjalë të tua.
+- Mos shpik fakte, shifra, emra apo citate. Nëse informacioni është i pakët, shkruaj lajm të shkurtër.
+- Toni neutral, gazetaresk. Citatet e rëndësishme jepi si "sipas ${item.source}" ose "tha ai/ajo".
+- Emrat e vendeve në shqip: Bujanoc, Preshevë, Medvegjë, Lugina e Preshevës, Beograd, Serbi.
+- Gjatësia: 150–350 fjalë. Paragrafë të shkurtër (rresht bosh mes tyre). Mund të përdorësh "## " për një nëntitull.
+- Mos shto reklama, emoji apo thirrje për veprim.
+- Zgjidh rubrikën nga kjo listë: ${RUBRIKA_NAMES.join(", ")}.${item.rubrika ? ` Preferohet: ${item.rubrika}.` : ""}
+
+Kthe VETËM JSON, pa tekst tjetër:
+{"title":"titulli (max 110 shkronja)","lead":"hyrja, 1–2 fjali","content":"teksti i plotë","rubrika":"njëra nga lista","tags":["3–6 etiketa"]}
+
+LAJMI:
+Titulli: ${item.title}
+Përshkrimi: ${item.excerpt}
+Teksti: ${text || "(teksti i plotë nuk u mor – përdor titullin dhe përshkrimin)"}`;
+
+  let ai: { title?: string; lead?: string; content?: string; rubrika?: string; tags?: string[] } = {};
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({
+        model: process.env.ANTHROPIC_MODEL || "claude-haiku-5-5",
+        max_tokens: 1800,
+        messages: [{ role: "user", content: prompt }],
+      }),
+      signal: AbortSignal.timeout(55000),
+    });
+    const j = await r.json();
+    if (!r.ok) return NextResponse.json({ error: "AI: " + (j?.error?.message || r.status) }, { status: 502 });
+    const out = String(j?.content?.[0]?.text || "");
+    ai = JSON.parse(out.slice(out.indexOf("{"), out.lastIndexOf("}") + 1));
+  } catch {
+    return NextResponse.json({ error: "AI nuk ktheu përgjigje të rregullt. Provo sërish." }, { status: 502 });
+  }
+  if (!ai.title || !ai.content) return NextResponse.json({ error: "AI nuk e përgatiti lajmin." }, { status: 502 });
+
+  const rubrika = RUBRIKA_NAMES.includes(String(ai.rubrika)) ? String(ai.rubrika) : item.rubrika || "Kosova";
+  let slug = slugify(ai.title) || `lajm-${Date.now()}`;
+  const { data: same } = await supabase.from("posts").select("id").eq("slug", slug).limit(1);
+  if (same && same.length) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
+
+  const { data: saved, error } = await supabase
+    .from("posts")
+    .insert({
+      title: ai.title.slice(0, 160),
+      slug,
+      category: rubrika,
+      subcategory: rubrika,
+      lead: (ai.lead || "").slice(0, 400),
+      content: ai.content,
+      status: "draft",
+      source_name: item.source,
+      source_url: item.link,
+      tags: Array.isArray(ai.tags) ? ai.tags.map((t) => String(t).slice(0, 40)).slice(0, 6) : null,
+      author_name: null,
+    })
+    .select("id")
+    .single();
+  if (error) return NextResponse.json({ error: "Ruajtja: " + error.message }, { status: 500 });
+  return NextResponse.json({ ok: true, id: saved.id });
+}

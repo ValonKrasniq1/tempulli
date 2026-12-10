@@ -10,10 +10,14 @@ export type ActiveBanner = {
   link_url: string | null;
 };
 
-/** Returns the newest banner for a position that is ON and inside its date range.
- *  (The database policy also hides expired/inactive banners from the public.) */
-export function useActiveBanner(position: string) {
-  const [banner, setBanner] = useState<ActiveBanner | null>(null);
+type Row = ActiveBanner & { is_exclusive?: boolean | null; duration_seconds?: number | null; sort_order?: number | null };
+
+/** Baneri aktual i nje pozicioni (ON dhe brenda datave).
+ *  Kur ka disa banera, nderrohen me rotacion sipas kohes se caktuar ne admin (min 5s);
+ *  baneri "Exclusive" shfaqet vete. Rotacioni fillon nga nje baner i rastesishem (shanse te barabarta). */
+export function useActiveBanner(position: string, requireImage = true) {
+  const [list, setList] = useState<Row[]>([]);
+  const [index, setIndex] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -21,24 +25,36 @@ export function useActiveBanner(position: string) {
 
     supabase
       .from("ad_banners")
-      .select("id,title,image_url,link_url")
+      .select("id,title,image_url,link_url,is_exclusive,duration_seconds,sort_order")
       .eq("position", position)
       .eq("is_active", true)
       .or(`start_date.is.null,start_date.lte.${now}`)
       .or(`end_date.is.null,end_date.gt.${now}`)
       .order("id", { ascending: false })
-      .limit(1)
-      .maybeSingle()
       .then(({ data }) => {
-        if (active) setBanner((data as ActiveBanner) || null);
+        if (!active) return;
+        const rows = ((data as Row[] | null) || []).filter((r) => !requireImage || r.image_url);
+        const exclusive = rows.find((r) => r.is_exclusive);
+        const ordered = exclusive ? [exclusive] : rows.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || b.id - a.id);
+        setIndex(ordered.length > 1 ? Math.floor(Math.random() * ordered.length) : 0);
+        setList(ordered);
       });
 
     return () => {
       active = false;
     };
-  }, [position]);
+  }, [position, requireImage]);
 
-  return banner;
+  const current = list.length ? list[index % list.length] : null;
+
+  useEffect(() => {
+    if (list.length < 2 || !current) return;
+    const seconds = Math.max(5, current.duration_seconds || 10);
+    const t = window.setTimeout(() => setIndex((i) => (i + 1) % list.length), seconds * 1000);
+    return () => window.clearTimeout(t);
+  }, [list, current, index]);
+
+  return current ? ({ id: current.id, title: current.title, image_url: current.image_url, link_url: current.link_url } as ActiveBanner) : null;
 }
 
 export function safeBannerLink(value?: string | null) {

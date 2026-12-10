@@ -99,7 +99,7 @@ export default function BreakingAdminPage() {
               <input
                 value={manualLink}
                 onChange={(e) => setManualLink(e.target.value)}
-                placeholder="Link opsional: /article/slug ose https://..."
+                placeholder="Link opsional: /emri-i-lajmit ose https://..."
                 className="rounded border p-3 text-black placeholder:text-gray-400"
               />
             </>

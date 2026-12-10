@@ -344,7 +344,7 @@ export default function DiscoverDesktopV2() {
                 key={article.id}
                 className="group grid gap-5 border-b border-white/10 pb-7 sm:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]"
               >
-                <Link href={`/article/${article.slug}`} className="block">
+                <Link href={`/${article.slug}`} className="block">
                   <ArticlePhoto
                     article={article}
                     className={`w-full ${
@@ -358,7 +358,7 @@ export default function DiscoverDesktopV2() {
                     {articleCategory(article)}
                   </span>
 
-                  <Link href={`/article/${article.slug}`}>
+                  <Link href={`/${article.slug}`}>
                     <h2 className={`font-bold leading-tight transition group-hover:text-[#FF647E] ${
                       index === 0 ? "text-3xl" : "text-xl"
                     }`}>
@@ -392,7 +392,7 @@ export default function DiscoverDesktopV2() {
           <div className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((article) => (
               <article key={article.id} className="group min-w-0">
-                <Link href={`/article/${article.slug}`} className="block">
+                <Link href={`/${article.slug}`} className="block">
                   <ArticlePhoto
                     article={article}
                     className="aspect-[16/10] w-full"
@@ -403,7 +403,7 @@ export default function DiscoverDesktopV2() {
                   {articleCategory(article)}
                 </div>
 
-                <Link href={`/article/${article.slug}`}>
+                <Link href={`/${article.slug}`}>
                   <h2 className="mt-2 line-clamp-3 text-lg font-bold leading-snug transition group-hover:text-[#FF647E]">
                     {article.title}
                   </h2>

@@ -1,6 +1,5 @@
 /* Pozicionet e reklamave – nje burim i vetem per dashboard-in.
-   Cdo baner ka NJE foto per te gjitha ekranet (kompjuter + telefon),
-   prandaj madhesia e rekomanduar eshte nje. */
+   Cdo baner ka foton kryesore (kompjuter) dhe, opsionalisht, nje foto per telefon 1080 x 360. */
 
 export type AdPositionInfo = {
   key: string;
@@ -17,37 +16,37 @@ export const AD_POSITIONS: AdPositionInfo[] = [
   {
     key: "billboard",
     title: "Billboard (lart)",
-    size: "1800 × 250 px",
+    size: "Kompjuter 1800 × 250 px · Telefon 1080 × 360 px",
     desktopSize: "Gjerësia e plotë e faqes, ~1230 × 170 px",
-    mobileSize: "Gjerësia e ekranit, ~360 × 50 px",
+    mobileSize: "Me foto telefoni ~360 × 120 px (pa të: ~360 × 50 px)",
     description: "Ballina – menjëherë poshtë menysë, mbi lajmin kryesor. Vendi më i shikuar në portal.",
-    tip: "Teksti dhe logoja të mëdha, sepse në telefon baneri bëhet i ulët.",
+    tip: "Ngarko edhe foton për telefon (1080 × 360) – pa të, në telefon baneri del shumë i hollë.",
     live: true,
   },
   {
     key: "hero",
     title: "Hero (pranë motit)",
-    size: "1650 × 300 px",
+    size: "Kompjuter 1650 × 300 px · Telefon 1080 × 360 px",
     desktopSize: "Djathtas kutisë së motit, ~830 × 150 px",
-    mobileSize: "Poshtë motit, gjerësia e ekranit, ~360 × 65 px",
+    mobileSize: "Poshtë motit; me foto telefoni ~360 × 120 px (pa të: ~360 × 65 px)",
     description: "Ballina – pas lajmeve kryesore, në të njëjtin rresht me kutinë e motit.",
     live: true,
   },
   {
     key: "latest-news",
     title: "Pas “Lajmet e fundit”",
-    size: "1800 × 250 px",
+    size: "Kompjuter 1800 × 250 px · Telefon 1080 × 360 px",
     desktopSize: "Gjerësia e plotë, ~1230 × 170 px",
-    mobileSize: "Gjerësia e ekranit, ~360 × 50 px",
+    mobileSize: "Me foto telefoni ~360 × 120 px (pa të: ~360 × 50 px)",
     description: "Ballina – pas seksionit “Lajmet e fundit”, para “Video të shkurtra”.",
     live: true,
   },
   {
     key: "footer",
     title: "Footer (poshtë)",
-    size: "1800 × 250 px",
+    size: "Kompjuter 1800 × 250 px · Telefon 1080 × 360 px",
     desktopSize: "Gjerësia e plotë, ~1230 × 170 px",
-    mobileSize: "Gjerësia e ekranit, ~360 × 50 px",
+    mobileSize: "Me foto telefoni ~360 × 120 px (pa të: ~360 × 50 px)",
     description: "Ballina – në fund të faqes, menjëherë para footer-it.",
     live: true,
   },

@@ -86,11 +86,7 @@ export default function MobileDiscoverFeed({
           .limit(100);
 
         if (isTech) {
-          request = request.in("subcategory", [
-            "Teknologji",
-            "Telefona",
-            "Lojëra",
-          ]);
+          request = request.in("category", ["Tech & Auto"]);
         }
 
         const { data, error: requestError } = await request;
@@ -112,7 +108,7 @@ export default function MobileDiscoverFeed({
   }, [isTech, reload]);
 
   const categories = isTech
-    ? ["Të gjitha", "Teknologji", "Telefona", "Lojëra"]
+    ? ["Të gjitha"]
     : ["Të gjitha", ...Array.from(
         new Set(articles.map((a) => a.category).filter(
           (value): value is string => Boolean(value)
@@ -157,7 +153,7 @@ export default function MobileDiscoverFeed({
   }
 
   async function share(article: Article) {
-    const url = `${window.location.origin}/article/${article.slug}`;
+    const url = `${window.location.origin}/${article.slug}`;
 
     try {
       if (navigator.share) {
@@ -377,7 +373,7 @@ export default function MobileDiscoverFeed({
                   )}
 
                   <Link
-                    href={`/article/${article.slug}`}
+                    href={`/${article.slug}`}
                     className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-[13px] font-black text-white"
                     style={{ background: accent }}
                   >
@@ -466,7 +462,7 @@ export default function MobileDiscoverFeed({
                       <BookmarkIcon filled={saved.includes(article.id)} />
                     </button>
                     <Link
-                      href={`/article/${article.slug}`}
+                      href={`/${article.slug}`}
                       aria-label="Lexo lajmin"
                       style={{ color: accent }}
                       className="text-xl font-bold"

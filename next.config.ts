@@ -16,6 +16,19 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Kategoria e vjeter "Tech & Auto" tani eshte Tempulli Tech (301, edhe me ?page=…)
+  async redirects() {
+    return [
+      { source: "/category/teknologji", destination: "/teknologji", permanent: true },
+      { source: "/category/tech-auto", destination: "/teknologji", permanent: true },
+      { source: "/category/sport", destination: "/sport", permanent: true },
+      // Rubrikat me adrese te shkurter (pa "/category/"), edhe me ?page=…
+      { source: "/category/:slug(shqiperia|rajoni|bota|ekonomi|shendeti|magazina|kulture)", destination: "/:slug", permanent: true },
+      { source: "/category/:slug(kosova|kosove)", destination: "/kosove", permanent: true },
+      { source: "/category/lugina", destination: "/lugina", permanent: true },
+      { source: "/category/diaspora", destination: "/diaspora", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

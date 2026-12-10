@@ -11,7 +11,7 @@ const EXCLUDED_PATHS =
   /^\/(admin|login|register|account|api|forgot-password|reset-password)(\/|$)/;
 
 const TECH_PATHS =
-  /^\/subcategory\/(teknologji|telefona|lojera)(\/|$)/;
+  /^\/(teknologji|subcategory\/(teknologji|telefona|lojera))(\/|$)/;
 
 type TrafficData = {
   referrer: string | null;
@@ -186,6 +186,12 @@ function getTrafficData(): TrafficData {
     trafficSource = domain;
   }
 
+  // Hapur nga aplikacioni i instaluar (ikona ne telefon): burimi = "Aplikacioni"
+  try {
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if (standalone && !utmSource) trafficSource = "Aplikacioni";
+  } catch {}
+
   return {
     referrer,
     traffic_source: trafficSource,
@@ -196,10 +202,30 @@ function getTrafficData(): TrafficData {
 }
 
 function isExcludedHost(): boolean {
-  return ![
-    "tempulli.info",
-    "www.tempulli.info",
-  ].includes(window.location.hostname);
+  if (
+    ![
+      "tempulli.info",
+      "www.tempulli.info",
+    ].includes(window.location.hostname)
+  ) {
+    return true;
+  }
+  // Robotet (Google, Facebook, mjetet e testimit) nuk jane lexues
+  const ua = navigator.userAgent || "";
+  if (navigator.webdriver || /bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse|pagespeed|vercel|electron/i.test(ua)) {
+    return true;
+  }
+  // Pajisjet e redaksise/adminit (shenohen vete kur hyn ne Dashboard):
+  // numerohen VETEM NJE HERE NE DITE – vizita e pare e dites, pastaj asgje (as faqet tjera, as testimet)
+  try {
+    if (localStorage.getItem("tp-no-track") === "1") {
+      const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Belgrade" });
+      if (localStorage.getItem("tp-admin-day") === today) return true;
+      localStorage.setItem("tp-admin-day", today);
+      return false;
+    }
+  } catch {}
+  return false;
 }
 
 function normalize(value: string): string {
@@ -280,9 +306,13 @@ export default function TrackPageView() {
       TECH_PATHS.test(pathname) ? "tech" : "info";
 
     async function resolvePage() {
+      // lajmet jane tani ne /<emri-i-lajmit> (dhe te vjetrat /article/<emri>)
+      const parts = pathname.split("/").filter(Boolean);
       const articleSlug = pathname.startsWith("/article/")
-        ? pathname.split("/")[2]
-        : null;
+        ? parts[1]
+        : parts.length === 1 && parts[0].split("-").length >= 3
+          ? parts[0]
+          : null;
 
       if (articleSlug) {
         const { data } = await supabase

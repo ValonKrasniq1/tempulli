@@ -230,7 +230,7 @@ export default function VideoStoriesAdminPage() {
             <option>KOSOVË</option>
             <option>BOTË</option>
             <option>SPORT</option>
-            <option>TECH & AUTO</option>
+            <option value="TECH & AUTO">TEMPULLI TECH</option>
             <option>MAGAZINA</option>
           </select>
 

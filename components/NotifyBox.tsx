@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { getPushState, subscribeToPush, type PushState } from "../lib/push";
 
+import LineIcon from "./LineIcon";
 /* Kutia "Merr lajmet kryesore ne telefon" brenda faqes (ballina + artikujt).
    Fshihet vete kur lexuesi i ka aktivizuar njoftimet ose kur browser-i nuk i mbeshtet. */
 export default function NotifyBox({ className = "" }: { className?: string }) {
@@ -29,7 +30,7 @@ export default function NotifyBox({ className = "" }: { className?: string }) {
       <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-4">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#D41C3D] text-2xl" style={{ color: "#fff" }}>
-            🔔
+            <LineIcon name="bell" />
           </span>
           <div>
             <p className="text-lg font-extrabold text-white">Merr lajmet kryesore në telefon</p>
@@ -57,7 +58,7 @@ export default function NotifyBox({ className = "" }: { className?: string }) {
             className="shrink-0 rounded-xl bg-[#D41C3D] px-5 py-3 text-sm font-extrabold disabled:opacity-60"
             style={{ color: "#fff" }}
           >
-            {busy ? "Një moment..." : "🔔 Aktivizo njoftimet"}
+            {busy ? "Një moment..." : <><LineIcon name="bell" /> Aktivizo njoftimet</>}
           </button>
         )}
       </div>

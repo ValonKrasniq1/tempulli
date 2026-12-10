@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AD_POSITIONS } from "../../../lib/adPositions";
 import AdsOverview from "../../../components/advertising/AdsOverview";
 
+import LineIcon from "../../../components/LineIcon";
 export default function AdvertisingPage() {
   return (
     <div className="space-y-8">
@@ -39,20 +40,20 @@ export default function AdvertisingPage() {
 
             <dl className="mt-4 space-y-2 text-sm">
               <div>
-                <dt className="font-semibold text-gray-700">📍 Ku shfaqet</dt>
+                <dt className="font-semibold text-gray-700"><LineIcon name="pin" /> Ku shfaqet</dt>
                 <dd className="text-gray-500">{p.description}</dd>
               </div>
               <div>
-                <dt className="font-semibold text-gray-700">🖥️ Kompjuter</dt>
+                <dt className="font-semibold text-gray-700"><LineIcon name="monitor" /> Kompjuter</dt>
                 <dd className="text-gray-500">{p.desktopSize}</dd>
               </div>
               <div>
-                <dt className="font-semibold text-gray-700">📱 Telefon</dt>
+                <dt className="font-semibold text-gray-700"><LineIcon name="smartphone" /> Telefon</dt>
                 <dd className="text-gray-500">{p.mobileSize}</dd>
               </div>
               {p.tip && (
                 <div>
-                  <dt className="font-semibold text-gray-700">💡 Këshillë</dt>
+                  <dt className="font-semibold text-gray-700"><LineIcon name="bulb" /> Këshillë</dt>
                   <dd className="text-gray-500">{p.tip}</dd>
                 </div>
               )}

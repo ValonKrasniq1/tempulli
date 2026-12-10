@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { isInAppBrowser, isIos, isStandalone, subscribeToPush, getPushState, type PushState } from "../lib/push";
 
+import LineIcon, { EmojiText } from "./LineIcon";
 type BeforeInstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 type Device = "android" | "ios" | "desktop" | "inapp" | "installed";
 
@@ -49,6 +50,43 @@ export default function InstallApp() {
 
   const tabs: ("android" | "ios" | "desktop")[] = ["android", "ios", "desktop"];
   const current = device === "installed" ? null : STEPS[device];
+  const [iosSheet, setIosSheet] = useState(false);
+  const [hint, setHint] = useState("");
+
+  // Kur instalohet (nga butoni ose nga menyja e browser-it): mesazhi "U instalua"
+  useEffect(() => {
+    const ok = () => { setDone(true); setInstallEvent(null); };
+    window.addEventListener("appinstalled", ok);
+    return () => window.removeEventListener("appinstalled", ok);
+  }, []);
+
+  /* Nje buton per te gjithe:
+     - Android / kompjuter (Chrome, Edge, Samsung Internet): dritarja e instalimit hapet menjehere
+     - brenda Instagram/Facebook ne Android: hapet Chrome direkt te kjo faqe
+     - iPhone: Apple nuk lejon instalim automatik – del udhezuesi vizual me shigjete te butoni Shperndaj */
+  async function install() {
+    setHint("");
+    if (installEvent) {
+      await installEvent.prompt();
+      const r = await installEvent.userChoice.catch(() => null);
+      if (r?.outcome === "accepted") setDone(true);
+      setInstallEvent(null);
+      return;
+    }
+    const android = /android/i.test(navigator.userAgent);
+    if (device === "inapp" && android) {
+      window.location.href = "intent://www.tempulli.info/app?instalo=1#Intent;scheme=https;package=com.android.chrome;end";
+      return;
+    }
+    if (device === "inapp" && isIos()) {
+      // provon ta hape ne Safari; nese s'hapet, del udhezimi
+      window.location.href = "x-safari-https://www.tempulli.info/app?instalo=1";
+      setTimeout(() => setHint("Shtyp ⋯ lart djathtas → “Open in Safari”, pastaj shtyp prapë butonin."), 1200);
+      return;
+    }
+    if (isIos()) { setIosSheet(true); return; }
+    setHint(android ? "Shtyp ⋮ lart djathtas → “Instalo aplikacionin”." : "Kliko ikonën e instalimit ⊕ në shiritin e adresës.");
+  }
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-12 sm:px-6 lg:py-16">
@@ -61,36 +99,24 @@ export default function InstallApp() {
             me një prekje.
           </h1>
           <p className="mt-4 max-w-xl text-lg text-white/60">
-            Pa App Store, pa Google Play. Zë pak vend në telefon, hapet menjëherë dhe të njofton vetëm për lajmet më të rëndësishme.
+            Falas. Zë pak vend në telefon, hapet menjëherë dhe të njofton vetëm për lajmet më të rëndësishme.
           </p>
 
           <ul className="mt-6 grid gap-2 text-[15px] text-white/80 sm:grid-cols-2">
             {["⚡ Hapet shpejt, si aplikacion", "🔔 Njoftime për lajmet kryesore", "🌙 Pamje e zezë ose e bardhë", "📱 Android, iPhone dhe kompjuter"].map((f) => (
-              <li key={f}>{f}</li>
+              <li key={f}><EmojiText text={f} className="text-[#f04b68]" /></li>
             ))}
           </ul>
 
           <div className="mt-8 flex flex-wrap gap-3">
             {device === "installed" ? (
               <span className="rounded-xl border border-white/15 px-5 py-3 font-bold text-white">✓ Tempulli është i instaluar</span>
-            ) : installEvent ? (
-              <button
-                type="button"
-                onClick={async () => {
-                  await installEvent.prompt();
-                  const r = await installEvent.userChoice.catch(() => null);
-                  if (r?.outcome === "accepted") setDone(true);
-                  setInstallEvent(null);
-                }}
-                className="rounded-xl bg-[#D41C3D] px-6 py-3.5 text-base font-extrabold"
-                style={{ color: "#fff" }}
-              >
-                📲 Instalo Tempullin
-              </button>
+            ) : done ? (
+              <span className="rounded-xl bg-green-600 px-6 py-3.5 text-base font-extrabold" style={{ color: "#fff" }}>✓ U instalua!</span>
             ) : (
-              <a href="#hapat" className="rounded-xl bg-[#D41C3D] px-6 py-3.5 text-base font-extrabold" style={{ color: "#fff" }}>
-                📲 Si ta instalosh
-              </a>
+              <button type="button" onClick={install} className="rounded-xl bg-[#D41C3D] px-7 py-4 text-lg font-extrabold shadow-[0_10px_30px_rgba(212,28,61,.35)]" style={{ color: "#fff" }}>
+                <LineIcon name="smartphone" /> Shkarko Tempullin
+              </button>
             )}
 
             {push === "default" && (
@@ -99,12 +125,13 @@ export default function InstallApp() {
                 onClick={async () => setPush(await subscribeToPush())}
                 className="rounded-xl border border-white/20 px-6 py-3.5 text-base font-bold text-white hover:bg-white/10"
               >
-                🔔 Aktivizo njoftimet
+                <LineIcon name="bell" /> Aktivizo njoftimet
               </button>
             )}
-            {push === "subscribed" && <span className="rounded-xl border border-white/15 px-5 py-3.5 font-bold text-white/70">🔔 Njoftimet aktive ✓</span>}
+            {push === "subscribed" && <span className="rounded-xl border border-white/15 px-5 py-3.5 font-bold text-white/70"><LineIcon name="bell" /> Njoftimet aktive ✓</span>}
           </div>
-          {done && <p className="mt-3 text-sm font-bold text-green-400">✓ U instalua! Gjeje Tempullin në ekranin kryesor.</p>}
+          {done && <p className="mt-3 text-base font-bold text-green-400">✓ Tempulli u instalua në pajisjen tënde. Gjeje ikonën e kuqe në ekranin kryesor.</p>}
+          {hint && !done && <p className="mt-3 text-sm font-semibold text-white/70">{hint}</p>}
         </div>
 
         {/* Telefoni */}
@@ -120,8 +147,8 @@ export default function InstallApp() {
       </div>
 
       {/* Hapat */}
-      <section id="hapat" className="mt-16 scroll-mt-28">
-        <h2 className="text-2xl font-extrabold">Si ta instalosh</h2>
+      <details id="hapat" className="mt-16 scroll-mt-28">
+        <summary className="cursor-pointer text-base font-bold text-white/60 hover:text-white">Nuk u instalua? Shiko hapat me dorë</summary>
 
         {device === "inapp" && current && (
           <div className="mt-5 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-5">
@@ -156,7 +183,20 @@ export default function InstallApp() {
             );
           })}
         </div>
-      </section>
+      </details>
+      {iosSheet && (
+        <div className="fixed inset-0 z-[200] flex items-end justify-center bg-black/70 p-4" onClick={() => setIosSheet(false)}>
+          <div className="relative mb-24 w-full max-w-sm rounded-3xl bg-[#15181b] p-6 text-center text-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <img src="/icon-192.png" alt="" className="mx-auto h-16 w-16 rounded-2xl" />
+            <p className="mt-3 text-xl font-extrabold">Edhe 2 prekje në iPhone</p>
+            <p className="mt-3 text-[15px] text-white/75">1. Prek <b className="text-white">Shpërndaj</b> <span className="inline-block rounded-md bg-white/10 px-1.5">⬆︎</span> poshtë në ekran</p>
+            <p className="mt-1.5 text-[15px] text-white/75">2. Zgjidh <b className="text-white">“Add to Home Screen”</b></p>
+            <p className="mt-4 text-xs text-white/45">Apple nuk lejon instalim me një prekje nga faqet e internetit.</p>
+            <button type="button" onClick={() => setIosSheet(false)} className="mt-5 w-full rounded-xl bg-white/10 py-3 font-bold">Në rregull</button>
+          </div>
+          <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 animate-bounce text-4xl" aria-hidden="true">⬇︎</div>
+        </div>
+      )}
     </div>
   );
 }

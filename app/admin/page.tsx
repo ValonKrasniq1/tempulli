@@ -5,6 +5,7 @@ import { useEffect, useState, useCallback } from "react";
 import LiveMonitor from "../../components/analytics/LiveMonitor";
 import { supabase } from "../../lib/supabase";
 
+import LineIcon from "../../components/LineIcon";
 type Post = {
   id: number;
   title: string;
@@ -263,7 +264,7 @@ export default function AdminDashboard() {
             href="/admin/breaking"
             className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-extrabold hover:bg-gray-50"
           >
-            ⚡ Breaking
+            <LineIcon name="zap" /> Breaking
           </Link>
 
           <Link

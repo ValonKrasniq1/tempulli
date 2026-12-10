@@ -14,7 +14,7 @@ export async function GET() {
 
   const items = (data || [])
     .map((p) => {
-      const url = `${SITE_URL}/article/${p.slug}`;
+      const url = `${SITE_URL}/${p.slug}`;
       const desc = plainText(p.lead || p.content, 300);
       return `    <item>
       <title>${xmlEscape(p.title)}</title>

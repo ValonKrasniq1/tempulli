@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { RUBRIKAT, rubrikaPath, toRubrika } from "../lib/rubrikat";
 
 type Props = {
   category?: string | null;
@@ -20,38 +21,14 @@ export default function ArticleBackNav({
     ? rawPage
     : 1;
 
+  // te gjitha faqet e rubrikave (dhe Tech) jane te lejuara si "kthehu te"
   const allowedPaths: Record<string, string> = {
-    "/kosove": "Kosova",
-    "/sport": "Sport",
-    "/category/bota": "Bota",
-    "/category/magazina": "Magazina",
-    "/category/shendeti": "Shëndeti",
+    ...Object.fromEntries(RUBRIKAT.map((r) => [r.path, r.name])),
     "/teknologji": "Teknologji",
   };
 
-  let fallback = "/";
-
-  if (category === "SPORT") {
-    fallback = "/sport";
-  } else if (
-    category === "KOSOVË" ||
-    subcategory === "Kosovë"
-  ) {
-    fallback = "/kosove";
-  } else if (subcategory === "Shëndeti") {
-    fallback = "/category/shendeti";
-  } else if (category === "MAGAZINA") {
-    fallback = "/category/magazina";
-  } else if (
-    ["Botë", "Evropë", "Rajon"].includes(subcategory || "")
-  ) {
-    fallback = "/category/bota";
-  } else if (
-    category === "TEKNOLOGJI" ||
-    category === "TECH & AUTO"
-  ) {
-    fallback = "/teknologji";
-  }
+  // rubrika e lajmit (edhe per lajmet me kategorite e vjetra)
+  const fallback = rubrikaPath(toRubrika(category, subcategory));
 
   const path = from && Object.prototype.hasOwnProperty.call(allowedPaths, from)
     ? from

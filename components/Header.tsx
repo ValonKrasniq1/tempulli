@@ -10,7 +10,7 @@ import { useState, type FormEvent } from "react";
 const menu = [
   {
     label: "Lajme",
-    href: "/category/lajme",
+    href: "/lajmet",
     items: [
       ["Lugina e Preshevës", "/subcategory/lugina-e-presheves"],
       ["Kosovë", "/subcategory/kosove"],
@@ -23,7 +23,7 @@ const menu = [
   },
   {
     label: "Sport",
-    href: "/category/sport",
+    href: "/sport",
     items: [
       ["Futboll", "/subcategory/futboll"],
       ["Basketboll", "/subcategory/basketboll"],
@@ -33,9 +33,9 @@ const menu = [
   },
   {
     label: "Tech & Auto",
-    href: "/category/tech-auto",
+    href: "/teknologji",
     items: [
-      ["Teknologji", "/subcategory/teknologji"],
+      ["Teknologji", "/teknologji"],
       ["Automjete", "/subcategory/automjete"],
       ["Telefona", "/subcategory/telefona"],
       ["Lojëra", "/subcategory/lojera"],
@@ -43,7 +43,7 @@ const menu = [
   },
   {
     label: "Fun",
-    href: "/category/fun",
+    href: "/magazina",
     items: [
       ["Kuriozitete", "/subcategory/kuriozitete"],
       ["Fakte", "/subcategory/fakte"],
@@ -52,7 +52,7 @@ const menu = [
   },
   {
     label: "Kulturë",
-    href: "/category/kulture",
+    href: "/kulture",
     items: [
       ["Film", "/subcategory/film"],
       ["Muzikë", "/subcategory/muzike"],
@@ -63,7 +63,7 @@ const menu = [
   },
   {
     label: "Ekonomi",
-    href: "/category/ekonomi",
+    href: "/ekonomi",
     items: [
       ["Financa", "/subcategory/financa"],
       ["Biznes", "/subcategory/biznes"],
@@ -71,7 +71,7 @@ const menu = [
   },
   {
     label: "Magazina",
-    href: "/category/magazina",
+    href: "/magazina",
     items: [
       ["Shëndeti", "/subcategory/shendeti"],
       ["Jetë", "/subcategory/jete"],
@@ -481,7 +481,7 @@ function PlatformLinks({ onNavigate }: { onNavigate?: () => void }) {
         {t("SHIT-BLI", "MARKETPLACE")}
       </button>
       <Link
-        href="/subcategory/teknologji"
+        href="/teknologji"
         onClick={onNavigate}
         className="inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-[#288b5f] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#206e4b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#288b5f]"
       >

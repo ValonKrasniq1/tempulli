@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { getBannerStatus, formatNumber, ctr } from "../../lib/bannerStatus";
 
+import LineIcon from "../LineIcon";
 type Banner = {
   id: number;
   title: string;
   position: string;
   image_url: string | null;
+  mobile_image_url?: string | null;
   link_url: string | null;
   is_active: boolean;
   is_exclusive: boolean;
@@ -79,7 +81,7 @@ export default function BannerCard({
     >
       {status.expiringSoon && (
         <div className="flex items-center gap-2 bg-amber-50 px-5 py-2.5 text-sm font-bold text-amber-800">
-          <span>⚠</span>
+          <span><LineIcon name="alert" /></span>
           Ky baner skadon së shpejti – kontakto klientin për vazhdim të fushatës.
         </div>
       )}
@@ -175,7 +177,7 @@ export default function BannerCard({
               href={`/admin/advertising/raport/${banner.id}`}
               className="rounded-xl bg-gray-950 px-4 py-2.5 text-center text-sm font-extrabold text-white transition hover:bg-[#d41c3d]"
             >
-              📊 Raporti
+              <LineIcon name="chart" /> Raporti
             </Link>
 
             <button

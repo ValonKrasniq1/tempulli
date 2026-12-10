@@ -138,7 +138,7 @@ export default function DiscoverFeed({
     "Të gjitha": "All",
     "Lajme": "News",
     "Sport": "Sports",
-    "Tech & Auto": "Tech & Auto",
+    "Tech & Auto": "Tempulli Tech",
     "Teknologji": "Technology",
     "Automjete": "Vehicles",
     "Telefona": "Smartphones",
@@ -162,8 +162,8 @@ export default function DiscoverFeed({
   }
 
   const categories = isTech
-    ? ["Të gjitha", "Teknologji", "Telefona", "Lojëra"]
-    : ["Të gjitha", "Lajme", "Sport", "Tech & Auto", "Fun", "Kulturë", "Ekonomi", "Magazina"];
+    ? ["Të gjitha"]
+    : ["Të gjitha", "Kosova", "Lugina e Preshevës", "Bota", "Sport", "Tech & Auto", "Shëndeti", "Magazina"];
   const [view, setView] = useState<"feed" | "grid">("grid");
   const [query, setQuery] = useState("");
   const pendingIndex = useRef(0);
@@ -230,11 +230,7 @@ export default function DiscoverFeed({
           .limit(100);
 
         if (isTech) {
-          request = request.in("subcategory", [
-            "Teknologji",
-            "Telefona",
-            "Lojëra"
-          ]);
+          request = request.in("category", ["Tech & Auto"]);
         }
 
         const { data, error } = await request;
@@ -347,7 +343,7 @@ export default function DiscoverFeed({
   async function shareArticle(article: Article) {
     const url =
       window.location.origin +
-      `/article/${article.slug}`;
+      `/${article.slug}`;
 
     try {
       if (navigator.share) {
@@ -584,7 +580,7 @@ export default function DiscoverFeed({
     <div className="tempulli-container flex min-h-[76px] flex-wrap items-center justify-between gap-4 py-4">
 
       <Link
-        href={isTech ? "/subcategory/teknologji" : "/discover"}
+        href={isTech ? "/teknologji" : "/discover"}
         className="text-2xl font-black tracking-tight sm:text-3xl"
       >
         TEMPULLI <span className="text-[var(--discover-accent)]">{isTech ? "TECH" : "INFO"}</span>
@@ -639,7 +635,7 @@ export default function DiscoverFeed({
         </button>
 
         <Link
-          href={isTech ? "/" : "/subcategory/teknologji"}
+          href={isTech ? "/" : "/teknologji"}
           className="rounded-xl border border-gray-200 px-4 py-3 text-xs font-extrabold transition hover:text-[var(--discover-accent)]"
         >
           {isTech ? "TEMPULLI INFO ↗" : "TEMPULLI TECH ↗"}
@@ -963,7 +959,7 @@ export default function DiscoverFeed({
           </button>
 
           <Link
-            href={`/article/${article.slug}`}
+            href={`/${article.slug}`}
             className="ml-auto rounded-lg p-2 text-[var(--discover-accent)]"
             aria-label={t("Lexo artikullin", "Read article")}
           >
@@ -1038,7 +1034,7 @@ export default function DiscoverFeed({
                           {timeAgo(article.created_at)}
                         </p>
 
-                        <Link href={`/article/${article.slug}`}>
+                        <Link href={`/${article.slug}`}>
 
                           <h2 className="line-clamp-3 text-xl font-black leading-tight tracking-tight transition hover:text-[var(--discover-accent)] sm:text-2xl xl:text-[28px]">
                             {article.title}
@@ -1085,7 +1081,7 @@ export default function DiscoverFeed({
                           </div>
 
                           <Link
-                            href={`/article/${article.slug}`}
+                            href={`/${article.slug}`}
                             className="flex items-center gap-2 rounded-lg bg-[var(--discover-accent)] px-4 py-3 text-xs font-extrabold text-white transition hover:bg-[var(--discover-hover)]"
                           >
                             {t("Lexo artikullin", "Read article")}
@@ -1125,7 +1121,7 @@ export default function DiscoverFeed({
       {articles.slice(0, 12).map((article) => (
         <Link
           key={article.id}
-          href={`/article/${article.slug}`}
+          href={`/${article.slug}`}
           className="block border-b border-gray-100 py-4 transition last:border-0 hover:text-[var(--discover-accent)]"
         >
           <p className="mb-2 text-[10px] font-bold uppercase text-[var(--discover-accent)]">

@@ -2,7 +2,9 @@
 
 export const SITE_URL = "https://www.tempulli.info";
 export const SITE_NAME = "Tempulli";
-export const SITE_TITLE = "Tempulli – Lajme nga Kosova, Lugina e Preshevës dhe bota";
+export const SITE_TITLE = "Tempulli.info – Lajme nga Kosova, Lugina e Preshevës dhe bota";
+/* Emrat e tjere te markes: e ndihmojne Google-in ta dalloje Tempulli.info nga entitete te tjera me emrin "Tempulli" */
+export const SITE_ALT_NAMES = ["Tempulli.info", "Portali Tempulli", "Tempulli News", "TEMPULLI"];
 export const SITE_DESCRIPTION =
   "Tempulli është portal lajmesh në gjuhën shqipe: lajme të fundit nga Kosova, Lugina e Preshevës, Shqipëria dhe bota, sport, teknologji, shëndet dhe magazinë.";
 export const SITE_LOGO = `${SITE_URL}/logo-512.png`;
@@ -41,12 +43,22 @@ export function xmlEscape(value: string) {
 /** Faqet kryesore te portalit (per sitemap, llms.txt, schema). */
 export const SECTIONS = [
   { name: "Kosova", path: "/kosove" },
-  { name: "Bota", path: "/category/bota" },
-  { name: "Sport", path: "/sport" },
-  { name: "Teknologji", path: "/category/teknologji" },
-  { name: "Magazina", path: "/category/magazina" },
-  { name: "Shëndeti", path: "/category/shendeti" },
   { name: "Lugina e Preshevës", path: "/lugina" },
+  { name: "Diaspora", path: "/diaspora" },
+  { name: "Kufiri sot", path: "/kufiri" },
+  { name: "Kalkulatori i rrugës", path: "/rruga" },
+  { name: "Kalkulatori i pagës", path: "/paga" },
+  { name: "Shqipëria", path: "/shqiperia" },
+  { name: "Rajoni", path: "/rajoni" },
+  { name: "Bota", path: "/bota" },
+  { name: "Ekonomi", path: "/ekonomi" },
+  { name: "Tempulli Sport", path: "/sport" },
+  { name: "Tempulli Tech", path: "/teknologji" },
+  { name: "Autosallonet", path: "/autosallone" },
+  { name: "Eventet në Kosovë", path: "/evente" },
+  { name: "Shëndeti", path: "/shendeti" },
+  { name: "Magazina", path: "/magazina" },
+  { name: "Kulturë", path: "/kulture" },
   { name: "Të gjitha lajmet", path: "/lajmet" },
   { name: "Video", path: "/video" },
   { name: "Punë", path: "/pune" },
@@ -55,13 +67,17 @@ export const SECTIONS = [
   { name: "Rreth nesh", path: "/rreth-nesh" },
   { name: "Aplikacioni", path: "/app" },
   { name: "Politika editoriale", path: "/politika-editoriale" },
-];
+  { name: "Privatësia", path: "/privatesia" },
+  { name: "Kushtet e përdorimit", path: "/kushtet" },
+]
 
 /* Rrjetet dhe kanalet e Tempullit. Ploteso linqet – butonat shfaqen vetem kur ka link. */
 export const SOCIAL: { key: string; name: string; url: string }[] = [
   { key: "whatsapp", name: "WhatsApp", url: "" }, // p.sh. https://whatsapp.com/channel/....
   { key: "telegram", name: "Telegram", url: "" }, // p.sh. https://t.me/tempulli
-  { key: "instagram", name: "Instagram", url: "" },
-  { key: "facebook", name: "Facebook", url: "" },
-  { key: "tiktok", name: "TikTok", url: "" },
+  { key: "instagram", name: "Instagram", url: "https://www.instagram.com/tempulli.info/" },
+  { key: "facebook", name: "Facebook", url: "https://www.facebook.com/Tempulli.official" },
+  { key: "tiktok", name: "TikTok", url: "https://www.tiktok.com/@tempulli.official" },
 ];
+/* Llogarite e tjera zyrtare (per sameAs ne schema) */
+export const SOCIAL_EXTRA = ["https://www.instagram.com/tempullitech/"];

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { applyPref, MODE_EVENT } from "../lib/theme";
 
 type Mode = "dark" | "light";
 
@@ -9,18 +10,16 @@ export default function ThemeToggle() {
   const [mode, setMode] = useState<Mode>("dark");
 
   useEffect(() => {
-    setMode(document.documentElement.dataset.mode === "light" ? "light" : "dark");
+    const sync = () => setMode(document.documentElement.dataset.mode === "light" ? "light" : "dark");
+    sync();
+    window.addEventListener(MODE_EVENT, sync);
+    return () => window.removeEventListener(MODE_EVENT, sync);
   }, []);
 
   function toggle() {
     const next: Mode = mode === "dark" ? "light" : "dark";
     setMode(next);
-    document.documentElement.dataset.mode = next;
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem("tempulli-mode", next);
-      localStorage.setItem("tempulli-theme", next);
-    } catch {}
+    applyPref(next);
   }
 
   const label = mode === "dark" ? "Kalo në pamje të bardhë" : "Kalo në pamje të zezë";

@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import EditorialNav from "../../../components/EditorialNav";
 import Footer from "../../../components/Footer";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { supabase } from "../../../lib/supabase";
+import { RUBRIKAT, rubrikaFilter } from "../../../lib/rubrikat";
+import { SITE_URL, absoluteUrl, jsonLd } from "../../../lib/site";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -21,56 +24,20 @@ type Post = {
 
 const PAGE_SIZE = 12;
 
-const categoryConfig: Record<string, {
-  title: string;
-  filters: string[];
-}> = {
-  kosova: {
-    title: "KOSOVË",
-    filters: [
-      "category.eq.KOSOVË",
-      "subcategory.eq.Kosovë",
-    ],
-  },
-  bota: {
-    title: "BOTA",
-    filters: [
-      "subcategory.eq.Botë",
-      "subcategory.eq.Evropë",
-      "subcategory.eq.Rajon",
-    ],
-  },
-  sport: {
-    title: "SPORT",
-    filters: ["category.eq.SPORT"],
-  },
-  teknologji: {
-    title: "TEKNOLOGJI",
-    filters: [
-      "category.eq.TEKNOLOGJI",
-      "category.eq.TECH & AUTO",
-    ],
-  },
-  magazina: {
-    title: "MAGAZINA",
-    filters: ["category.eq.MAGAZINA"],
-  },
-  shendeti: {
-    title: "SHËNDETI",
-    filters: ["subcategory.eq.Shëndeti"],
-  },
-};
+const categoryConfig: Record<string, { title: string; filters: string[]; path: string }> = Object.fromEntries(
+  RUBRIKAT.map((r) => [r.slug, { title: r.name, filters: rubrikaFilter(r).split(","), path: r.path }])
+);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const config = categoryConfig[slug];
-  const name = config
-    ? config.title.charAt(0) + config.title.slice(1).toLowerCase()
-    : slug.replaceAll("-", " ");
+  const name = config ? config.title : slug.replaceAll("-", " ");
   return {
-    title: `Lajme ${name}`,
-    description: `Lajmet më të fundit nga kategoria ${name} në Tempulli – portal lajmesh në gjuhën shqipe.`,
-    alternates: { canonical: `/category/${slug}` },
+    title: `Lajme ${name} – të fundit sot`,
+    description: `Lajmet më të fundit për ${name}: zhvillimet e sotme, analiza dhe informacione të verifikuara në shqip nga redaksia e Tempulli.info, të përditësuara gjatë gjithë ditës.`,
+    alternates: { canonical: config?.path || `/category/${slug}` },
+    // Kategorite qe s'jane rubrika zyrtare (adresa te gabuara/te vjetra) nuk indeksohen
+    ...(config ? {} : { robots: { index: false, follow: true } }),
   };
 }
 
@@ -91,10 +58,7 @@ export default async function CategoryPage({
   const title = config?.title ||
     slug.replaceAll("-", " ").toUpperCase();
 
-  const basePath =
-    slug === "kosova" ? "/kosove" :
-    slug === "sport" ? "/sport" :
-    `/category/${slug}`;
+  const basePath = config?.path || `/category/${slug}`;
 
   let posts: Post[] = [];
   let total = 0;
@@ -140,13 +104,56 @@ export default async function CategoryPage({
     total = result.count || 0;
   }
 
+  // Adresa e panjohur pa asnje lajm (p.sh. /category/botaBota) = 404, jo faqe bosh
+  if (!config && !hasError && posts.length === 0) notFound();
+
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  // Rubrika bosh: mos e le faqen bosh, trego lajmet e fundit
+  let fallback: Post[] = [];
+  if (!hasError && posts.length === 0) {
+    const { data: f } = await supabase
+      .from("posts")
+      .select("id,title,slug,category,subcategory,image_url,created_at")
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .limit(6);
+    fallback = (f || []) as Post[];
+  }
 
   const pageHref = (p: number) =>
     p === 1 ? basePath : `${basePath}?page=${p}`;
 
+  // Schema: faqe koleksioni + lista e lajmeve + rruga (breadcrumb)
+  const listLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${absoluteUrl(basePath)}#page`,
+        url: absoluteUrl(basePath),
+        name: `Lajme ${title}`,
+        inLanguage: "sq",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: title,
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: posts.slice(0, 20).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluteUrl(`/${p.slug}`), name: p.title })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Ballina", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: title, item: absoluteUrl(basePath) },
+        ],
+      },
+    ],
+  };
+
   return (
     <main className="min-h-screen bg-[#0B0D0F] text-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(listLd)} />
       <EditorialNav />
 
       <section className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6">
@@ -159,15 +166,50 @@ export default async function CategoryPage({
             Gabim gjatë ngarkimit të lajmeve.
           </p>
         ) : posts.length === 0 ? (
-          <p className="py-12 text-white/60">
-            Nuk ka ende lajme të publikuara në këtë kategori.
-          </p>
+          slug === "diaspora" ? (
+            <div className="grid gap-6 py-2 lg:grid-cols-2">
+              <Link href="/kufiri" className="tp-dia-card group block rounded-2xl border border-[#D41C3D]/40 bg-[#D41C3D]/10 p-7">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#f04b68]">● Live</p>
+                <h2 className="tp-dia-title mt-2 text-3xl font-black group-hover:text-[#ff647e]">Kufiri sot</h2>
+                <p className="tp-dia-text mt-3 text-white/70">
+                  Pritjet në pikat kufitare të Kosovës, live nga MPB, dhe korridoret nga Gjermania, Austria, Zvicra e Greqia deri në Kosovë.
+                </p>
+                <span className="mt-5 inline-block rounded-xl bg-[#D41C3D] px-5 py-3 text-sm font-bold text-white">Shiko pritjet tani →</span>
+              </Link>
+              <div className="tp-dia-box rounded-2xl border border-white/10 p-7">
+                <h2 className="tp-dia-title text-2xl font-black">Lajmet e Diasporës</h2>
+                <p className="tp-dia-text mt-3 text-white/60">
+                  Këtu do të gjeni lajme për mërgimtarët: udhëtimet, kufirin, vizat, dokumentet dhe ngjarjet e bashkatdhetarëve në Evropë dhe më gjerë.
+                </p>
+                <p className="tp-dia-text mt-3 text-white/60">Lajmet e para po vijnë së shpejti.</p>
+              </div>
+            </div>
+          ) : (
+          <div>
+            <p className="pb-8 pt-2 text-white/60">
+              Lajmet e para në këtë rubrikë vijnë së shpejti. Ndërkohë, lexo lajmet e fundit:
+            </p>
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {fallback.map((post) => (
+                <Link href={`/${post.slug}`} key={post.id} className="group block">
+                  <div className="aspect-[16/10] overflow-hidden rounded-lg bg-[#17284b]">
+                    {post.image_url && (
+                      <img src={post.image_url} alt={post.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                    )}
+                  </div>
+                  <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-wider text-[#D41C3D]">{post.category}</p>
+                  <h2 className="text-xl font-bold leading-snug group-hover:text-[#ff647e]">{post.title}</h2>
+                </Link>
+              ))}
+            </div>
+          </div>
+          )
         ) : (
           <>
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {posts.map((post) => {
-                const articleHref =
-                  `/article/${post.slug}?from=${encodeURIComponent(basePath)}&page=${page}`;
+                // Pa ?from=… : nje adrese e vetme per cdo lajm (Google s'sheh dublikata)
+                const articleHref = `/${post.slug}`;
 
                 return (
                   <Link
@@ -263,3 +305,6 @@ export default async function CategoryPage({
     </main>
   );
 }
+
+/* Lista rifreskohet cdo 60 sekonda, qe lajmet e reja te dalin pa ri-publikim. */
+export const revalidate = 60;

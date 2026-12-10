@@ -6,6 +6,7 @@ import { supabase } from "../../lib/supabase";
 import { getBannerStatus, type BannerStatusKey } from "../../lib/bannerStatus";
 import { getAdPosition } from "../../lib/adPositions";
 
+import LineIcon from "../LineIcon";
 type Row = {
   id: number;
   title: string;
@@ -58,7 +59,7 @@ export default function AdsOverview() {
       {soon.length > 0 && (
         <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5">
           <p className="font-extrabold text-amber-900">
-            ⚠ {soon.length === 1 ? "1 baner skadon" : `${soon.length} banera skadojnë`} brenda 3 ditëve – kontakto klientët për vazhdim
+            <LineIcon name="alert" /> {soon.length === 1 ? "1 baner skadon" : `${soon.length} banera skadojnë`} brenda 3 ditëve – kontakto klientët për vazhdim
           </p>
           <ul className="mt-3 space-y-2">
             {soon.map((r) => (

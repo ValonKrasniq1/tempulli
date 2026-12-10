@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { getPushState, isIos, isStandalone, registerServiceWorker, subscribeToPush, type PushState } from "../lib/push";
 
+import LineIcon from "./LineIcon";
 /* Ftesa pop-up per njoftimet / instalimin:
    - Vizita e pare: del pasi lexuesi leviz faqen ose rri ~10 sekonda (jo menjehere ne hyrje).
    - "Jo tani": del prape pas 5 vizitave te tjera.
@@ -79,7 +80,31 @@ export default function AppPrompts() {
   const [card, setCard] = useState<Card>(null);
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [busy, setBusy] = useState(false);
+  const [installedToast, setInstalledToast] = useState(false);
+  useEffect(() => {
+    if (!installedToast) return;
+    const t = window.setTimeout(() => setInstalledToast(false), 6000);
+    return () => window.clearTimeout(t);
+  }, [installedToast]);
   const hidden = pathname.startsWith("/admin") || pathname.startsWith("/raport") || pathname.startsWith("/login");
+
+  // Numerimi i instalimeve te aplikacionit (Google Analytics → Events):
+  // "app_install" kur instalohet (Android/kompjuter), "app_first_open" heren e pare qe hapet nga ikona (edhe iPhone)
+  useEffect(() => {
+    const ga = (name: string) => {
+      try { (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.("event", name); } catch {}
+    };
+    const onInstalled = () => ga("app_install");
+    window.addEventListener("appinstalled", onInstalled);
+    try {
+      const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+      if (standalone && !localStorage.getItem("tp-app-opened")) {
+        localStorage.setItem("tp-app-opened", "1");
+        ga("app_first_open");
+      }
+    } catch {}
+    return () => window.removeEventListener("appinstalled", onInstalled);
+  }, []);
 
   useEffect(() => {
     if (hidden) return;
@@ -127,6 +152,15 @@ export default function AppPrompts() {
     return () => window.clearTimeout(t);
   }, [installEvent, card, hidden]);
 
+  // Konfirmimi pas instalimit
+  if (installedToast && !hidden) {
+    return (
+      <div className="fixed inset-x-3 bottom-24 z-[120] mx-auto max-w-sm rounded-2xl bg-green-600 p-4 text-center font-bold shadow-2xl" style={{ color: "#fff" }} role="status" onClick={() => setInstalledToast(false)}>
+        ✓ Tempulli u instalua! Gjeje ikonën në ekranin kryesor.
+      </div>
+    );
+  }
+
   if (hidden || !card) return null;
 
   /** "Jo tani": rishfaq pas 5 vizitave; numero shfaqjen. */
@@ -172,7 +206,7 @@ export default function AppPrompts() {
             className="rounded-lg bg-[#D41C3D] px-4 py-2 text-sm font-extrabold disabled:opacity-60"
             style={{ color: "#fff" }}
           >
-            🔔 Po, njoftomë
+            <LineIcon name="bell" /> Po, njoftomë
           </button>
         </div>
       </div>
@@ -207,7 +241,7 @@ export default function AppPrompts() {
           <img src="/icon-192.png" alt="" className="h-11 w-11 shrink-0 rounded-xl" />
           <div className="min-w-0">
             <p className="font-extrabold text-white">Instalo Tempullin</p>
-            <p className="mt-0.5 text-sm text-white/70">Hape me një prekje nga ekrani kryesor – si aplikacion, pa e shkarkuar nga store.</p>
+            <p className="mt-0.5 text-sm text-white/70">Lajmet në ekranin tënd, me një prekje.</p>
           </div>
         </div>
         <div className="mt-3 flex justify-end gap-2">
@@ -218,14 +252,15 @@ export default function AppPrompts() {
             type="button"
             onClick={async () => {
               await installEvent.prompt();
-              await installEvent.userChoice.catch(() => null);
+              const r = await installEvent.userChoice.catch(() => null);
               setInstallEvent(null);
               later("install");
+              if (r?.outcome === "accepted") setInstalledToast(true);
             }}
             className="rounded-lg bg-[#D41C3D] px-4 py-2 text-sm font-extrabold"
             style={{ color: "#fff" }}
           >
-            📲 Instalo
+            <LineIcon name="smartphone" /> Instalo
           </button>
         </div>
       </div>

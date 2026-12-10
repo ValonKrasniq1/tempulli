@@ -1,0 +1,53 @@
+/* ===== TEMPULLI SPORT: e njejta pamje si Tech, me ngjyren blu (gjenerohet nga tech.css) ===== */
+.tp-sport .tp-t-surface { background: #0b1120; border: 1px solid rgba(59, 130, 246, 0.22); color: #fff; }
+.tp-sport .tp-t-card { background: #111827; border: 1px solid rgba(255, 255, 255, 0.07); transition: border-color .2s; }
+.tp-sport .tp-t-card:hover { border-color: rgba(59, 130, 246, 0.45); }
+.tp-sport .tp-t-accent { color: #60a5fa; }
+.tp-sport .tp-t-chip { background: rgba(59, 130, 246, 0.1); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.28); }
+.tp-sport .tp-t-btn { background: #2563eb; color: #fff; border: 1px solid #2563eb; }
+.tp-sport .tp-t-btn:hover { background: #1d4ed8; }
+.tp-sport .tp-t-field { background: #111827; border: 1px solid #263247; color: #fff; outline: none; }
+.tp-sport .tp-t-field:focus { border-color: #3b82f6; }
+html[data-mode="light"] .tp-sport .tp-t-surface { background: #eff6ff; border-color: #bfdbfe; color: #0b1530; }
+html[data-mode="light"] .tp-sport .tp-t-card:hover { border-color: #3b82f6; }
+html[data-mode="light"] .tp-sport .tp-t-title { color: #0b1530; }
+html[data-mode="light"] .tp-sport .tp-t-accent { color: #1d4ed8; }
+html[data-mode="light"] .tp-sport .tp-t-chip { background: #dbeafe; color: #1e40af; border-color: #bfdbfe; }
+html[data-mode="light"] .tp-sport .tp-t-btn2 { border-color: #cbd5e1; color: #0b1530; }
+.tp-sport .tp-t-neon { color: #60a5fa; }
+.tp-sport .tp-t-nav-on { color: #000 !important; background: #60a5fa !important; }
+.tp-sport .tp-t-dot { background: #60a5fa; box-shadow: 0 0 0 4px rgba(96,165,250,.18); }
+.tp-sport .tp-t-kicker { color: #60a5fa; font-weight: 900; text-transform: uppercase; letter-spacing: .14em; font-size: 11px; }
+.tp-sport .tp-t-spec .tp-t-grp { color: #60a5fa; }
+html[data-mode="light"] .tp-sport .tp-t-nav-on { color: #000 !important; background: #60a5fa !important; }
+html[data-mode="light"] .tp-sport .tp-t-live { background: #f6fef9; border-color: #bfdbfe; }
+.tp-sport .tp-footer.tp-footer-tech { background: #000 !important; border-top-color: #60a5fa; }
+.tp-sport .tp-footer.tp-footer-tech .tp-f-head { color: #60a5fa !important; }
+.tp-sport .tp-footer.tp-footer-tech .tp-f-appicon { background: rgba(96,165,250,.12); color: #60a5fa; }
+.tp-sport .tp-footer.tp-footer-tech .tp-f-btn { background: #2563eb !important; }
+.tp-sport .tp-footer.tp-footer-tech .tp-f-btn:hover { background: #1d4ed8 !important; }
+.tp-sport .tp-footer.tp-footer-tech .tp-f-link:hover { color: #60a5fa !important; }
+.tp-sport .tp-t-navlink-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: 2px; background: #3b82f6; }
+.tp-sport .tp-t-label { margin-bottom: .75rem; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .18em; color: #3b82f6; }
+html[data-mode="light"] .tp-sport .tp-t-label { color: #1d4ed8; }
+.tp-sport .tp-pc { background: #0b1120; border: 1px solid rgba(59,130,246,.25); }
+.tp-sport .tp-pc-ram { fill: #3b82f6; stroke: #1c7a4c; }
+.tp-sport .tp-pc-on .tp-pc-board, .tp-sport .tp-pc-on .tp-pc-cpu, .tp-sport .tp-pc-on .tp-pc-cooler, .tp-sport .tp-pc-on .tp-pc-ram, .tp-sport .tp-pc-on .tp-pc-ssd, .tp-sport .tp-pc-on .tp-pc-gpu, .tp-sport .tp-pc-on .tp-pc-psu { stroke: #60a5fa; stroke-width: 3; }
+.tp-sport .tp-pc-on .tp-pc-cable { stroke: #60a5fa; }
+html[data-mode="light"] .tp-sport .tp-pc { background: #eff6ff; border-color: #bfdbfe; }
+.tp-sport .tp-footer.tp-footer-tech .tp-f-social { border-color: rgba(96,165,250,.55); color: #60a5fa !important; }
+html[data-mode="light"] body .tp-sport .tp-keep-dark.tp-keep-dark .tp-t-label { color: #3b82f6 !important; }
+html[data-mode="light"] body .tp-sport .tp-keep-dark.tp-keep-dark .tp-t-accent { color: #60a5fa !important; }
+html[data-mode="light"] body .tp-sport .tp-keep-dark.tp-keep-dark .tp-t-card { background: #111827 !important; border-color: rgba(255,255,255,.07) !important; }
+html[data-mode="light"] body .tp-sport .tp-keep-dark.tp-keep-dark .tp-t-chip { background: rgba(59,130,246,.1) !important; color: #93c5fd !important; border-color: rgba(59,130,246,.28) !important; }
+html[data-mode="light"] body .tp-sport .tp-keep-dark.tp-keep-dark .tp-t-field { background: #111827 !important; border-color: #263247 !important; color: #fff !important; }
+.tp-sport .tp-th-head { border-color: #1d4ed8; }
+.tp-sport .tp-th-green { color: #3b82f6; }
+.tp-sport .tp-th-more:hover { color: #3b82f6; }
+.tp-sport .tp-th-badge { background: #1d4ed8; color: #fff; }
+.tp-sport .tp-th-chip { background: rgba(40,139,95,.14); color: #93c5fd; border: 1px solid rgba(40,139,95,.4); }
+html[data-mode="light"] .tp-sport .tp-th-green { color: #1d4ed8; }
+html[data-mode="light"] .tp-sport .tp-th-more:hover { color: #1d4ed8; }
+.tp-sport .tp-nav-tech-dot { width: 7px; height: 7px; border-radius: 999px; background: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.2); }
+.tp-sport .tp-edition-tech-on { box-shadow: inset 3px 0 0 #3b82f6; background: rgba(59,130,246,.08); }
+.tp-sport .tp-tnav .tp-t-navlink-on::after { bottom: -6px; height: 3px; background: #3b82f6; }

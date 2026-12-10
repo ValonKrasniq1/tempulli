@@ -208,7 +208,7 @@ export default function MostRead() {
               return (
                 <Link
                   key={post.id}
-                  href={`/article/${post.slug}`}
+                  href={`/${post.slug}`}
                   className="group mb-2 block overflow-hidden rounded-xl bg-[#15171b] p-4 transition hover:bg-[#22252b]"
                 >
 
@@ -260,7 +260,7 @@ export default function MostRead() {
             return (
               <Link
                 key={post.id}
-                href={`/article/${post.slug}`}
+                href={`/${post.slug}`}
                 className="group block border-b border-gray-100 py-5 last:border-b-0"
               >
 

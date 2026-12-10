@@ -8,6 +8,9 @@ export const metadata: Metadata = {
 
 import CategoryPage from "../category/[slug]/page";
 
-export default function KosovePage() {
-  return <CategoryPage params={Promise.resolve({ slug: "kosova" })} />;
+export default function KosovePage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  return <CategoryPage params={Promise.resolve({ slug: "kosova" })} searchParams={searchParams} />;
 }
+
+/* Lista rifreskohet cdo 60 sekonda, qe lajmet e reja te dalin pa ri-publikim. */
+export const revalidate = 60;

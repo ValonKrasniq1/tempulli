@@ -1,0 +1,242 @@
+
+/* ===== TEMPULLI TECH: ngjyra e vet (e gjelber) ===== */
+.tp-t-surface { background: #0d1411; border: 1px solid rgba(34, 197, 94, 0.22); color: #fff; }
+.tp-t-card { background: #121b17; border: 1px solid rgba(255, 255, 255, 0.07); transition: border-color .2s; }
+.tp-t-card:hover { border-color: rgba(34, 197, 94, 0.45); }
+.tp-t-title { color: #fff; }
+.tp-t-text { color: rgba(255, 255, 255, 0.66); }
+.tp-t-muted { color: rgba(255, 255, 255, 0.45); }
+.tp-t-accent { color: #4ade80; }
+.tp-t-chip { background: rgba(34, 197, 94, 0.1); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.28); }
+.tp-t-btn { background: #16a34a; color: #fff; border: 1px solid #16a34a; }
+.tp-t-btn:hover { background: #15803d; }
+.tp-t-btn2 { border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; }
+.tp-t-field { background: #121b17; border: 1px solid #2a3a32; color: #fff; outline: none; }
+.tp-t-field:focus { border-color: #22c55e; }
+html[data-mode="light"] .tp-t-surface { background: #f0fdf4; border-color: #bbf7d0; color: #0b1f14; }
+html[data-mode="light"] .tp-t-card { background: #fff; border-color: #e5e7eb; }
+html[data-mode="light"] .tp-t-card:hover { border-color: #22c55e; }
+html[data-mode="light"] .tp-t-title { color: #0b1f14; }
+html[data-mode="light"] .tp-t-text { color: #374151; }
+html[data-mode="light"] .tp-t-muted { color: #6b7280; }
+html[data-mode="light"] .tp-t-accent { color: #15803d; }
+html[data-mode="light"] .tp-t-chip { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+html[data-mode="light"] .tp-t-btn, html[data-mode="light"] .tp-t-btn * { color: #fff !important; }
+html[data-mode="light"] .tp-t-btn2 { border-color: #cbd5e1; color: #0b1f14; }
+html[data-mode="light"] .tp-t-field { background: #fff; border-color: #d1d5db; color: #111827; }
+
+/* Light / System / Dark */
+.tp-theme-switch { background: #1b1e23; border: 1px solid rgba(255,255,255,.1); }
+.tp-theme-switch button { color: rgba(255,255,255,.7); }
+.tp-theme-switch .tp-theme-on { background: #fff; color: #0b0d0f; }
+html[data-mode="light"] .tp-theme-switch { background: #eef0f3; border-color: #dde1e6; }
+html[data-mode="light"] .tp-theme-switch button { color: #4b5563; }
+html[data-mode="light"] .tp-theme-switch .tp-theme-on { background: #0b0d0f; color: #fff; }
+
+/* ===== TEMPULLI TECH v2 (stil The Verge) ===== */
+.tp-t-page { background: #000; color: #fff; min-height: 100vh; }
+.tp-t-head { background: rgba(0,0,0,.92); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,.1); --tp-th: 108px; }
+@media (min-width: 1280px) { .tp-t-head { --tp-th: 64px; } }
+.tp-t-wordmark { font-weight: 900; letter-spacing: -.04em; font-stretch: condensed; }
+.tp-t-neon { color: #3cff8f; }
+.tp-t-nav { color: rgba(255,255,255,.75); }
+.tp-t-nav:hover { color: #fff; background: rgba(255,255,255,.08); }
+.tp-t-nav-on { color: #000 !important; background: #3cff8f !important; }
+.tp-t-menu { background: #000; z-index: 60; }
+.tp-t-mega { font-weight: 900; letter-spacing: -.035em; line-height: .98; }
+.tp-t-rule { border-color: rgba(255,255,255,.14); }
+.tp-t-live { background: #0a0f0c; border: 1px solid rgba(60,255,143,.25); }
+.tp-t-dot { background: #3cff8f; box-shadow: 0 0 0 4px rgba(60,255,143,.18); }
+.tp-t-kicker { color: #3cff8f; font-weight: 900; text-transform: uppercase; letter-spacing: .14em; font-size: 11px; }
+.tp-t-spec th { color: rgba(255,255,255,.55); font-weight: 600; }
+.tp-t-spec td, .tp-t-spec th { border-top: 1px solid rgba(255,255,255,.08); }
+.tp-t-spec .tp-t-grp { color: #3cff8f; }
+html[data-mode="light"] .tp-t-page { background: #fff; color: #0b0d0f; }
+html[data-mode="light"] .tp-t-head { background: rgba(255,255,255,.94); border-color: #e5e7eb; }
+html[data-mode="light"] .tp-t-neon, html[data-mode="light"] .tp-t-kicker, html[data-mode="light"] .tp-t-spec .tp-t-grp { color: #0f9d4c; }
+html[data-mode="light"] .tp-t-nav { color: #374151; }
+html[data-mode="light"] .tp-t-nav:hover { color: #000; background: #f1f5f9; }
+html[data-mode="light"] .tp-t-nav-on { color: #000 !important; background: #3cff8f !important; }
+html[data-mode="light"] .tp-t-menu { background: #fff; }
+html[data-mode="light"] .tp-t-rule { border-color: #e5e7eb; }
+html[data-mode="light"] .tp-t-live { background: #f6fef9; border-color: #bbf7d0; }
+html[data-mode="light"] .tp-t-spec th { color: #6b7280; }
+html[data-mode="light"] .tp-t-spec td, html[data-mode="light"] .tp-t-spec th { border-color: #e5e7eb; }
+
+html[data-mode="light"] body:not(.x) .tp-t-white.tp-t-white.tp-t-white { color: #fff !important; }
+
+/* Footer-i i Tempulli Tech: ngjyrat e gjelbra */
+.tp-footer.tp-footer-tech { background: #000 !important; border-top-color: #3cff8f; }
+.tp-footer.tp-footer-tech .tp-f-head { color: #3cff8f !important; }
+.tp-footer.tp-footer-tech .tp-f-card { background: #0a0f0c !important; border-color: rgba(60,255,143,.2); }
+.tp-footer.tp-footer-tech .tp-f-appicon { background: rgba(60,255,143,.12); color: #3cff8f; }
+.tp-footer.tp-footer-tech .tp-f-btn { background: #16a34a !important; }
+.tp-footer.tp-footer-tech .tp-f-btn:hover { background: #15803d !important; }
+.tp-footer.tp-footer-tech .tp-f-link:hover { color: #3cff8f !important; }
+/* Koka e Tech: pa backdrop-filter (prishte menyne qe hapet) */
+.tp-t-head { backdrop-filter: none !important; background: #000 !important; }
+html[data-mode="light"] .tp-t-head { background: #fff !important; }
+
+/* Koka e Tech v3 – si te tempulli.info */
+.tp-t-head { background: #0B0D0F !important; border-bottom: 1px solid rgba(255,255,255,.1); }
+.tp-t-navlink { color: #c7d3e9; }
+.tp-t-navlink:hover { color: #fff; }
+.tp-t-navlink-on { color: #fff; }
+.tp-t-navlink-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: 2px; background: #34c47e; }
+.tp-t-back { background: rgba(212,28,61,.12); color: #f04b68; }
+.tp-t-back:hover { background: rgba(212,28,61,.2); }
+.tp-t-iconbtn { color: #fff; }
+.tp-t-iconbtn:hover { background: rgba(255,255,255,.1); }
+.tp-t-menu { background: #0B0D0F; border-bottom: 1px solid rgba(255,255,255,.1); }
+.tp-t-label { margin-bottom: .75rem; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .18em; color: #34c47e; }
+html[data-mode="light"] .tp-t-head { background: #fff !important; border-color: #e5e7eb; }
+html[data-mode="light"] .tp-t-navlink { color: #4b5563; }
+html[data-mode="light"] .tp-t-navlink:hover, html[data-mode="light"] .tp-t-navlink-on { color: #0b0d0f; }
+html[data-mode="light"] .tp-t-back { background: #fdecef; color: #D41C3D; }
+html[data-mode="light"] .tp-t-iconbtn { color: #0b0d0f; }
+html[data-mode="light"] .tp-t-iconbtn:hover { background: #f1f5f9; }
+html[data-mode="light"] .tp-t-menu { background: #fff; border-color: #e5e7eb; }
+html[data-mode="light"] .tp-t-label { color: #15803d; }
+.tp-t-slot { border: 2px dashed rgba(255,255,255,.18); }
+html[data-mode="light"] .tp-t-slot { border-color: #cbd5e1; }
+
+/* ===== PC "shtëpiza" ===== */
+.tp-pc { background: #0d1411; border: 1px solid rgba(52,196,126,.25); }
+.tp-pc-case { fill: #15191d; stroke: #3a4048; stroke-width: 3; }
+.tp-pc-inside { fill: #0b0d0f; stroke: #2a2f36; stroke-dasharray: 4 4; }
+.tp-pc-small { fill: rgba(255,255,255,.35); font-size: 11px; font-weight: 700; }
+.tp-pc-fan { fill: none; stroke: #2f353d; stroke-width: 3; }
+.tp-pc-board { fill: #1d3b2c; stroke: #2f6b4b; stroke-width: 2; }
+.tp-pc-screw { fill: #c9a227; }
+.tp-pc-io { fill: #3a4048; }
+.tp-pc-socket { fill: #2b2f35; stroke: #c9a227; stroke-dasharray: 3 3; }
+.tp-pc-slot { fill: #11161a; stroke: #3d4650; }
+.tp-pc-cpu { fill: #b9bec6; stroke: #7d838c; }
+.tp-pc-mark { fill: #c9a227; }
+.tp-pc-chip { fill: #0b0d0f; font-size: 12px; font-weight: 900; letter-spacing: .05em; }
+.tp-pc-cooler { fill: #2a3038; stroke: #4a525c; stroke-width: 2; }
+.tp-pc-fan2 { fill: #15191d; stroke: #5a636e; stroke-width: 2; }
+.tp-pc-blade { stroke: #7d8792; stroke-width: 4; stroke-linecap: round; }
+.tp-pc-ram { fill: #34c47e; stroke: #1c7a4c; }
+.tp-pc-ssd { fill: #9aa3ad; stroke: #5a636e; }
+.tp-pc-gpu { fill: #2a3038; stroke: #5a636e; stroke-width: 2; }
+.tp-pc-gpu ~ text, .tp-pc-psu ~ text { fill: #c7d3e9; }
+.tp-pc-psu { fill: #22272d; stroke: #4a525c; stroke-width: 2; }
+.tp-pc-cable { fill: none; stroke: #e2b84a; stroke-width: 5; stroke-linecap: round; opacity: .85; }
+.tp-pc-part { cursor: pointer; transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .5s ease; }
+.tp-pc-out { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)); pointer-events: none; }
+.tp-pc-in { opacity: 1; transform: translate(0, 0); }
+.tp-pc-on { filter: drop-shadow(0 0 10px rgba(52,196,126,.9)); }
+.tp-pc-on .tp-pc-board, .tp-pc-on .tp-pc-cpu, .tp-pc-on .tp-pc-cooler, .tp-pc-on .tp-pc-ram, .tp-pc-on .tp-pc-ssd, .tp-pc-on .tp-pc-gpu, .tp-pc-on .tp-pc-psu { stroke: #3cff8f; stroke-width: 3; }
+.tp-pc-on .tp-pc-cable { stroke: #3cff8f; }
+@media (prefers-reduced-motion: reduce) { .tp-pc-part { transition: none; } }
+html[data-mode="light"] .tp-pc { background: #f0fdf4; border-color: #bbf7d0; }
+html[data-mode="light"] .tp-pc-case { fill: #e5e7eb; stroke: #9ca3af; }
+html[data-mode="light"] .tp-pc-inside { fill: #f8fafc; stroke: #cbd5e1; }
+html[data-mode="light"] .tp-pc-small { fill: #6b7280; }
+
+/* Light / System / Dark – stil "pill" me ndarese */
+.tp-theme-switch { background: #1b1e23; border: 1px solid rgba(255,255,255,.12); padding: 0; }
+.tp-theme-btn { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: rgba(255,255,255,.78); border-left: 1px solid rgba(255,255,255,.1); transition: background .15s, color .15s; }
+.tp-theme-btn:first-child { border-left: 0; }
+.tp-theme-btn:hover { background: rgba(255,255,255,.06); }
+.tp-theme-switch .tp-theme-on { background: #f4f4f5; color: #0b0d0f; border-radius: 999px; border-left-color: transparent; }
+html[data-mode="light"] .tp-theme-switch { background: #eef0f3; border-color: #dde1e6; }
+html[data-mode="light"] .tp-theme-btn { color: #374151; border-color: #dde1e6; }
+html[data-mode="light"] .tp-theme-switch .tp-theme-on { background: #0b0d0f; color: #fff; }
+
+/* Footer-i mbetet i zi edhe ne pamjen e bardhe (Tempulli dhe Tech) */
+html[data-mode="light"] .tp-footer { background: #0f1114 !important; color: #c9ced6 !important; }
+html[data-mode="light"] .tp-footer.tp-footer-tech { background: #000 !important; }
+.tp-footer.tp-footer-tech .tp-f-social { border-color: rgba(60,255,143,.55); color: #3cff8f !important; }
+.tp-footer.tp-footer-tech .tp-f-social:hover { background: rgba(60,255,143,.12); }
+
+
+/* Menyja burger: gjithmone e zeze (edhe ne pamjen e bardhe) – Tempulli dhe Tech */
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark { background: #0B0D0F !important; color: #fff !important; border-color: rgba(255,255,255,.1) !important; color-scheme: dark; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark.tp-t-menu { background: #000 !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white { color: #fff !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/95 { color: rgba(255,255,255,.95) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/90 { color: rgba(255,255,255,.9) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/85 { color: rgba(255,255,255,.85) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/80 { color: rgba(255,255,255,.8) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/75 { color: rgba(255,255,255,.75) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/70 { color: rgba(255,255,255,.7) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/65 { color: rgba(255,255,255,.65) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/60 { color: rgba(255,255,255,.6) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/55 { color: rgba(255,255,255,.55) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/50 { color: rgba(255,255,255,.5) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/45 { color: rgba(255,255,255,.45) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/40 { color: rgba(255,255,255,.4) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/35 { color: rgba(255,255,255,.35) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/30 { color: rgba(255,255,255,.3) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/25 { color: rgba(255,255,255,.25) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .text-white\/20 { color: rgba(255,255,255,.2) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .border-white\/5 { border-color: rgba(255,255,255,.05) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .border-white\/10 { border-color: rgba(255,255,255,.1) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .border-white\/15 { border-color: rgba(255,255,255,.15) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .border-white\/20 { border-color: rgba(255,255,255,.2) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .border-white\/25 { border-color: rgba(255,255,255,.25) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .border-white\/30 { border-color: rgba(255,255,255,.3) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .border-white\/50 { border-color: rgba(255,255,255,.5) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .bg-white\/5 { background-color: rgba(255,255,255,.05) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .hover\:bg-white\/5:hover { background-color: rgba(255,255,255,.05) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .bg-white\/10 { background-color: rgba(255,255,255,.1) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .hover\:bg-white\/10:hover { background-color: rgba(255,255,255,.1) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .bg-white\/15 { background-color: rgba(255,255,255,.15) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .hover\:bg-white\/15:hover { background-color: rgba(255,255,255,.15) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .bg-white\/20 { background-color: rgba(255,255,255,.2) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .hover\:bg-white\/20:hover { background-color: rgba(255,255,255,.2) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .hover\:text-white:hover { color: #fff !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .bg-\[\#0B0D0F\], html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .bg-\[\#151515\], html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .bg-\[\#111315\] { background-color: transparent !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark input { color: #fff !important; background: transparent !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark input::placeholder { color: rgba(255,255,255,.4) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .tp-theme-switch { background: #1b1e23 !important; border-color: rgba(255,255,255,.12) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .tp-theme-btn { color: rgba(255,255,255,.78) !important; border-color: rgba(255,255,255,.1) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .tp-theme-switch .tp-theme-on { background: #f4f4f5 !important; color: #0b0d0f !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .tp-t-title { color: #fff !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .tp-t-text { color: rgba(255,255,255,.66) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .tp-t-muted { color: rgba(255,255,255,.45) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .tp-t-label { color: #34c47e !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .tp-t-accent { color: #4ade80 !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .tp-t-card { background: #121b17 !important; border-color: rgba(255,255,255,.07) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .tp-t-chip { background: rgba(34,197,94,.1) !important; color: #86efac !important; border-color: rgba(34,197,94,.28) !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .tp-t-field { background: #121b17 !important; border-color: #2a3a32 !important; color: #fff !important; }
+html[data-mode="light"] body .tp-keep-dark.tp-keep-dark .tp-t-btn2 { border-color: rgba(255,255,255,.2) !important; color: #fff !important; }
+
+/* Rubrika Tempulli Tech ne ballinen e Tempulli.info */
+.tp-th-head { border-color: #288B5F; }
+.tp-th-title { color: #fff; }
+.tp-th-green { color: #34c47e; }
+.tp-th-more { color: rgba(255,255,255,.7); }
+.tp-th-more:hover { color: #34c47e; }
+.tp-th-muted { color: rgba(255,255,255,.5); }
+.tp-th-line { border-color: rgba(255,255,255,.1); }
+.tp-th-badge { background: #288B5F; color: #fff; }
+.tp-th-chip { background: rgba(40,139,95,.14); color: #86efac; border: 1px solid rgba(40,139,95,.4); }
+.tp-th-chip:hover { background: rgba(40,139,95,.25); }
+html[data-mode="light"] .tp-th-title { color: #1d1d1f; }
+html[data-mode="light"] .tp-th-green { color: #288B5F; }
+html[data-mode="light"] .tp-th-more { color: #4b5563; }
+html[data-mode="light"] .tp-th-more:hover { color: #288B5F; }
+html[data-mode="light"] .tp-th-muted { color: #6b6e76; }
+html[data-mode="light"] .tp-th-line { border-color: rgba(0,0,0,.1); }
+html[data-mode="light"] .tp-th-chip { background: #e8f5ee; color: #1f6e4b; border-color: #bfe3cf; }
+html[data-mode="light"] .tp-th-chip:hover { background: #d6efe2; }
+/* Pika e gjelber per "Tempulli Tech" ne navigim */
+.tp-nav-sport-dot { width: 7px; height: 7px; border-radius: 999px; background: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.22); }
+.tp-nav-tech-dot { width: 7px; height: 7px; border-radius: 999px; background: #34c47e; box-shadow: 0 0 0 3px rgba(52,196,126,.2); }
+/* Zgjedhja e edicionit ne Tech: "Tempulli Tech" aktiv */
+.tp-edition-sport-on { box-shadow: inset 3px 0 0 #3b82f6; background: rgba(59,130,246,.1); }
+.tp-edition-tech-on { box-shadow: inset 3px 0 0 #34c47e; background: rgba(52,196,126,.08); }
+.tp-t-head .tp-edition-menu .tp-edition-item, .tp-t-head .tp-edition-menu { color-scheme: dark; }
+
+/* Navigimi i Tech: vija e gjelber e trashe poshte faqes aktuale + menyja qe hapet me hover (desktop) */
+.tp-tnav .tp-t-navlink-on::after { bottom: -6px; height: 3px; background: #22c55e; }
+.tp-tnav-drop { opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .15s, transform .15s, visibility .15s; }
+@media (min-width: 1024px) {
+  .tp-tnav-item:hover .tp-tnav-drop, .tp-tnav-item:focus-within .tp-tnav-drop { opacity: 1; visibility: visible; transform: none; }
+  .tp-tnav-item:hover .tp-tnav-chev { transform: rotate(180deg); }
+}
+.tp-tnav-chev { transition: transform .15s; opacity: .7; }
+

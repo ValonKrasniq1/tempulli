@@ -192,3 +192,131 @@ body {
   from { width: 0%; }
   to { width: 100%; }
 }
+
+/* ===== Moti: prapavija e animuar ===== */
+.tp-wx-sun { background: radial-gradient(circle, rgba(255,226,120,.95) 0%, rgba(255,200,80,.55) 35%, rgba(255,200,80,0) 70%); animation: tpWxGlow 6s ease-in-out infinite; }
+.tp-wx-moonglow { background: radial-gradient(circle, rgba(255,248,220,.28) 0%, rgba(255,248,220,.08) 45%, rgba(255,248,220,0) 70%); }
+.tp-wx-moon { background: radial-gradient(circle at 35% 35%, #fffbe8 0%, #f1e9c8 55%, #d9cfa6 100%); box-shadow: 0 0 30px 8px rgba(255,248,220,.25); }
+.tp-wx-star { opacity: .2; animation: tpWxTwinkle 3.5s ease-in-out infinite; }
+.tp-wx-cloud { left: -45%; background: radial-gradient(ellipse at center, rgba(255,255,255,.95) 0%, rgba(255,255,255,.6) 45%, rgba(255,255,255,0) 72%); filter: blur(2px); animation: tpWxDrift linear infinite; }
+.tp-wx-fog { background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); filter: blur(6px); animation: tpWxFog ease-in-out infinite alternate; }
+.tp-wx-rain { background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(220,235,255,.75)); animation: tpWxRain linear infinite; }
+.tp-wx-snow { opacity: .9; animation: tpWxSnow linear infinite; }
+.tp-wx-flash { opacity: 0; animation: tpWxFlash 7s ease-out infinite; }
+
+@keyframes tpWxGlow { 0%,100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.12); opacity: 1; } }
+@keyframes tpWxTwinkle { 0%,100% { opacity: .15; } 50% { opacity: .95; } }
+@keyframes tpWxDrift { from { transform: translateX(0); } to { transform: translateX(260%); } }
+@keyframes tpWxFog { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+@keyframes tpWxRain { from { transform: translateY(-30px) rotate(12deg); } to { transform: translateY(220px) rotate(12deg); } }
+@keyframes tpWxSnow { 0% { transform: translate(0,-12px); } 50% { transform: translate(12px,90px); } 100% { transform: translate(-6px,200px); } }
+@keyframes tpWxFlash { 0%,90%,100% { opacity: 0; } 91% { opacity: .55; } 92% { opacity: .05; } 93.5% { opacity: .35; } 95% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-wx * { animation: none !important; }
+}
+
+/* Lista e qyteteve te motit: opsionet te lexueshme ne te dy modet */
+.tp-wx-select option { background-color: #1b2433; color: #fff; }
+html[data-mode="light"] .tp-wx-select option { background-color: #ffffff; color: #1d1d1f; }
+
+/* ===== Footeri (gjithmone i erret, edhe ne modin e bardhe) ===== */
+.tp-footer { position: relative; background: #0f1114 !important; color: #c9ced6 !important; border-top: 3px solid #D41C3D; }
+.tp-footer .text-white { color: #ffffff !important; }
+.tp-footer .tp-f-muted { color: #8f97a3 !important; }
+.tp-footer .tp-f-strong { color: #ffffff !important; }
+.tp-footer .tp-f-head { color: #f04b68 !important; }
+.tp-footer .tp-f-link { color: #c9ced6 !important; transition: color .15s ease; }
+.tp-footer .tp-f-link:hover { color: #ffffff !important; }
+.tp-footer .tp-f-card { background: #15181b !important; border: 1px solid rgba(255,255,255,.08); }
+.tp-footer .tp-f-appicon { background: rgba(212,28,61,.14); color: #f04b68; }
+.tp-footer .tp-f-btn { background: #D41C3D !important; color: #ffffff !important; transition: background .15s ease; }
+.tp-footer .tp-f-btn:hover { background: #b5152f !important; }
+.tp-footer .tp-f-social { display: inline-flex; height: 38px; width: 38px; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); color: #ffffff !important; transition: background .15s ease; }
+.tp-footer .tp-f-social:hover { background: rgba(255,255,255,.1); }
+
+/* Footeri ne modin e bardhe: tonet e "letres" (hiri i bute si seksionet e tjera) */
+.tp-footer .tp-f-line { border-color: rgba(255,255,255,.08) !important; }
+
+/* ===== Kutite e faqes kryesore (si karta e aplikacionit) ===== */
+.tp-box { background: #15181b !important; border: 1px solid rgba(255,255,255,.08); color: #fff; }
+.tp-box .tp-box-title { color: #ffffff !important; }
+.tp-box .tp-box-text { color: #9aa3b0 !important; }
+.tp-box .tp-box-icon { display: inline-flex; height: 42px; width: 42px; align-items: center; justify-content: center; border-radius: 12px; background: rgba(212,28,61,.18); color: #f04b68 !important; }
+.tp-box .tp-box-btn { background: #D41C3D !important; color: #ffffff !important; transition: background .15s ease; }
+.tp-box .tp-box-btn:hover { background: #b5152f !important; }
+.tp-box .tp-box-btn2 { border: 1px solid rgba(255,255,255,.18); color: #ffffff !important; transition: background .15s ease; }
+.tp-box .tp-box-btn2:hover { background: rgba(255,255,255,.08); }
+html[data-mode="light"] .tp-box { background: #ffffff !important; border-color: rgba(0,0,0,.08); box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+html[data-mode="light"] .tp-box .tp-box-title { color: #1d1d1f !important; }
+html[data-mode="light"] .tp-box .tp-box-text { color: #6b6f76 !important; }
+html[data-mode="light"] .tp-box .tp-box-icon { background: rgba(212,28,61,.1); color: #D41C3D !important; }
+html[data-mode="light"] .tp-box .tp-box-btn2 { border-color: rgba(0,0,0,.15); color: #1d1d1f !important; }
+html[data-mode="light"] .tp-box .tp-box-btn2:hover { background: rgba(0,0,0,.05); }
+
+/* Pika e kuqe qe pulson (si LIVE) */
+.tp-live-dot { position: relative; display: inline-block; width: 10px; height: 10px; flex-shrink: 0; border-radius: 999px; background: #D41C3D; }
+.tp-live-dot::after { content: ""; position: absolute; inset: 0; border-radius: 999px; background: #D41C3D; animation: tpLivePulse 1.6s ease-out infinite; }
+@keyframes tpLivePulse { 0% { transform: scale(1); opacity: .75; } 100% { transform: scale(2.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tp-live-dot::after { animation: none; } }
+
+/* Pune & Shit-Bli: koka dhe kartat ne te dy modet */
+.tp-mk-hero { background: #15181b !important; border: 1px solid rgba(255,255,255,.08); }
+.tp-mk-hero .tp-mk-title { color: #ffffff !important; }
+.tp-mk-hero .tp-mk-text { color: #b8bec8 !important; }
+.tp-mk-hero a.rounded-xl { color: #ffffff !important; border-color: rgba(255,255,255,.2) !important; }
+.tp-mk-card { background: #16191d !important; border: 1px solid #2c3036; }
+.tp-mk-card:hover { border-color: #D41C3D; }
+html[data-mode="light"] .tp-mk-hero { background: #ffffff !important; box-shadow: 0 1px 2px rgba(0,0,0,.04); border-color: rgba(0,0,0,.08); }
+html[data-mode="light"] .tp-mk-hero .tp-mk-title { color: #1d1d1f !important; }
+html[data-mode="light"] .tp-mk-hero .tp-mk-text { color: #5b5f66 !important; }
+html[data-mode="light"] .tp-mk-hero a.rounded-xl { color: #1d1d1f !important; border-color: rgba(0,0,0,.18) !important; }
+html[data-mode="light"] .tp-mk-card { background: #ffffff !important; border-color: rgba(0,0,0,.08); }
+html[data-mode="light"] .tp-mk-card:hover { border-color: #D41C3D; }
+
+/* Shigjetat e videove: te dukshme ne te dy modet */
+.tp-vid-arrow { background: rgba(255,255,255,.12) !important; border: 1px solid rgba(255,255,255,.22) !important; color: #ffffff !important; }
+.tp-vid-arrow:hover:not(:disabled) { background: #D41C3D !important; border-color: #D41C3D !important; color: #ffffff !important; }
+.tp-vid-arrow:disabled { opacity: .35; cursor: default; }
+html[data-mode="light"] .tp-vid-arrow { background: #ffffff !important; border-color: rgba(0,0,0,.16) !important; color: #1d1d1f !important; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+html[data-mode="light"] .tp-vid-arrow:hover:not(:disabled) { background: #D41C3D !important; border-color: #D41C3D !important; color: #ffffff !important; }
+
+/* ===== Sondazhi ===== */
+.tp-poll { background: #15181d !important; border: 1px solid rgba(255,255,255,.08); color: #fff; }
+.tp-poll .tp-poll-label { color: #9aa1ab !important; }
+.tp-poll .tp-poll-q { color: #ffffff !important; }
+.tp-poll .tp-poll-opt { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.14); color: #ffffff !important; }
+.tp-poll .tp-poll-opt:hover:not(:disabled) { border-color: #D41C3D; background: rgba(212,28,61,.14) !important; }
+.tp-poll .tp-poll-track { background: rgba(255,255,255,.1); }
+html[data-mode="light"] .tp-poll { background: #eceae5 !important; border-color: rgba(0,0,0,.06); }
+html[data-mode="light"] .tp-poll .tp-poll-label { color: #6b6f76 !important; }
+html[data-mode="light"] .tp-poll .tp-poll-q { color: #1d1d1f !important; }
+html[data-mode="light"] .tp-poll .tp-poll-opt { background: #ffffff !important; border-color: rgba(0,0,0,.12); color: #1d1d1f !important; }
+html[data-mode="light"] .tp-poll .tp-poll-opt:hover:not(:disabled) { border-color: #D41C3D; background: #fdf0f2 !important; }
+html[data-mode="light"] .tp-poll .tp-poll-track { background: rgba(0,0,0,.08); }
+
+/* ===== Edicionet (menyja prane logos) ===== */
+.tp-edition-menu { background: #15181d; border: 1px solid rgba(255,255,255,.1); }
+.tp-edition-item { color: #ffffff; }
+.tp-edition-item:hover { background: rgba(255,255,255,.06); }
+.tp-edition-menu li + li .tp-edition-item { border-top: 1px solid rgba(255,255,255,.08); }
+html[data-mode="light"] .tp-edition-menu { background: #ffffff; border-color: rgba(0,0,0,.1); }
+html[data-mode="light"] .tp-edition-item { color: #1d1d1f; }
+html[data-mode="light"] .tp-edition-item:hover { background: #f4f2ee; }
+html[data-mode="light"] .tp-edition-menu li + li .tp-edition-item { border-top-color: rgba(0,0,0,.08); }
+
+/* Butonat e rajonit (Shit–Bli & Punë): kontroll i segmentuar, pa gradient */
+.tp-seg { background: #1c1f23; border: 1px solid rgba(255,255,255,.08); }
+.tp-seg button { color: rgba(255,255,255,.7); }
+.tp-seg button[aria-selected="true"] { background: #D41C3D; color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+html[data-mode="light"] .tp-seg { background: #f1efea; border-color: rgba(0,0,0,.06); }
+html[data-mode="light"] .tp-seg button { color: #55575c !important; }
+html[data-mode="light"] .tp-seg button[aria-selected="true"] { background: #ffffff; color: #D41C3D !important; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.tp-noscroll::-webkit-scrollbar{display:none}
+
+/* Punë OFF (Admin → Pamja & funksionet): fshihen te gjitha linqet e Punës */
+html[data-jobs="off"] a[href="/pune"], html[data-jobs="off"] a[href^="/pune/"], html[data-jobs="off"] a[href^="/pune?"], html[data-jobs="off"] a[href^="/pune#"], html[data-jobs="off"] [data-jobs-item] { display: none !important; }
+/* Shit–Bli OFF */
+html[data-market="off"] a[href="/shit-bli"], html[data-market="off"] a[href^="/shit-bli/"], html[data-market="off"] a[href^="/shit-bli?"], html[data-market="off"] [data-market-item] { display: none !important; }
+/* Te dyja OFF: blloku "Shpallje" ne ballinë zhduket */
+html[data-jobs="off"][data-market="off"] [data-listings-strip] { display: none !important; }

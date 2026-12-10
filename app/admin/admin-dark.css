@@ -1,0 +1,68 @@
+/* ===== Paneli i adminit: Light / System / Dark ===== */
+.tp-adm-switch { background: #eef0f3; border: 1px solid #dde1e6; }
+.tp-adm-switch-btn { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #374151; border-left: 1px solid #dde1e6; }
+.tp-adm-switch-btn:first-child { border-left: 0; }
+.tp-adm-switch .tp-adm-switch-on { background: #0b0d0f; color: #fff; border-radius: 999px; border-left-color: transparent; }
+
+html[data-admin-mode="dark"] .tp-admin { color-scheme: dark; }
+html[data-admin-mode="dark"] .tp-admin,
+html[data-admin-mode="dark"] .tp-admin .bg-\[\#f5f6f8\] { background-color: #0f1114 !important; color: #e5e7eb; }
+html[data-admin-mode="dark"] .tp-admin .bg-white { background-color: #17191d !important; }
+html[data-admin-mode="dark"] .tp-admin .bg-gray-50 { background-color: #1b1e23 !important; }
+html[data-admin-mode="dark"] .tp-admin .bg-gray-100 { background-color: #22262c !important; }
+html[data-admin-mode="dark"] .tp-admin .bg-gray-200 { background-color: #2a2f36 !important; }
+html[data-admin-mode="dark"] .tp-admin .hover\:bg-white:hover,
+html[data-admin-mode="dark"] .tp-admin .hover\:bg-gray-50:hover,
+html[data-admin-mode="dark"] .tp-admin .hover\:bg-gray-100:hover,
+html[data-admin-mode="dark"] .tp-admin .hover\:bg-gray-200:hover { background-color: #2a2f36 !important; }
+html[data-admin-mode="dark"] .tp-admin .text-black,
+html[data-admin-mode="dark"] .tp-admin .text-gray-950,
+html[data-admin-mode="dark"] .tp-admin .text-gray-900,
+html[data-admin-mode="dark"] .tp-admin .text-gray-800 { color: #f3f4f6 !important; }
+html[data-admin-mode="dark"] .tp-admin .text-gray-700 { color: #d1d5db !important; }
+html[data-admin-mode="dark"] .tp-admin .text-gray-600 { color: #b6bcc6 !important; }
+html[data-admin-mode="dark"] .tp-admin .text-gray-500 { color: #9aa1ab !important; }
+html[data-admin-mode="dark"] .tp-admin .text-gray-400 { color: #7d848e !important; }
+html[data-admin-mode="dark"] .tp-admin .text-gray-300 { color: #5f6670 !important; }
+html[data-admin-mode="dark"] .tp-admin .border-gray-100 { border-color: rgba(255,255,255,.07) !important; }
+html[data-admin-mode="dark"] .tp-admin .border-gray-200 { border-color: rgba(255,255,255,.1) !important; }
+html[data-admin-mode="dark"] .tp-admin .border-gray-300 { border-color: rgba(255,255,255,.16) !important; }
+html[data-admin-mode="dark"] .tp-admin :is(.border, .border-t, .border-b, .border-r, .border-l):not([class*="border-["]):not([class*="border-gray"]):not([class*="border-red"]):not([class*="border-green"]):not([class*="border-amber"]):not([class*="border-blue"]):not([class*="border-white"]) { border-color: rgba(255,255,255,.1) !important; }
+html[data-admin-mode="dark"] .tp-admin .divide-gray-100 > * + * { border-color: rgba(255,255,255,.07) !important; }
+html[data-admin-mode="dark"] .tp-admin .ring-gray-100 { --tw-ring-color: rgba(255,255,255,.08) !important; }
+html[data-admin-mode="dark"] .tp-admin .bg-red-50 { background-color: rgba(239,68,68,.12) !important; }
+html[data-admin-mode="dark"] .tp-admin :is(.text-red-600, .text-red-700) { color: #fca5a5 !important; }
+html[data-admin-mode="dark"] .tp-admin :is(.bg-green-50, .bg-green-100) { background-color: rgba(34,197,94,.14) !important; }
+html[data-admin-mode="dark"] .tp-admin :is(.text-green-600, .text-green-700, .text-green-800, .text-green-900) { color: #86efac !important; }
+html[data-admin-mode="dark"] .tp-admin .bg-amber-50, html[data-admin-mode="dark"] .tp-admin .bg-amber-100 { background-color: rgba(245,158,11,.14) !important; }
+html[data-admin-mode="dark"] .tp-admin :is(.text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900) { color: #fcd34d !important; }
+html[data-admin-mode="dark"] .tp-admin .bg-blue-50 { background-color: rgba(59,130,246,.14) !important; }
+html[data-admin-mode="dark"] .tp-admin :is(.text-blue-600, .text-blue-700, .text-blue-800) { color: #93c5fd !important; }
+html[data-admin-mode="dark"] .tp-admin :is(.border-red-200, .border-amber-300, .border-blue-200) { border-color: rgba(255,255,255,.14) !important; }
+html[data-admin-mode="dark"] .tp-admin :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]) { background-color: #0f1114 !important; color: #f3f4f6 !important; border-color: rgba(255,255,255,.16) !important; }
+html[data-admin-mode="dark"] .tp-admin :is(input, textarea)::placeholder { color: #6b7280 !important; }
+html[data-admin-mode="dark"] .tp-admin .bg-black { background-color: #000 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+html[data-admin-mode="dark"] .tp-admin .shadow-sm, html[data-admin-mode="dark"] .tp-admin .shadow { box-shadow: 0 0 0 1px rgba(255,255,255,.06) !important; }
+html[data-admin-mode="dark"] .tp-adm-switch { background: #1b1e23; border-color: rgba(255,255,255,.12); }
+html[data-admin-mode="dark"] .tp-adm-switch-btn { color: rgba(255,255,255,.75); border-color: rgba(255,255,255,.1); }
+html[data-admin-mode="dark"] .tp-adm-switch .tp-adm-switch-on { background: #f4f4f5; color: #0b0d0f; }
+
+/* ===== Fushat e formave ne pamjen e bardhe: sfond hiri qe te dallohen nga kutia e bardhe ===== */
+html:not([data-admin-mode="dark"]) .tp-admin :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), textarea, select) {
+  background-color: #f1f3f6;
+  border-color: #d3d8df;
+  transition: background-color .15s, border-color .15s, box-shadow .15s;
+}
+html:not([data-admin-mode="dark"]) .tp-admin :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), textarea, select):hover { border-color: #b8bfc9; }
+html:not([data-admin-mode="dark"]) .tp-admin :is(input, textarea, select):focus {
+  background-color: #fff;
+  border-color: #d41c3d;
+  box-shadow: 0 0 0 3px rgba(212, 28, 61, .12);
+  outline: none;
+}
+/* Kutite brenda formes (seksionet) – pak me te erreta se faqja, me kufi te dukshem */
+html:not([data-admin-mode="dark"]) .tp-admin form .bg-gray-50,
+html:not([data-admin-mode="dark"]) .tp-admin details.bg-gray-50 { background-color: #eef1f4; border-color: #d9dee5; }
+/* Editori i tekstit (RichEditor) */
+html:not([data-admin-mode="dark"]) .tp-admin [contenteditable="true"] { background-color: #f7f8fa; }
+html:not([data-admin-mode="dark"]) .tp-admin [contenteditable="true"]:focus { background-color: #fff; }

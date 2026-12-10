@@ -85,7 +85,7 @@ export default function BreakingNews() {
           breakingPosts.map((post) => ({
             id: post.id,
             title: post.title,
-            link_url: `/article/${post.slug}`,
+            link_url: `/${post.slug}`,
           }))
         );
 
@@ -108,7 +108,7 @@ export default function BreakingNews() {
           latestPosts.map((post) => ({
             id: post.id,
             title: post.title,
-            link_url: `/article/${post.slug}`,
+            link_url: `/${post.slug}`,
           }))
         );
       }
