@@ -454,7 +454,7 @@ export default function EditorialNav({
           {/* Video dhe Live (si Euronews): Live del vetem kur ka LIVE aktiv */}
           <span className="shrink-0 self-center text-white/20" aria-hidden="true">|</span>
           <Link href="/video" className="inline-flex shrink-0 items-center gap-1.5 hover:text-white">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="3" /><path d="m10.5 9.5 4 2.5-4 2.5Z" /></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="shrink-0"><path d="M17.77 10.32l-1.2-.5L18 9.06a3.74 3.74 0 0 0-3.5-6.62L6 6.94a3.74 3.74 0 0 0 .23 6.74l1.2.49L6 14.93a3.75 3.75 0 0 0 3.5 6.63l8.5-4.5a3.74 3.74 0 0 0-.23-6.74zM10 14.65v-5.3L15 12l-5 2.65z" /></svg>
             Video
           </Link>
           <NavLive />
