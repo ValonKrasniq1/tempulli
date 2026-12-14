@@ -6,6 +6,47 @@ import { supabase } from "../../../../lib/supabase";
 import { AD_POSITIONS } from "../../../../lib/adPositions";
 
 type Price = { position: string; price_7: number; price_30: number; active: boolean };
+type Reach = { days: number; daily_home: number; daily_all: number; clicks_30: Record<string, number> };
+const SITEWIDE = new Set(["sidebar", "sticky-mobile"]);
+const fmt = (n: number) => Math.round(n).toLocaleString("sq-AL");
+
+// Vetem per adminin – klientet nuk i shohin keto numra
+function ReachTable({ positions }: { positions: string[] }) {
+  const [reach, setReach] = useState<Reach | null | false>(null);
+  function load() {
+    if (reach) return;
+    supabase.rpc("get_ad_reach").then(({ data, error }) => setReach(error || !data ? false : (data as Reach)));
+  }
+  return (
+    <details className="rounded-2xl bg-white p-6 shadow-sm" onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && load()}>
+      <summary className="cursor-pointer select-none font-extrabold">📊 Shikimet e përafërta për pozicion <span className="text-xs font-semibold text-gray-400">(vetëm për ty – klientët nuk i shohin)</span></summary>
+      {reach === null ? <p className="mt-3 text-sm text-gray-400">Duke ngarkuar…</p> : reach === false ? (
+        <p className="mt-3 text-sm text-red-600">Nuk u ngarkuan (a e ke ekzekutuar SQL 35?)</p>
+      ) : (
+        <>
+          <p className="mt-2 text-xs text-gray-500">Mesatarja nga {reach.days} ditët e fundit me të dhëna. Ballina: ≈ {fmt(reach.daily_home)} vizita/ditë · I gjithë portali: ≈ {fmt(reach.daily_all)} vizita/ditë.</p>
+          <table className="mt-3 w-full text-sm">
+            <thead><tr className="text-left text-xs uppercase text-gray-500"><th className="pb-2">Pozicioni</th><th className="pb-2 text-right">7 ditë</th><th className="pb-2 text-right">30 ditë</th><th className="pb-2 text-right">Klikime (30 ditë)</th></tr></thead>
+            <tbody className="divide-y divide-gray-100">
+              {positions.map((k) => {
+                const d = SITEWIDE.has(k) ? reach.daily_all : reach.daily_home;
+                return (
+                  <tr key={k}>
+                    <td className="py-2 font-bold">{AD_POSITIONS.find((a) => a.key === k)?.title || k}</td>
+                    <td className="py-2 text-right tabular-nums">≈ {fmt(d * 7)}</td>
+                    <td className="py-2 text-right tabular-nums">≈ {fmt(d * 30)}</td>
+                    <td className="py-2 text-right tabular-nums">{fmt(reach.clicks_30?.[k] || 0)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </>
+      )}
+    </details>
+  );
+}
+
 type Settings = { enabled: boolean; beneficiary: string; iban: string; bank: string; note: string };
 
 export default function CmimetPage() {
@@ -85,6 +126,8 @@ export default function CmimetPage() {
           </tbody>
         </table>
       </section>
+
+      <ReachTable positions={prices.map((p) => p.position)} />
 
       <div className="flex items-center gap-3">
         <button onClick={save} disabled={saving} className="rounded-xl bg-[#d41c3d] px-6 py-3 font-extrabold text-white disabled:opacity-60">{saving ? "Duke ruajtur…" : "Ruaj ndryshimet"}</button>

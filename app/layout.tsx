@@ -155,6 +155,16 @@ export default function RootLayout({
       className={`${manrope.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
+        {/* Mbrojtje nga gabimi "removeChild / insertBefore": Google Translate, AdSense Auto ads ose shtesat e
+            shfletuesit ndryshojne DOM-in qe e menaxhon React-i dhe faqja mund te rrezohet. Kjo e injoron rastin. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){if(typeof Node!=='function'||!Node.prototype)return;" +
+              "var rc=Node.prototype.removeChild;Node.prototype.removeChild=function(c){if(c&&c.parentNode!==this){return c;}return rc.apply(this,arguments);};" +
+              "var ib=Node.prototype.insertBefore;Node.prototype.insertBefore=function(n,r){if(r&&r.parentNode!==this){return n;}return ib.apply(this,arguments);};})();",
+          }}
+        />
         {/* Google Consent Mode v2: ne BE/ZEE/Britani/Zvicer cookies e reklamave/analitikes presin pelqimin
             (mesazhi i pelqimit vjen nga AdSense > Privacy & messaging). Gjetiu punojne normalisht. */}
         <script

@@ -6,10 +6,9 @@ import { supabase } from "../../lib/supabase";
 import { AD_POSITIONS } from "../../lib/adPositions";
 
 type Price = { position: string; price_7: number; price_30: number };
-type Offer = { enabled: boolean; prices: Price[]; daily_home: number; daily_all: number };
+type Offer = { enabled: boolean; prices: Price[] };
 type Invoice = { order_no: string; price: number; days: number; beneficiary: string; iban: string; bank: string; note: string };
 
-const SITEWIDE = new Set(["sidebar", "sticky-mobile"]);
 const RED = "#d41c3d";
 
 function priceFor(p: Price | undefined, days: number) {
@@ -50,7 +49,6 @@ function buildLink(t: LinkType, v: string): string | null {
   return "tel:+" + intlPhone(x);
 }
 const eur = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
-const fmt = (n: number) => n.toLocaleString("sq-AL");
 
 // Madhesia e kerkuar nga lib/adPositions: [gjeresia, lartesia]
 function reqSize(size: string | undefined, kind: "d" | "m"): [number, number] | null {
@@ -117,7 +115,6 @@ export default function AdOrderForm() {
   const days = daysBetween(start, end);
   const sel = positions.find((x) => x.p.position === pos);
   const total = priceFor(sel?.p, days);
-  const daily = sel && offer ? (SITEWIDE.has(pos) ? offer.daily_all : offer.daily_home) : 0;
   const dSize = reqSize(sel?.info?.size, "d");
   const mSize = reqSize(sel?.info?.size, "m");
 
@@ -203,7 +200,6 @@ export default function AdOrderForm() {
               <h2 className="text-lg font-extrabold">1. Pozicioni</h2>
               <div className="mt-4 grid gap-3 md:grid-cols-2">
                 {positions.map(({ p, info }) => {
-                  const d = SITEWIDE.has(p.position) ? offer.daily_all : offer.daily_home;
                   const on = pos === p.position;
                   return (
                     <button type="button" key={p.position} onClick={() => { if (pos !== p.position) { setPos(p.position); setImg(""); setMob(""); } }}
@@ -214,7 +210,6 @@ export default function AdOrderForm() {
                         <b>{eur(Number(p.price_7))}</b><span className="text-gray-500">/ 7 ditë</span>
                         <b>{eur(Number(p.price_30))}</b><span className="text-gray-500">/ 30 ditë</span>
                       </span>
-                      {d > 0 && <span className="mt-1 block text-xs font-semibold text-green-700">≈ {fmt(d * 7)} shikime në javë</span>}
                       <span className="mt-1 block text-[11px] text-gray-400">Fotoja: {info!.size}</span>
                     </button>
                   );
@@ -268,7 +263,7 @@ export default function AdOrderForm() {
 
             <section className="sticky bottom-3 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-black p-5 text-white shadow-lg">
               <div>
-                <p className="text-xs text-gray-400">{sel ? `${sel.info!.title} · ${days} ditë${daily ? ` · ≈ ${fmt(daily * days)} shikime` : ""}` : "Zgjidh pozicionin"}</p>
+                <p className="text-xs text-gray-400">{sel ? `${sel.info!.title} · ${days} ditë` : "Zgjidh pozicionin"}</p>
                 <p className="text-2xl font-extrabold">{eur(total)}</p>
               </div>
               <button disabled={!!busy} className="rounded-xl px-6 py-3 font-extrabold text-white disabled:opacity-60" style={{ background: RED }}>
