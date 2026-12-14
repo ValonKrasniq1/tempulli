@@ -7,7 +7,7 @@ import { AD_POSITIONS } from "../../../../lib/adPositions";
 
 type Req = {
   id: string; order_no: string; position: string; business_name: string; phone: string; email: string;
-  link_url: string; image_url: string; mobile_image_url: string | null; start_date: string; end_date: string;
+  link_url: string | null; image_url: string; mobile_image_url: string | null; start_date: string; end_date: string;
   days: number; price: number; status: "pending" | "approved" | "rejected"; paid_at: string | null; banner_id: number | null; created_at: string;
 };
 
@@ -100,7 +100,7 @@ export default function KerkesatPage() {
                   <p className="mt-1 text-sm text-gray-600">
                     <a href={`tel:${r.phone}`} className="underline">{r.phone}</a> · <a href={`mailto:${r.email}?subject=Reklama ${r.order_no}`} className="underline">{r.email}</a>
                   </p>
-                  <a href={r.link_url} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 block truncate text-sm text-blue-600 underline">{r.link_url}</a>
+                  {r.link_url ? <a href={r.link_url} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 block truncate text-sm text-blue-600 underline">{r.link_url}</a> : <p className="mt-1 text-sm text-gray-400">Pa link</p>}
                   <div className="mt-3 flex flex-wrap gap-2">
                     {!r.banner_id && r.status !== "rejected" && (
                       <>

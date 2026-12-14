@@ -45,6 +45,7 @@ function inDateRange(ad: Ad, now: number) {
 
 function safeUrl(value: string | null) {
   if (!value) return null;
+  if (/^tel:\+?[0-9]{6,15}$/.test(value)) return value;
   try {
     const url = new URL(value);
     return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;

@@ -24,6 +24,30 @@ function daysBetween(a: string, b: string) {
   if (!a || !b) return 0;
   return Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
 }
+const LINK_TYPES = [
+  { k: "web", l: "Website", ph: "https://biznesi-im.com" },
+  { k: "instagram", l: "Instagram", ph: "@biznesi_im" },
+  { k: "facebook", l: "Facebook", ph: "facebook.com/biznesi.im" },
+  { k: "whatsapp", l: "WhatsApp", ph: "044 123 456" },
+  { k: "tel", l: "Thirrje", ph: "044 123 456" },
+] as const;
+type LinkType = (typeof LINK_TYPES)[number]["k"];
+
+function intlPhone(v: string) {
+  let d = v.replace(/[^0-9+]/g, "").replace(/^\+/, "").replace(/^00/, "");
+  if (d.startsWith("0")) d = "383" + d.slice(1);
+  return d;
+}
+function buildLink(t: LinkType, v: string): string | null {
+  const x = v.trim();
+  if (!x) return null;
+  if (/^https?:\/\//i.test(x)) return x;
+  if (t === "web") return "https://" + x;
+  if (t === "instagram") return "https://instagram.com/" + x.replace(/^@/, "").replace(/^(www\.)?instagram\.com\//i, "");
+  if (t === "facebook") return "https://facebook.com/" + x.replace(/^(www\.)?facebook\.com\//i, "");
+  if (t === "whatsapp") return "https://wa.me/" + intlPhone(x);
+  return "tel:+" + intlPhone(x);
+}
 const eur = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
 const fmt = (n: number) => n.toLocaleString("sq-AL");
 
@@ -57,8 +81,9 @@ export default function AdOrderForm() {
   const [mob, setMob] = useState("");
   const [busy, setBusy] = useState<"" | "d" | "m" | "send">("");
   const [err, setErr] = useState("");
+  const [linkType, setLinkType] = useState<LinkType>("web");
   const [inv, setInv] = useState<Invoice | null>(null);
-  const [f, setF] = useState({ business: "", phone: "", email: "", link: "https://", hp: "" });
+  const [f, setF] = useState({ business: "", phone: "", email: "", link: "", hp: "" });
 
   useEffect(() => {
     supabase.rpc("get_ad_offer").then(({ data, error }) => setOffer(error || !data ? false : (data as Offer)));
@@ -91,9 +116,10 @@ export default function AdOrderForm() {
     if (!pos) return setErr("Zgjidh pozicionin e reklamës.");
     if (!img) return setErr("Ngarko foton e banerit.");
     if (days < 7) return setErr("Kohëzgjatja minimale është 7 ditë.");
+    if (!f.link.trim()) return setErr("Plotëso ku të çojë reklama kur klikohet.");
     setBusy("send");
     const { data, error } = await supabase.rpc("submit_ad_request", {
-      p_position: pos, p_business: f.business, p_phone: f.phone, p_email: f.email, p_link: f.link,
+      p_position: pos, p_business: f.business, p_phone: f.phone, p_email: f.email, p_link: buildLink(linkType, f.link),
       p_image: img, p_mobile_image: mob || null, p_start: start, p_end: end,
     });
     setBusy("");
@@ -175,9 +201,17 @@ export default function AdOrderForm() {
                 <Upload label={`Foto për telefon${needsMobile ? " (rekomandohet)" : " (opsionale)"}`} hint="1080 × 360 px · deri 3 MB" url={mob} busy={busy === "m"} onFile={(x) => pick("m", x)} />
               </div>
               <div className="mt-4 grid gap-3 md:grid-cols-3">
-                <label className="text-sm font-bold md:col-span-3">Linku ku çon reklama
-                  <input required type="url" className={input + " mt-1"} value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} />
-                </label>
+                <div className="md:col-span-3">
+                  <span className="text-sm font-bold">Ku të çojë reklama kur klikohet?</span>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {LINK_TYPES.map((t) => (
+                      <button type="button" key={t.k} onClick={() => { setLinkType(t.k); if ((t.k === "whatsapp" || t.k === "tel") && !f.link) setF({ ...f, link: f.phone }); }}
+                        className={`rounded-full px-4 py-1.5 text-sm font-bold ${linkType === t.k ? "bg-black text-white" : "bg-gray-100 text-gray-700"}`}>{t.l}</button>
+                    ))}
+                  </div>
+                  <input required className={input + " mt-2"} placeholder={LINK_TYPES.find((t) => t.k === linkType)!.ph} value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} />
+                  <p className="mt-1 text-xs text-gray-500">S’ke website? Zgjidh Instagram, Facebook, WhatsApp ose Thirrje – klienti të kontakton me një klik.</p>
+                </div>
                 <label className="text-sm font-bold">Nga
                   <input required type="date" min={isoDay(0)} className={input + " mt-1"} value={start} onChange={(e) => setStart(e.target.value)} />
                 </label>
