@@ -132,7 +132,7 @@ export default function AdOrderForm() {
 
   if (inv) {
     return (
-      <main className="min-h-screen bg-gray-50 px-4 py-10 text-black">
+      <main className="bg-gray-50 px-4 pb-10 pt-4 text-black">
         <div className="mx-auto max-w-2xl rounded-3xl bg-white p-8 shadow-sm print:shadow-none">
           <p className="text-sm font-extrabold uppercase" style={{ color: RED }}>Faturë proforma</p>
           <h1 className="mt-1 text-3xl font-extrabold">Porosia {inv.order_no}</h1>
@@ -152,14 +152,14 @@ export default function AdOrderForm() {
           </dl>
           <p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm font-semibold text-amber-900">Te përshkrimi i transfertës shkruaj patjetër numrin e porosisë <b>{inv.order_no}</b>.</p>
           {inv.note && <p className="mt-3 text-sm text-gray-600">{inv.note}</p>}
-          <button onClick={() => window.print()} className="mt-6 rounded-xl px-6 py-3 font-extrabold text-white print:hidden" style={{ background: RED }}>Printo / Ruaj PDF</button>
+          <div className="mt-6 flex flex-wrap gap-3 print:hidden"><button onClick={() => window.print()} className="rounded-xl px-6 py-3 font-extrabold text-white" style={{ background: RED }}>Printo / Ruaj PDF</button><a href="/" className="rounded-xl border border-gray-300 px-6 py-3 font-extrabold">Kthehu te Tempulli</a></div>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-10 text-black">
+    <main className="bg-gray-50 px-4 pb-10 pt-4 text-black">
       <div className="mx-auto max-w-4xl">
         <p className="text-sm font-extrabold uppercase" style={{ color: RED }}>Tempulli Advertising</p>
         <h1 className="mt-1 text-3xl font-extrabold md:text-5xl">Krijo reklamën tënde</h1>
