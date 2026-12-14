@@ -391,8 +391,9 @@ export default function TempulliVideo() {
             Video Stories <span className="text-[#D41C3D]">●</span>
           </h1>
 
-          <p className="mt-3 text-sm text-white/50">
-            Të gjitha videot, në një vend. Zbulo, shiko dhe shfleto.
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-white/50">
+            <span>Të gjitha videot, në një vend. Zbulo, shiko dhe shfleto.</span>
+            <a href="https://www.instagram.com/tempullivideo/" target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#D41C3D]/50 px-3 py-0.5 text-sm font-bold text-[#f04b68] hover:bg-[#D41C3D]/10">@tempullivideo</a>
           </p>
         </div>
 

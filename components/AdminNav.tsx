@@ -11,34 +11,51 @@ import { EmojiText } from "./LineIcon";
 type Item = { href: string; label: string; icon: string };
 export const ADMIN_GROUPS: { title: string; color: string; items: Item[] }[] = [
   {
-    title: "Të përbashkëta",
-    color: "#6b7280",
+    title: "Përmbajtja",
+    color: "#d41c3d",
     items: [
-      { href: "/admin", label: "Dashboard", icon: "🏠" },
+      { href: "/admin", label: "Pasqyra", icon: "🏠" },
       { href: "/admin/articles", label: "Lajmet", icon: "📝" },
-      { href: "/admin/postime", label: "Postime & Story", icon: "🎨" },
-      { href: "/admin/reels", label: "Reels", icon: "🎬" },
       { href: "/admin/breaking", label: "Breaking News", icon: "⚡" },
       { href: "/admin/live", label: "LIVE Updates", icon: "🔴" },
+      { href: "/admin/rss", label: "Burimet & RSS", icon: "📰" },
+      { href: "/admin/postime", label: "Postime & Story", icon: "🎨" },
+      { href: "/admin/reels", label: "Reels", icon: "🎬" },
+      { href: "/admin/video-stories", label: "Video Stories", icon: "🎬" },
       { href: "/admin/njoftimet", label: "Njoftimet push", icon: "🔔" },
-      { href: "/admin/advertising", label: "Reklamat", icon: "📣" },
-      { href: "/admin/evente", label: "Eventet", icon: "📅" },
       { href: "/admin/sondazhet", label: "Sondazhet", icon: "📊" },
       { href: "/admin/trendet", label: "Trendet", icon: "🔥" },
-      { href: "/admin/gabimet", label: "Gabimet / 404", icon: "⚠️" },
-      { href: "/admin/pamja", label: "Pamja & funksionet", icon: "🌓" },
-      { href: "/admin/rreth-nesh", label: "Rreth nesh & Politika", icon: "ℹ️" },
     ],
   },
   {
-    title: "Tempulli.info",
+    title: "Shpalljet",
     color: "#d41c3d",
     items: [
-      { href: "/admin/kufiri", label: "Kufiri sot", icon: "🚗" },
-      { href: "/admin/rss", label: "Burimet & RSS", icon: "📰" },
-      { href: "/admin/video-stories", label: "Video Stories", icon: "🎬" },
-      { href: "/admin/shpalljet", label: "Shpalljet · Punë / Shit–Bli", icon: "🏷️" },
+      { href: "/admin/shpalljet", label: "Punë · Shit–Bli", icon: "🏷️" },
+      { href: "/admin/planet", label: "Planet e Punës", icon: "💼" },
       { href: "/admin/autosallone", label: "Autosallonet", icon: "🚙" },
+      { href: "/admin/evente", label: "Eventet", icon: "📅" },
+    ],
+  },
+  {
+    title: "Të ardhurat",
+    color: "#d41c3d",
+    items: [
+      { href: "/admin/advertising", label: "Reklamat", icon: "📣" },
+      { href: "/admin/advertising/kerkesat", label: "Kërkesat për reklama", icon: "🧾" },
+      { href: "/admin/advertising/cmimet", label: "Çmimet e reklamave", icon: "💶" },
+      { href: "/admin/analytics", label: "Statistikat", icon: "📊" },
+    ],
+  },
+  {
+    title: "Portali",
+    color: "#d41c3d",
+    items: [
+      { href: "/admin/sherbime", label: "Rryma & Nafta sot", icon: "⚡" },
+      { href: "/admin/kufiri", label: "Kufiri sot", icon: "🚗" },
+      { href: "/admin/pamja", label: "Pamja & funksionet", icon: "🌓" },
+      { href: "/admin/rreth-nesh", label: "Rreth nesh & Politika", icon: "ℹ️" },
+      { href: "/admin/gabimet", label: "Gabimet / 404", icon: "⚠️" },
     ],
   },
   {
@@ -50,18 +67,17 @@ export const ADMIN_GROUPS: { title: string; color: string; items: Item[] }[] = [
     ],
   },
 ];
-
 function isActive(path: string, href: string) {
+  if (href === "/admin/advertising" && /^\/admin\/advertising\/(kerkesat|cmimet)/.test(path)) return false;
   return href === "/admin" ? path === "/admin" : path === href || path.startsWith(href + "/");
 }
 
 function Groups({ path, onPick }: { path: string; onPick?: () => void }) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {ADMIN_GROUPS.map((g) => (
         <div key={g.title}>
-          <p className="mb-2 flex items-center gap-2 px-3 text-[11px] font-extrabold uppercase tracking-[.14em]" style={{ color: g.color }}>
-            <span className="h-2 w-2 rounded-full" style={{ background: g.color }} aria-hidden="true" />
+          <p className="mb-1.5 px-3 text-[10px] font-extrabold uppercase tracking-[.16em]" style={{ color: g.color === "#288B5F" ? "var(--side-green)" : "var(--side-muted)" }}>
             {g.title}
           </p>
           <div className="space-y-0.5">
@@ -73,8 +89,8 @@ function Groups({ path, onPick }: { path: string; onPick?: () => void }) {
                   href={it.href}
                   onClick={onPick}
                   aria-current={on ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition-colors ${on ? "text-white" : "text-gray-700 hover:bg-gray-100"}`}
-                  style={on ? { background: g.color } : undefined}
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${on ? "" : "tp-side-hover"}`}
+                  style={on ? { background: g.color === "#288B5F" ? "var(--side-on-green)" : "var(--side-on-red)", color: g.color === "#288B5F" ? "var(--side-on-green-fg)" : "var(--side-on-red-fg)" } : { color: "var(--side-link)" }}
                 >
                   <span className="flex w-5 justify-center text-base leading-none" aria-hidden="true"><EmojiText text={it.icon} size={18} /></span>
                   <span className="min-w-0 truncate">{it.label}</span>
@@ -104,18 +120,21 @@ function SiteLinks() {
 export function AdminSidebar({ logout }: { logout: React.ReactNode }) {
   const path = usePathname() || "";
   return (
-    <aside className="hidden w-64 shrink-0 border-r bg-white lg:block xl:w-72">
+    <aside className="tp-admin-side hidden w-64 shrink-0 lg:block xl:w-72" style={{ background: "var(--side-bg)", color: "var(--side-fg)" }}>
       <div className="sticky top-0 flex h-screen flex-col">
         <div className="px-5 pb-4 pt-6">
           <Link href="/admin" className="inline-flex items-center gap-2 text-[22px] font-black tracking-tight">
             <TempulliLogo size={28} showName={false} />
-            <span className="text-gray-900">Admin</span>
+            <span style={{ color: "var(--side-title)" }}>Admin</span>
+          </Link>
+          <Link href="/admin/articles" className="mt-5 flex items-center justify-center rounded-xl px-4 py-3 text-sm font-extrabold" style={{ background: "#d41c3d", color: "#fff" }}>
+            + Lajm i ri
           </Link>
         </div>
-        <nav aria-label="Menyja e adminit" className="flex-1 overflow-y-auto px-3 pb-6">
+        <nav aria-label="Menyja e adminit" className="flex-1 overflow-y-auto px-3 pb-6 [scrollbar-width:thin]">
           <Groups path={path} />
         </nav>
-        <div className="space-y-3 border-t p-4">
+        <div className="tp-admin-side-foot space-y-3 border-t p-4" style={{ borderColor: "var(--side-border)" }}>
           <AdminThemeSwitch />
           <SiteLinks />
           {logout}
@@ -153,10 +172,10 @@ export function AdminTopbar({ logout }: { logout: React.ReactNode }) {
       {open && (
         <div className="fixed inset-0 z-50 flex">
           <button type="button" aria-label="Mbyll menynë" className="flex-1 bg-black/40" onClick={() => setOpen(false)} />
-          <div className="flex h-full w-[86%] max-w-sm flex-col bg-white shadow-2xl">
-            <div className="flex h-14 items-center justify-between border-b px-4">
-              <span className="inline-flex items-center gap-2 text-lg font-black"><TempulliLogo size={24} showName={false} /> Admin</span>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Mbyll" className="flex h-10 w-10 items-center justify-center rounded-full text-xl hover:bg-gray-100">×</button>
+          <div className="tp-admin-side flex h-full w-[86%] max-w-sm flex-col shadow-2xl" style={{ background: "var(--side-bg)", color: "var(--side-fg)" }}>
+            <div className="flex h-14 items-center justify-between border-b px-4" style={{ borderColor: "var(--side-border)" }}>
+              <span className="inline-flex items-center gap-2 text-lg font-black" style={{ color: "var(--side-title)" }}><TempulliLogo size={24} showName={false} /> Admin</span>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Mbyll" className="tp-side-hover flex h-10 w-10 items-center justify-center rounded-full text-xl" style={{ color: "var(--side-title)" }}>×</button>
             </div>
             <nav aria-label="Menyja e adminit" className="flex-1 overflow-y-auto px-3 py-5">
               <Groups path={path} onPick={() => setOpen(false)} />

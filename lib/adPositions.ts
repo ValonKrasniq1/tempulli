@@ -33,6 +33,16 @@ export const AD_POSITIONS: AdPositionInfo[] = [
     live: true,
   },
   {
+    key: "sidebar",
+    title: "Sidebar 300 × 250 (anash)",
+    size: "600 × 500 px (300 × 250 në dyfish, për ekrane të qarta)",
+    desktopSize: "Kolona djathtas, ~300 × 250 px – ngjitet ndërsa lexuesi lëviz",
+    mobileSize: "Nuk shfaqet në telefon",
+    description: "Ballina – nën „Sot në Tempulli“; dhe në çdo lajm, në kolonën anash (desktop).",
+    tip: "Formati më i shitur në botë: shumica e reklamuesve e kanë gati banerin 300 × 250.",
+    live: true,
+  },
+  {
     key: "latest-news",
     title: "Pas “Lajmet e fundit”",
     size: "Kompjuter 1800 × 250 px · Telefon 1080 × 360 px",

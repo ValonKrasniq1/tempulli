@@ -16,6 +16,10 @@ export default function Page() {
     <div className="min-h-screen bg-[#0B0D0F] text-white">
       <EditorialNav />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-5 sm:py-10">
+        {/* Pergjigjja direkte per Google dhe AI */}
+        <p data-speakable className="mb-6 max-w-3xl rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-[15px] text-white/85">
+          Shembull: për pagë bruto <b className="text-white">1.000 €</b> në Kosovë (punëdhënës primar), paga neto është <b className="text-white">884 €</b>: zbriten 50 € pension (5%) dhe 66 € tatim (0% deri 250 €, 8% deri 450 €, 10% mbi 450 €).
+        </p>
         <SalaryCalculator />
         <p className="mt-6 text-sm text-white/60">
           Kërkon punë? Shiko <Link href="/pune" className="font-semibold text-[#f04b68] underline">ofertat e punës në Kosovë dhe Luginë</Link>.

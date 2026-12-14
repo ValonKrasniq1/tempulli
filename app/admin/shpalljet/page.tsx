@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../lib/supabase";
-import { ALL_CITIES, CATEGORY_NAMES } from "../../../lib/marketplace";
+import { ALL_CITIES, JOB_TYPES, CATEGORY_NAMES } from "../../../lib/marketplace";
 
 import LineIcon from "../../../components/LineIcon";
 type Listing = {
@@ -19,6 +19,9 @@ type Listing = {
   image_paths: string[];
   status: "pending" | "approved" | "rejected";
   created_at: string;
+  is_premium?: boolean | null;
+  job_type?: string | null;
+  remote?: boolean | null;
 };
 type Status = "all" | Listing["status"];
 type Kind = "all" | Listing["kind"];
@@ -62,7 +65,7 @@ export default function AdminShpalljet() {
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { queueMicrotask(() => void load()); }, [load]);
 
   const counts = useMemo(() => ({
     all: items.length,
@@ -104,6 +107,14 @@ export default function AdminShpalljet() {
     const { error } = await supabase.from("marketplace_listings").update({ expires_at }).eq("id", item.id);
     if (error) return alert(error.message);
     setItems(current => current.map(x => x.id === item.id ? { ...x, expires_at } : x));
+  }
+
+  // Premium: del ne krye te faqes Pune (pas pageses me kontakt)
+  async function togglePremium(item: Listing) {
+    const is_premium = !item.is_premium;
+    const { error } = await supabase.from("marketplace_listings").update({ is_premium }).eq("id", item.id);
+    if (error) return alert(/column|schema/i.test(error.message) ? "Ekzekuto SQL 30 në Supabase (30-pune-premium-lloji.sql)." : error.message);
+    setItems(current => current.map(x => x.id === item.id ? { ...x, is_premium } : x));
   }
 
   async function remove(item: Listing) {
@@ -177,6 +188,11 @@ export default function AdminShpalljet() {
           {item.status !== "rejected" && <button disabled={!!busyId} onClick={() => void updateStatus(item,"rejected")} className="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">Refuzo</button>}
           <button disabled={!!busyId} onClick={() => setEditing(editing === item.id ? null : item.id)} className="rounded-xl border border-[#d41c3d] px-5 py-2.5 text-sm font-bold text-[#d41c3d]">✎ Ndrysho</button>
           <button disabled={!!busyId} onClick={() => void extend(item)} className="rounded-xl border px-5 py-2.5 text-sm font-bold">+30 ditë afat</button>
+          {item.kind === "jobs" && (
+            <button disabled={!!busyId} onClick={() => void togglePremium(item)} className={`rounded-xl px-5 py-2.5 text-sm font-bold ${item.is_premium ? "bg-amber-400 text-black" : "border border-amber-400 text-amber-600"}`}>
+              {item.is_premium ? "★ Premium (hiqe)" : "☆ Bëje Premium"}
+            </button>
+          )}
           <button disabled={!!busyId} onClick={() => void remove(item)} className="rounded-xl border border-red-200 px-5 py-2.5 text-sm font-bold text-red-600 disabled:opacity-50">Fshij</button>
           {item.status === "approved" && <Link href={`/shpallje/${item.id}`} target="_blank" className="rounded-xl border px-5 py-2.5 text-sm font-bold">Shiko publikimin ↗</Link>}
         </div>
@@ -197,6 +213,8 @@ function EditListing({ item, onSaved, onCancel }: { item: Listing; onSaved: (x: 
     contact_email: item.contact_email || "",
     expires: item.expires_at ? item.expires_at.slice(0, 10) : "",
     image_paths: item.image_paths || [],
+    job_type: item.job_type || "",
+    remote: item.remote ? "1" : "",
   });
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
@@ -220,6 +238,7 @@ function EditListing({ item, onSaved, onCancel }: { item: Listing; onSaved: (x: 
       contact_email: f.contact_email.trim() || null,
       expires_at: f.expires ? new Date(`${f.expires}T23:59:00`).toISOString() : null,
       image_paths: f.image_paths,
+      ...(item.kind === "jobs" ? { job_type: f.job_type || null, remote: !!f.remote } : {}),
     };
     const { error } = await supabase.from("marketplace_listings").update(patch).eq("id", item.id);
     setSaving(false);
@@ -243,6 +262,19 @@ function EditListing({ item, onSaved, onCancel }: { item: Listing; onSaved: (x: 
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="grid gap-1 text-sm font-bold">Telefoni<input className={field} type="tel" value={f.contact_phone} onChange={(e) => set("contact_phone", e.target.value)} /></label>
         <label className="grid gap-1 text-sm font-bold">Emaili<input className={field} type="email" value={f.contact_email} onChange={(e) => set("contact_email", e.target.value)} /></label>
+        {item.kind === "jobs" && (
+          <>
+            <label className="grid gap-1 text-sm font-bold">Lloji i punës
+              <select className={field} value={f.job_type} onChange={(e) => set("job_type", e.target.value)}>
+                <option value="">—</option>
+                {JOB_TYPES.map((t) => <option key={t}>{t}</option>)}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 self-end pb-3 text-sm font-bold">
+              <input type="checkbox" checked={!!f.remote} onChange={(e) => set("remote", e.target.checked ? "1" : "")} className="h-5 w-5 accent-[#d41c3d]" /> Në distancë
+            </label>
+          </>
+        )}
         <label className="grid gap-1 text-sm font-bold">Afati (bosh = pa afat)<input className={field} type="date" value={f.expires} onChange={(e) => set("expires", e.target.value)} /></label>
       </div>
       {f.image_paths.length > 0 && (

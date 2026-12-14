@@ -27,6 +27,9 @@ export type Listing = {
   car_km?: number | null;
   car_fuel?: string | null;
   car_gearbox?: string | null;
+  is_premium?: boolean | null;
+  job_type?: string | null;
+  remote?: boolean | null;
 };
 
 export type Dealer = {
@@ -47,6 +50,7 @@ export type Dealer = {
 };
 
 export const CAR_MAKES = ["Audi", "BMW", "Citroën", "Dacia", "Fiat", "Ford", "Honda", "Hyundai", "Kia", "Mazda", "Mercedes-Benz", "Nissan", "Opel", "Peugeot", "Renault", "Seat", "Škoda", "Toyota", "Volkswagen", "Volvo", "Tjetër"];
+export const JOB_TYPES = ["Kohë e plotë", "Gjysmë kohe", "Praktikë", "Sezonale", "Me projekt"];
 export const CAR_FUELS = ["Dizel", "Benzinë", "Hibrid", "Elektrike", "Gaz (LPG)"];
 export const CAR_GEARBOX = ["Manual", "Automatik"];
 

@@ -30,6 +30,15 @@ export default async function BorderPage() {
       .limit(6),
   ]);
   const crossings = (rows as Crossing[]) || [];
+  // Pergjigjja direkte (per lexuesin, Google dhe AI): pika me pritjen me te gjate dhe me te shkurter tani
+  const maxMin = (v: string) => Math.max(0, ...((v || "").match(/\d+/g) || ["0"]).map(Number));
+  const mpbRows = mpb?.rows || [];
+  const ranked = mpbRows.map((r) => ({ name: r.name, w: Math.max(maxMin(r.carIn), maxMin(r.carOut)) })).sort((a, b) => b.w - a.w);
+  const borderAnswer = ranked.length
+    ? ranked[0].w <= 5
+      ? `Pritja në pikat kufitare të Kosovës tani: kudo deri në ${ranked[0].w} minuta – kalim i shpejtë${mpb?.updated ? ` (MPB, ${mpb.updated.slice(11, 16)})` : ""}.`
+      : `Pritja në pikat kufitare të Kosovës tani: më e gjata në ${ranked[0].name} (deri në ${ranked[0].w} min), më e shkurtra në ${ranked[ranked.length - 1].name} (deri në ${ranked[ranked.length - 1].w} min)${mpb?.updated ? ` · MPB, ${mpb.updated.slice(11, 16)}` : ""}.`
+    : "";
   const latest = (news as { id: number; title: string; slug: string; image_url: string | null; created_at: string }[]) || [];
 
   return (
@@ -42,6 +51,7 @@ export default async function BorderPage() {
           <p className="mt-3 max-w-2xl text-lg text-white/60">
             Kontrollo pritjet në kufi para se të nisesh. Pikat e Kosovës vijnë drejtpërdrejt nga MPB dhe rifreskohen çdo minutë.
           </p>
+          {borderAnswer && <p data-speakable className="mt-4 max-w-2xl rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-[15px] text-white/85">{borderAnswer}</p>}
         </div>
       </header>
 

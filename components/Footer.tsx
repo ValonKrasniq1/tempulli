@@ -23,10 +23,12 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
       { href: "/diaspora", label: "Diaspora" },
       { href: "/kufiri", label: "Kufiri sot" },
       { href: "/bota", label: "Bota" },
+      { href: "/rajoni", label: "Rajoni" },
       { href: "/ekonomi", label: "Ekonomi" },
       { href: "/sport", label: "Sport" },
       { href: "/shendeti", label: "Shëndeti" },
       { href: "/magazina", label: "Magazina" },
+      { href: "/kuriozitete", label: "Kuriozitete" },
     ],
   },
   {

@@ -11,12 +11,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../lib/supabase";
 import VideoStories from "./VideoStories";
+import PromoTiles from "./PromoTiles";
 import EditorialNav from "./EditorialNav";
 import AdSlot from "./AdSlot";
 import SkyscraperAds from "./SkyscraperAds";
 import WeatherWidget from "./WeatherWidget";
 import NotifyBox from "./NotifyBox";
 import PollBox from "./PollBox";
+import ServicesLive from "./ServicesLive";
+import HomeBlock from "./HomeBlock";
+import FollowCircles from "./FollowCircles";
+import NaftaMini from "./NaftaMini";
+import NewSinceVisit from "./NewSinceVisit";
 import KufiriMini from "./KufiriMini";
 import { editionOf, setEdition, useEdition } from "../lib/edition";
 import { rubrikaPath } from "../lib/rubrikat";
@@ -263,7 +269,8 @@ export default function EditorialHome({
       <main>
         {/* REKLAMA: Billboard (lart, poshte menyse) */}
         <div className="mx-auto max-w-[1280px] px-4 pb-6 pt-6 sm:px-6 lg:pb-8 empty:hidden">
-          <AdSlot position="billboard" autoHeight label="HAPËSIRË REKLAMUESE" />
+          <AdSlot position="billboard" autoHeight label="HAPËSIRË REKLAMUESE" fallback={<PromoTiles when="fallback" />} />
+          <div className="mt-4 empty:hidden"><PromoTiles when="always" /></div>
         </div>
 
         {loading ? (
@@ -329,6 +336,7 @@ export default function EditorialHome({
                     </div>
                   )}
                   {isAll && !searching && <KufiriMini />}
+                  {isAll && !searching && <NaftaMini />}
                 </div>
 
                 <div className="grid grid-cols-1 content-start gap-6 sm:grid-cols-2 lg:grid-cols-1">
@@ -351,14 +359,28 @@ export default function EditorialHome({
                       </div>
                     </Link>
                   ))}
-                  <PollBox className="sm:col-span-2 lg:col-span-1" />
+                  <PollBox
+                    className="sm:col-span-2 lg:col-span-1"
+                    fallback={
+                      <div className="tp-today sm:col-span-2 lg:col-span-1">
+                        <ServicesLive title="Sot në Tempulli" />
+                      </div>
+                    }
+                  />
+                  {/* Reklama anash (300x250) + Instagram – mbushin kolonen djathtas */}
+                  <div className="grid gap-5 sm:col-span-2 lg:sticky lg:top-24 lg:col-span-1">
+                    <div className="hidden lg:block empty:hidden">
+                      <AdSlot position="sidebar" height="250px" />
+                    </div>
+                    <FollowCircles />
+                  </div>
                 </div>
               </div>
             </section>
 
             {/* MOTI (me sponsor) + REKLAMA Hero inline */}
             <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 pb-12 pt-0 sm:px-6 sm:pt-10 lg:flex-row lg:items-stretch lg:pt-12">
-              <div className="w-full shrink-0 lg:h-[150px] lg:w-[380px]">
+              <div id="moti" className="w-full shrink-0 scroll-mt-28 lg:h-[150px] lg:w-[380px]">
                 <WeatherWidget />
               </div>
               <div className="min-w-0 flex-1 lg:h-[150px] empty:hidden">
@@ -377,10 +399,13 @@ export default function EditorialHome({
                   </Link>
                 </div>
 
-                <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-4">
-                  {latest.map((article) => (
-                    <NewsCard key={article.id} article={article} />
-                  ))}
+                <div className={`grid gap-10 ${mostRead.length ? "lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]" : ""}`}>
+                  <div className={`grid gap-9 sm:grid-cols-2 ${mostRead.length ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
+                    {(mostRead.length ? latest.slice(0, 6) : latest).map((article) => (
+                      <NewsCard key={article.id} article={article} />
+                    ))}
+                  </div>
+                  {mostRead.length > 0 && <MostReadBox items={mostRead} />}
                 </div>
               </div>
             </section>
@@ -396,38 +421,48 @@ export default function EditorialHome({
             </div>
 
             {/* TEMPULLI TECH: blloku me ngjyren e vet (vetem ne "Te gjitha") */}
-            {chosenAll && (
+            <HomeBlock k="home_tech">
+{chosenAll && (
               <div className="mx-auto max-w-[1280px] px-4 pb-4 pt-10 sm:px-6 sm:pt-14 empty:hidden">
                 <TechHomeBlock />
               </div>
             )}
+            </HomeBlock>
 
             {/* EVENTET NE KOSOVE (te gjitha edicionet) */}
-            <div className="mx-auto max-w-[1280px] px-4 pt-10 sm:px-6 empty:hidden">
+            <HomeBlock k="home_evente">
+<div className="mx-auto max-w-[1280px] px-4 pt-10 sm:px-6 empty:hidden">
               <EventsStrip />
             </div>
+            </HomeBlock>
 
             {/* TEMPULLI+: eventet dhe podcastet, del vetem kur ka */}
-            <div className="mx-auto max-w-[1280px] px-4 pt-10 sm:px-6 empty:hidden">
+            <HomeBlock k="home_plus">
+<div className="mx-auto max-w-[1280px] px-4 pt-10 sm:px-6 empty:hidden">
               <PlusStrip />
             </div>
+            </HomeBlock>
 
             {/* Shpalljet (Shit–Bli & Punë) brenda ballines, sipas edicionit */}
-            <div className="mx-auto max-w-[1280px] px-4 pb-14 pt-12 sm:px-6">
+            <HomeBlock k="home_shpallje">
+<div className="mx-auto max-w-[1280px] px-4 pb-14 pt-12 sm:px-6">
               <ListingsStrip region={edition.key === "lugina" ? "lugina" : edition.key === "kosove" ? "kosove" : "all"} />
             </div>
+            </HomeBlock>
 
-            <section className="border-t border-white/10 bg-[#0B0D0F] py-12">
+            <HomeBlock k="home_video">
+<section className="border-t border-white/10 bg-[#0B0D0F] py-12">
               <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
                 <VideoStories />
               </div>
             </section>
+            </HomeBlock>
             <section className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6">
-              <div className={`grid gap-10 ${mostRead.length ? "lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]" : ""}`}>
+              <div className="grid gap-10">
                 {/* Blloqet sipas rubrikave */}
                 <div className="min-w-0">
                   {blocks.length > 0 ? (
-                    <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2">
+                    <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
                       {blocks.map((b) => (
                         <div key={b.name} className="min-w-0">
                           <div className="mb-4 flex items-center justify-between gap-3 border-b-2 pb-2.5" style={{ borderColor: b.color }}>
@@ -482,9 +517,70 @@ export default function EditorialHome({
                   )}
                 </div>
 
-                {/* Me te lexuarat */}
-                {mostRead.length > 0 && (
-                  <aside className="tp-box h-fit rounded-2xl p-6 lg:sticky lg:top-6" aria-label="Më të lexuarat">
+              </div>
+            </section>
+
+            {/* Shkurtesat: kompakte, nje rresht (Feed/Grid, Pune & Shit-Bli, Te ruajturat & App) */}
+            <HomeBlock k="home_shkurtesat">
+<section className="mx-auto max-w-[1280px] px-4 pb-4 pt-2 sm:px-6">
+              <div className="grid gap-3 md:grid-cols-3">
+                {[
+                  { icon: <Icon name="feed" />, title: "Lexo si të duash", links: [["/discover", "Feed"], ["/discover?view=grid", "Grid"]] },
+                  {
+                    icon: (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="7" width="18" height="14" rx="2" />
+                        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18" />
+                      </svg>
+                    ),
+                    title: "Punë & Shit–Bli",
+                    links: [["/pune", "Punë"], ["/shit-bli", "Shit–Bli"]],
+                  },
+                  {
+                    icon: (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z" />
+                      </svg>
+                    ),
+                    title: "Ruaji për më vonë",
+                    links: [["/discover?saved=1", "Të ruajturat"], ["/app", "Aplikacioni"]],
+                  },
+                ].map((c) => (
+                  <div key={c.title} className="tp-box flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2.5 rounded-xl px-3.5 py-3 sm:flex-nowrap sm:px-4">
+                    <span className="tp-box-icon shrink-0 scale-90">{c.icon}</span>
+                    <p className="tp-box-title min-w-0 flex-1 truncate text-[15px] font-bold">{c.title}</p>
+                    <div className="flex w-full gap-1.5 sm:w-auto sm:shrink-0">
+                      {c.links.map(([href, label], i) => (
+                        <Link key={href} href={href} className={`${i === 0 ? "tp-box-btn" : "tp-box-btn2"} flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-center text-xs font-bold sm:flex-none sm:py-1.5`}>
+                          {label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+            </HomeBlock>
+          </>
+        )}
+      </main>
+
+      {/* REKLAMA: Footer + Sticky mobile */}
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 empty:hidden">
+        <AdSlot position="footer" autoHeight />
+      </div>
+      <AdSlot position="sticky-mobile" height="70px" fixedHeight label="REKLAMË" />
+
+      <NewSinceVisit />
+      <Footer className="" />
+    </div>
+  );
+}
+
+/* Me te lexuarat (sot) – kolona anash te "Lajmet e fundit" */
+function MostReadBox({ items: mostRead }: { items: Article[] }) {
+  return (
+    <aside className="tp-box h-fit rounded-2xl p-6 lg:sticky lg:top-24" aria-label="Më të lexuarat">
                     <div className="mb-5 flex items-baseline justify-between gap-3">
                       <h2 className="tp-box-title text-xl font-bold">Më të lexuarat</h2>
                       <span className="tp-box-text text-[11px] font-semibold uppercase tracking-wider">Sot</span>
@@ -513,72 +609,5 @@ export default function EditorialHome({
                       ))}
                     </ol>
                   </aside>
-                )}
-              </div>
-            </section>
-
-            <section className="mx-auto max-w-[1280px] px-4 pb-4 pt-2 sm:px-6">
-              <div className="grid gap-4 md:grid-cols-3">
-                {/* 1. Menyra e leximit */}
-                <div className="tp-box flex flex-col justify-between gap-5 rounded-2xl p-6">
-                  <div>
-                    <span className="tp-box-icon"><Icon name="feed" /></span>
-                    <p className="tp-box-title mt-4 text-lg font-bold">Lexo sipas mënyrës tënde</p>
-                    <p className="tp-box-text mt-1 text-sm leading-relaxed">Feed për lajme një nga një, ose Grid për të parë shumë lajme njëherësh.</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Link href="/discover" className="tp-box-btn flex-1 rounded-lg px-4 py-3 text-center text-sm font-bold">Hap Feed</Link>
-                    <Link href="/discover?view=grid" className="tp-box-btn2 flex-1 rounded-lg px-4 py-3 text-center text-sm font-bold">Pamje Grid</Link>
-                  </div>
-                </div>
-
-                {/* 2. Pune & Shit-Bli */}
-                <div className="tp-box flex flex-col justify-between gap-5 rounded-2xl p-6">
-                  <div>
-                    <span className="tp-box-icon">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <rect x="3" y="7" width="18" height="14" rx="2" />
-                        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18" />
-                      </svg>
-                    </span>
-                    <p className="tp-box-title mt-4 text-lg font-bold">Punë &amp; Shit–Bli</p>
-                    <p className="tp-box-text mt-1 text-sm leading-relaxed">Gjej punë të reja ose shit e bli gjëra në Kosovë dhe Luginë.</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Link href="/pune" className="tp-box-btn flex-1 rounded-lg px-4 py-3 text-center text-sm font-bold">Punë</Link>
-                    <Link href="/shit-bli" className="tp-box-btn2 flex-1 rounded-lg px-4 py-3 text-center text-sm font-bold">Shit–Bli</Link>
-                  </div>
-                </div>
-
-                {/* 3. Lajmet e ruajtura + aplikacioni */}
-                <div className="tp-box flex flex-col justify-between gap-5 rounded-2xl p-6">
-                  <div>
-                    <span className="tp-box-icon">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z" />
-                      </svg>
-                    </span>
-                    <p className="tp-box-title mt-4 text-lg font-bold">Ruaji për më vonë</p>
-                    <p className="tp-box-text mt-1 text-sm leading-relaxed">Lajmet që i ruan të presin këtu. Me aplikacionin i ke gjithmonë në telefon.</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Link href="/discover?saved=1" className="tp-box-btn flex-1 rounded-lg px-4 py-3 text-center text-sm font-bold">Të ruajturat</Link>
-                    <Link href="/app" className="tp-box-btn2 flex-1 rounded-lg px-4 py-3 text-center text-sm font-bold">Aplikacioni</Link>
-                  </div>
-                </div>
-              </div>
-            </section>
-          </>
-        )}
-      </main>
-
-      {/* REKLAMA: Footer + Sticky mobile */}
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 empty:hidden">
-        <AdSlot position="footer" autoHeight />
-      </div>
-      <AdSlot position="sticky-mobile" height="70px" fixedHeight label="REKLAMË" />
-
-      <Footer className="" />
-    </div>
   );
 }

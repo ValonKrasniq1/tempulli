@@ -66,3 +66,30 @@ html:not([data-admin-mode="dark"]) .tp-admin details.bg-gray-50 { background-col
 /* Editori i tekstit (RichEditor) */
 html:not([data-admin-mode="dark"]) .tp-admin [contenteditable="true"] { background-color: #f7f8fa; }
 html:not([data-admin-mode="dark"]) .tp-admin [contenteditable="true"]:focus { background-color: #fff; }
+
+/* Menyja anash e adminit: e çelet (gri) ne Light, e erret ne Dark */
+.tp-admin-side {
+  --side-bg: #e6e9ee; --side-fg: #1f2937; --side-title: #0b0d0f; --side-muted: #5b6470; --side-link: #1f2937;
+  --side-green: #1f7a4f; --side-border: rgba(0,0,0,.1); --side-hover: rgba(0,0,0,.06);
+  --side-on-red: #ffffff; --side-on-red-fg: #b3122f; --side-on-green: #ffffff; --side-on-green-fg: #1f7a4f;
+}
+.tp-admin-side .tp-side-hover:hover { background-color: var(--side-hover); }
+html:not([data-admin-mode="dark"]) .tp-admin-side a[aria-current="page"] { box-shadow: 0 1px 2px rgba(0,0,0,.08), inset 3px 0 0 currentColor; font-weight: 800; }
+html:not([data-admin-mode="dark"]) .tp-admin-side .tp-adm-switch { background: #fff; border-color: #cfd5dd; }
+html:not([data-admin-mode="dark"]) .tp-admin-side a.border { background: #fff; }
+
+html[data-admin-mode="dark"] .tp-admin-side {
+  --side-bg: #0B0D0F; --side-fg: #c9ced6; --side-title: #fff; --side-muted: #6b7280; --side-link: #c9ced6;
+  --side-green: #34c47e; --side-border: rgba(255,255,255,.08); --side-hover: rgba(255,255,255,.06);
+  --side-on-red: rgba(212,28,61,.18); --side-on-red-fg: #fff; --side-on-green: rgba(40,139,95,.22); --side-on-green-fg: #fff;
+}
+html[data-admin-mode="dark"] .tp-admin .tp-admin-side .bg-white { background-color: #17191d !important; }
+html[data-admin-mode="dark"] .tp-admin .tp-admin-side .text-black,
+html[data-admin-mode="dark"] .tp-admin .tp-admin-side .text-gray-900,
+html[data-admin-mode="dark"] .tp-admin .tp-admin-side .text-gray-800,
+html[data-admin-mode="dark"] .tp-admin .tp-admin-side .text-gray-700 { color: #e5e7eb !important; }
+html[data-admin-mode="dark"] .tp-admin .tp-admin-side .text-gray-500,
+html[data-admin-mode="dark"] .tp-admin .tp-admin-side .text-gray-600 { color: #9ca3af !important; }
+html[data-admin-mode="dark"] .tp-admin .tp-admin-side .border,
+html[data-admin-mode="dark"] .tp-admin .tp-admin-side .border-t,
+html[data-admin-mode="dark"] .tp-admin .tp-admin-side .border-gray-200 { border-color: rgba(255,255,255,.1) !important; }

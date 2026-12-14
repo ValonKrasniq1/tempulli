@@ -23,6 +23,7 @@ export const RUBRIKAT: Rubrika[] = [
   { name: "Shëndeti", slug: "shendeti", path: "/shendeti", legacy: ["subcategory.ilike.Shëndeti"] },
   { name: "Magazina", slug: "magazina", path: "/magazina", legacy: ["category.ilike.FUN"] },
   { name: "Kulturë", slug: "kulture", path: "/kulture" },
+  { name: "Kuriozitete", slug: "kuriozitete", path: "/kuriozitete" },
 ];
 
 export const RUBRIKA_NAMES = RUBRIKAT.map((r) => r.name);
@@ -43,9 +44,10 @@ export function rubrikaPath(name: string | null | undefined) {
   return r?.path || "/lajmet";
 }
 
-/** Filtri per Supabase .or(): rubrika e re + emrat e vjeter. */
+/** Filtri per Supabase .or(): rubrika e re + rubrikat shtese + emrat e vjeter. */
 export function rubrikaFilter(r: Rubrika) {
-  return [`category.ilike.${r.name}`, ...(r.legacy || [])].join(",");
+  // + rubrikat shtese te lajmit (ruhen te subcategory: "Kosova, Sport, Lugina e Preshevës")
+  return [`category.ilike.${r.name}`, `subcategory.ilike.%${r.name}%`, ...(r.legacy || [])].join(",");
 }
 
 /** Kthen rubriken e re nga kategoria + nenkategoria e vjeter (si SQL 12). */

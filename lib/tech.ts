@@ -34,6 +34,8 @@ export type TechProduct = {
   condition: "I ri" | "I përdorur" | "I rinovuar";
   warranty: string | null;
   price: number | null;
+  old_price?: number | null; // oferta: cmimi para zbritjes
+  deal_until?: string | null;
   description: string | null;
   image_paths: string[];
   featured: boolean;
@@ -64,7 +66,9 @@ export const TECH_TOPICS: { slug: string; name: string; words: string[] }[] = [
   { slug: "telefona", name: "Telefona", words: ["iphone", "samsung", "telefon", "smartphone", "android", "xiaomi", "pixel", "apple"] },
   { slug: "vetura", name: "Vetura", words: ["tesla", "vetur", "makin", "elektrik", "porsche", "bmw", "mercedes", "audi", "škod", "skod"] },
   { slug: "lojera", name: "Lojëra", words: ["gta", "lojë", "lojëra", "playstation", "xbox", "nintendo", "gaming", "ishowspeed", "steam"] },
-  { slug: "recensione", name: "Recensione", words: ["recension", "testuam", "e provuam", "vlerësim"] },
+  { slug: "si-ta-besh", name: "Si ta bësh", words: ["si ta ", "si të ", "si mund", "udhëzues", "hap pas hapi", "këshilla", "truk"] },
+  { slug: "mashtrime", name: "Mashtrime", words: ["mashtrim", "mashtrues", "scam", "phishing", "sms i rrem", "mesazh i rrem", "hak", "kujdes nga", "i rremë"] },
+  { slug: "recensione", name: "Vlerësime", words: ["recension", "testuam", "e provuam", "vlerësim"] },
   { slug: "kompjutera", name: "Kompjutera", words: ["laptop", "kompjuter", "macbook", " pc ", "procesor", "intel", "amd", "rtx", "radeon", "windows"] },
   { slug: "krahasime", name: "Krahasime", words: ["krahasim", " vs ", " vs. ", "cili është më"] },
 ];

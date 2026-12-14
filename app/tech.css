@@ -224,6 +224,7 @@ html[data-mode="light"] .tp-th-line { border-color: rgba(0,0,0,.1); }
 html[data-mode="light"] .tp-th-chip { background: #e8f5ee; color: #1f6e4b; border-color: #bfe3cf; }
 html[data-mode="light"] .tp-th-chip:hover { background: #d6efe2; }
 /* Pika e gjelber per "Tempulli Tech" ne navigim */
+.tp-nav-lugina-dot { width: 7px; height: 7px; border-radius: 999px; background: #F97316; box-shadow: 0 0 0 3px rgba(249,115,22,.22); }
 .tp-nav-sport-dot { width: 7px; height: 7px; border-radius: 999px; background: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.22); }
 .tp-nav-tech-dot { width: 7px; height: 7px; border-radius: 999px; background: #34c47e; box-shadow: 0 0 0 3px rgba(52,196,126,.2); }
 /* Zgjedhja e edicionit ne Tech: "Tempulli Tech" aktiv */

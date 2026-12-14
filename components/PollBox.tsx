@@ -4,6 +4,7 @@
    Nje vote per pajisje; pas votimit dalin rezultatet me perqindje. */
 
 import { useEffect, useState } from "react";
+import type React from "react";
 import { supabase } from "../lib/supabase";
 
 type Option = { id: number; label: string; votes: number };
@@ -22,8 +23,9 @@ function voterId() {
   }
 }
 
-export default function PollBox({ className = "" }: { className?: string }) {
+export default function PollBox({ className = "", fallback = null }: { className?: string; fallback?: React.ReactNode }) {
   const [poll, setPoll] = useState<Poll | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [voted, setVoted] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -31,7 +33,9 @@ export default function PollBox({ className = "" }: { className?: string }) {
   useEffect(() => {
     let active = true;
     supabase.rpc("get_active_poll").then(({ data }) => {
-      if (!active || !data) return;
+      if (!active) return;
+      setLoaded(true);
+      if (!data) return;
       const p = data as Poll;
       setPoll(p);
       try {
@@ -44,7 +48,8 @@ export default function PollBox({ className = "" }: { className?: string }) {
     };
   }, []);
 
-  if (!poll || poll.options.length < 2) return null;
+  // Kur nuk ka sondazh aktiv, shfaqet paneli zevendesues (p.sh. "Sot")
+  if (!poll || poll.options.length < 2) return loaded ? <>{fallback}</> : null;
 
   async function vote(optionId: number) {
     if (!poll || busy) return;

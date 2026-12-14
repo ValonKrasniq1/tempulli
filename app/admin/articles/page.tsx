@@ -23,6 +23,7 @@ type Post = {
   seo_description?: string | null;
   image_caption?: string | null;
   lead?: string | null;
+  key_points?: string | null;
   content: string;
   status: "published" | "draft" | "archived";
   image_url?: string | null;
@@ -93,7 +94,13 @@ export default function AdminPage() {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Kosova");
   const [subcategory, setSubcategory] = useState("");
+  // Rubrikat shtese (pa limit): ruhen te "subcategory" bashke me rubriken kryesore, p.sh. "Sport, Lugina e Preshevës"
+  const extraRubrics = subcategory.split(",").map((x) => x.trim()).filter((x) => RUBRIKA_NAMES.includes(x) && x !== category);
+  const toggleExtra = (name: string) =>
+    setSubcategory((extraRubrics.includes(name) ? extraRubrics.filter((x) => x !== name) : [...extraRubrics, name]).join(", "));
+  const subcategoryToSave = [category, ...extraRubrics].join(", ");
   const [lead, setLead] = useState("");
+  const [keyPoints, setKeyPoints] = useState("");
   const [content, setContent] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isFeatured, setIsFeatured] = useState(false);
@@ -199,6 +206,7 @@ export default function AdminPage() {
       .select("name")
       .order("name")
       .then(({ data }) => setSourceOptions(((data as { name: string }[]) || []).map((d) => d.name)));
+    queueMicrotask(() => {
     // lajm i zgjedhur nga RSS -> forme e paster me titullin, burimin dhe tekstin e burimit si reference
     try {
       const raw = sessionStorage.getItem("tempulli-rss-draft");
@@ -207,6 +215,7 @@ export default function AdminPage() {
         const d = JSON.parse(raw);
         setTitle(d.title || "");
         setLead("");
+    setKeyPoints("");
         setContent("");
         setSourceName(d.source_name || "");
         setSourceUrl(d.source_url || "");
@@ -247,6 +256,7 @@ export default function AdminPage() {
         }
       }
     } catch {}
+    });
   }, []);
 
   useEffect(() => {
@@ -260,8 +270,10 @@ export default function AdminPage() {
   }, [title, lead, content, category, editingPost]);
 
   useEffect(() => {
-    fetchPosts();
-    fetchStats();
+    queueMicrotask(() => {
+      fetchPosts();
+      fetchStats();
+    });
 
     const interval = setInterval(fetchStats, 10000);
     return () => clearInterval(interval);
@@ -323,6 +335,7 @@ export default function AdminPage() {
     setCategory("Kosova");
     setSubcategory("");
     setLead("");
+    setKeyPoints("");
     setContent("");
     setImageFile(null);
     setIsFeatured(false);
@@ -371,8 +384,9 @@ export default function AdminPage() {
       title,
       slug,
       category,
-      subcategory: category,
+      subcategory: subcategoryToSave,
       lead,
+      ...(keyPoints.trim() ? { key_points: keyPoints.trim() } : {}),
       content,
       status,
       image_url: imageUrl,
@@ -427,8 +441,9 @@ export default function AdminPage() {
       .update({
         title,
         category,
-        subcategory: category,
+        subcategory: subcategoryToSave,
         lead,
+        ...(keyPoints.trim() || editingPost.key_points ? { key_points: keyPoints.trim() || null } : {}),
         content,
         image_url: newImageUrl,
         is_featured: isFeatured,
@@ -467,6 +482,7 @@ export default function AdminPage() {
     setCategory(toRubrika(post.category, post.subcategory, post.title));
     setSubcategory(post.subcategory || "");
     setLead(post.lead || "");
+    setKeyPoints(post.key_points || "");
     setContent(post.content);
     setIsFeatured(!!post.is_featured);
     setIsSidebar(!!post.is_sidebar);
@@ -666,6 +682,20 @@ export default function AdminPage() {
               </select>
             </label>
 
+            <div>
+              <p className="text-sm font-bold text-gray-700">Shfaqe edhe te <span className="font-medium text-gray-400">(sa rubrika të duash)</span></p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {RUBRIKA_NAMES.filter((r) => r !== category).map((r) => {
+                  const on = extraRubrics.includes(r);
+                  return (
+                    <button key={r} type="button" onClick={() => toggleExtra(r)} aria-pressed={on} className={`rounded-full border px-3 py-1.5 text-sm font-bold transition ${on ? "border-[#d41c3d] bg-[#d41c3d] text-white" : "border-gray-200 bg-white text-gray-700 hover:border-[#d41c3d]"}`}>
+                      {on ? "✓ " : "+ "}{rubrikaLabel(r)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
               <p className="text-sm font-bold text-gray-700">Burimi i lajmit <span className="font-medium text-gray-400">(bosh = lajm i Tempullit)</span></p>
               <div className="mt-2 grid gap-3 md:grid-cols-2">
@@ -704,6 +734,17 @@ export default function AdminPage() {
               rows={3}
               className="w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]"
             />
+
+            <div>
+              <label className="mb-1 block text-sm font-bold text-gray-700">Në 3 pika <span className="font-normal text-gray-400">(opsionale – për lajme të gjata; një pikë për rresht, maks. 4)</span></label>
+              <textarea
+                value={keyPoints}
+                onChange={(e) => setKeyPoints(e.target.value)}
+                placeholder={"Çka ndodhi\nPse ka rëndësi\nÇka pritet më tutje"}
+                rows={3}
+                className="w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]"
+              />
+            </div>
 
             {restoredDraft && !editingPost && (
               <p className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
@@ -775,7 +816,7 @@ export default function AdminPage() {
                   <input value={tags} onChange={(e) => { setTags(e.target.value); setAuto((a) => ({ ...a, tags: false })); }} className="mt-1.5 w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]" />
                 </label>
                 <label className="block text-sm font-bold text-gray-700">
-                  Përshkrimi / burimi i fotos kryesore <span className="font-medium text-gray-400">(p.sh. "Foto: Tempulli" ose "Foto ilustruese")</span>
+                  Përshkrimi / burimi i fotos kryesore <span className="font-medium text-gray-400">(p.sh. „Foto: Tempulli“ ose „Foto ilustruese“)</span>
                   <input value={imageCaption} onChange={(e) => { setImageCaption(e.target.value); setAuto((a) => ({ ...a, imageCaption: false })); }} maxLength={160} className="mt-1.5 w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]" />
                 </label>
                 <label className="block text-sm font-bold text-gray-700">

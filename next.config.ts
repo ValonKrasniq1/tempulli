@@ -23,7 +23,7 @@ const nextConfig: NextConfig = {
       { source: "/category/tech-auto", destination: "/teknologji", permanent: true },
       { source: "/category/sport", destination: "/sport", permanent: true },
       // Rubrikat me adrese te shkurter (pa "/category/"), edhe me ?page=…
-      { source: "/category/:slug(shqiperia|rajoni|bota|ekonomi|shendeti|magazina|kulture)", destination: "/:slug", permanent: true },
+      { source: "/category/:slug(shqiperia|rajoni|bota|ekonomi|shendeti|magazina|kulture|kuriozitete)", destination: "/:slug", permanent: true },
       { source: "/category/:slug(kosova|kosove)", destination: "/kosove", permanent: true },
       { source: "/category/lugina", destination: "/lugina", permanent: true },
       { source: "/category/diaspora", destination: "/diaspora", permanent: true },

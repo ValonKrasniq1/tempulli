@@ -13,14 +13,23 @@ import EditorialNav from "../../components/EditorialNav";
 import Footer from "../../components/Footer";
 import FollowLinks from "../../components/FollowLinks";
 import NotifyBox from "../../components/NotifyBox";
+import AdSlot from "../../components/AdSlot";
+import FollowCircles from "../../components/FollowCircles";
+import ReadingTools from "../../components/ReadingTools";
+import KeyPoints from "../../components/KeyPoints";
+import { readingMinutes } from "../../lib/reading";
 import ArticleBody from "../../components/ArticleBody";
 import { supabase } from "../../lib/supabase";
 import { cache } from "react";
-import { rubrikaPath, rubrikaLabel } from "../../lib/rubrikat";
+import { rubrikaPath, rubrikaLabel, RUBRIKA_NAMES } from "../../lib/rubrikat";
 import { findArticleSlug } from "../../lib/findArticle";
 import { notFound, permanentRedirect } from "next/navigation";
 import { resolveUnknownPath } from "../../lib/resolvePath";
 import { SITE_URL, SITE_NAME, SITE_LOGO, SITE_OG_IMAGE, absoluteUrl, plainText, jsonLd } from "../../lib/site";
+
+/* Rreshti i lajmit nga Supabase (shume fusha opsionale) */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type PostRow = any;
 
 type Props = {
   params: Promise<{
@@ -39,10 +48,10 @@ const getPost = cache(async (slug: string) => {
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  return data as any;
+  return data as PostRow;
 });
 
-function createDescription(post: any) {
+function createDescription(post: PostRow) {
   return plainText(post.lead || post.content || "Lexo lajmin e plotë në Tempulli.", 160);
 }
 
@@ -94,7 +103,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function articleSchema(post: any) {
+function articleSchema(post: PostRow) {
   const url = absoluteUrl(`/${post.slug}`);
   const modified = post.updated_at || post.created_at;
   const section = post.category || "Lajme";
@@ -180,6 +189,7 @@ export default async function ArticleSlugPage({ params }: Props) {
             subcategory: post.subcategory ?? null,
             image_url: post.image_url ?? null,
             lead: post.lead ?? null,
+            key_points: post.key_points ?? null,
             content: post.content ?? null,
             created_at: post.created_at ?? null,
             author_name: post.author_name ?? null,
@@ -199,7 +209,7 @@ export default async function ArticleSlugPage({ params }: Props) {
         <main className="min-h-screen bg-[#0B0D0F] text-white">
           <EditorialNav />
 
-          <section className="mx-auto max-w-5xl px-5 py-10 lg:px-8 lg:py-14">
+          <section className="mx-auto max-w-[1240px] px-5 py-10 lg:px-8 lg:py-14">
             {!post ? (
               <div className="py-24 text-center">
                 <ArticleBackNav category={post?.category} subcategory={post?.subcategory} />
@@ -214,11 +224,16 @@ export default async function ArticleSlugPage({ params }: Props) {
                     {rubrikaLabel(post.category) || "LAJME"}
                   </span>
 
-                  {post.subcategory && post.subcategory !== post.category && (
-                    <span className="text-sm text-[#A6ABB3]">
-                      {post.subcategory}
-                    </span>
-                  )}
+                  {/* Rubrikat shtese te lajmit (p.sh. edhe Sport, edhe Lugina) */}
+                  {String(post.subcategory || "")
+                    .split(",")
+                    .map((x: string) => x.trim())
+                    .filter((x: string) => x && x !== post.category && RUBRIKA_NAMES.includes(x))
+                    .map((x: string) => (
+                      <Link key={x} href={rubrikaPath(x)} className="rounded border border-white/15 px-2.5 py-0.5 text-xs font-bold uppercase text-[#c7ccd4] hover:border-[#D41C3D] hover:text-white">
+                        {rubrikaLabel(x)}
+                      </Link>
+                    ))}
 
                   {post.is_sponsored && (
                     <span className="rounded px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide" style={{ background: "#F59E0B", color: "#111" }}>
@@ -244,10 +259,13 @@ export default async function ArticleSlugPage({ params }: Props) {
                 </div>
 
                 <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+                  <ReadingTools slug={post.slug} minutes={readingMinutes(post.content)} accent={accent} />
                   <ShareBar url={absoluteUrl(`/${post.slug}`)} title={post.title} accent={accent} />
                   <SaveButton id={post.id} accent={accent} />
                 </div>
 
+                <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
+                <div className="min-w-0">
                 {post.image_url ? (
                   <figure className="mb-9 overflow-hidden rounded-xl bg-[#151515]">
                     <img
@@ -261,16 +279,18 @@ export default async function ArticleSlugPage({ params }: Props) {
                   </figure>
                 ) : null}
 
-                <div className="mx-auto max-w-3xl">
+                <div className="mx-auto max-w-[700px]">
                   {post.lead && (
                     <p data-speakable className="mb-8 border-l-4 border-[#D41C3D] pl-5 text-xl font-semibold leading-relaxed text-white lg:text-2xl">
                       {post.lead}
                     </p>
                   )}
 
+                  <KeyPoints text={post.key_points} accent={accent} className="mb-10 text-[17px] text-white" />
+
                   <div className="mb-12 h-px bg-white/10" />
 
-                  <ArticleBody text={post.content} inlineRead={inlineItem} accent={accent} className="break-words text-[18px] leading-[1.9] text-[#D8DADD]" />
+                  <ArticleBody text={post.content} inlineRead={inlineItem} accent={accent} className="tp-art-d break-words text-[#D8DADD]" />
 
                   {Array.isArray(post.tags) && post.tags.length > 0 && (
                     <div className="mt-8 flex flex-wrap gap-2">
@@ -323,6 +343,32 @@ export default async function ArticleSlugPage({ params }: Props) {
                       ← Kthehu te ballina
                     </Link>
                   </div>
+                </div>
+                </div>
+                {/* Kolona anash: reklama 300x250, me te lexuarat, Instagram – ngjitet ndersa lexon */}
+                <aside className="hidden lg:block" aria-label="Anash">
+                  <div className="sticky top-28 grid gap-6">
+                    <div className="empty:hidden">
+                      <AdSlot position="sidebar" height="250px" />
+                    </div>
+                    {popular.length > 0 && (
+                      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+                        <p className="text-lg font-extrabold text-white">Më të lexuarat</p>
+                        <ol className="mt-2">
+                          {popular.slice(0, 5).map((r, i) => (
+                            <li key={r.slug} className="border-t border-white/10 first:border-t-0">
+                              <Link href={`/${r.slug}`} className="group flex gap-3 py-3">
+                                <span className="w-6 shrink-0 text-2xl font-black leading-none" style={{ color: accent }}>{i + 1}</span>
+                                <span className="line-clamp-3 text-[14px] font-bold leading-snug text-white group-hover:text-[#ff647e]">{r.title}</span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    )}
+                    <FollowCircles />
+                  </div>
+                </aside>
                 </div>
               </article>
             )}

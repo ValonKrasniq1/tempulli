@@ -11,8 +11,9 @@ import Link from "next/link";
 import { supabase } from "../lib/supabase";
 import EditorialNav from "./EditorialNav";
 import Footer from "./Footer";
+import JobPlansBox from "./JobPlansBox";
 
-import { CAR_FUELS, CAR_GEARBOX, CAR_MAKES, CITIES, carLine, regionOfCity, slugify, type Kind, type Listing, type Region } from "../lib/marketplace";
+import { JOB_TYPES, CAR_FUELS, CAR_GEARBOX, CAR_MAKES, CITIES, carLine, regionOfCity, slugify, type Kind, type Listing, type Region } from "../lib/marketplace";
 export { regionOfCity };
 
 const CATS: Record<Kind, { name: string; icon: string }[]> = {
@@ -123,6 +124,12 @@ export default function TempulliMarketplace({
   const [fMax, setFMax] = useState("");
   const [fFuel, setFFuel] = useState("");
   const [fGear, setFGear] = useState("");
+  // Punë: filtrat anash + fushat e reja
+  const [fType, setFType] = useState("");
+  const [fRemote, setFRemote] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [jobType, setJobType] = useState(JOB_TYPES[0]);
+  const [remote, setRemote] = useState(false);
   const [posting, setPosting] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -195,8 +202,21 @@ export default function TempulliMarketplace({
       (!fYear || (x.car_year ?? 0) >= Number(fYear)) &&
       (!fMax || (x.price ?? Infinity) <= Number(fMax)) &&
       (!fFuel || x.car_fuel === fFuel) &&
-      (!fGear || x.car_gearbox === fGear)
+      (!fGear || x.car_gearbox === fGear) &&
+      (!fType || x.job_type === fType) &&
+      (!fRemote || !!x.remote)
   );
+  // Premium ne krye (vetem te Pune)
+  const premium = isJobs ? visible.filter((x) => x.is_premium) : [];
+  const regular = isJobs ? visible.filter((x) => !x.is_premium) : visible;
+  const activeFilters = [query, city, category, fType].filter(Boolean).length + (fRemote ? 1 : 0);
+  function clearFilters() {
+    setQuery("");
+    setCity("");
+    setCategory("");
+    setFType("");
+    setFRemote(false);
+  }
   const isCars = !isJobs && category === "Vetura";
 
   function chooseRegion(r: Region) {
@@ -287,9 +307,7 @@ export default function TempulliMarketplace({
         image_paths: paths,
         status: "pending",
       };
-      let { error } = await supabase
-        .from("marketplace_listings")
-        .insert({
+      const full = {
           ...base,
           from_abroad: abroad,
           contact_email: email.trim() || null,
@@ -307,7 +325,11 @@ export default function TempulliMarketplace({
                 car_gearbox: carGearbox || null,
               }
             : {}),
-        });
+        };
+      const jobExtra = isJobs ? { job_type: jobType, remote } : {};
+      let { error } = await supabase.from("marketplace_listings").insert({ ...full, ...jobExtra });
+      // nese SQL 30 s'eshte ekzekutuar ende, ruaje pa lloji/remote
+      if (error && isJobs && /column|schema cache/i.test(error.message)) ({ error } = await supabase.from("marketplace_listings").insert(full));
       // nese SQL 18 s'eshte ekzekutuar ende, ruaje pa fushat e reja
       if (error && /column|schema cache/i.test(error.message)) ({ error } = await supabase.from("marketplace_listings").insert(base));
       if (error) throw error;
@@ -331,6 +353,38 @@ export default function TempulliMarketplace({
 
   const canNext1 = isJobs || files.length > 0;
   const canNext2 = title.trim().length >= 5 && !!formCity;
+
+  // Rreshti i nje oferte pune (logo, titulli, kompania/qyteti, lloji, sa kohe ka)
+  function JobRow({ x }: { x: Listing }) {
+    const isNew = nowMs - Date.parse(x.created_at) < 3 * 864e5;
+    return (
+      <Link href={`/shpallje/${x.id}`} className={`tp-mk-card group flex items-center gap-4 rounded-2xl p-3.5 transition sm:p-4 ${x.is_premium ? "ring-1 ring-[#f5b301]/60" : ""}`}>
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white text-[#f04b68] sm:h-[72px] sm:w-[72px]">
+          {x.image_paths?.[0] ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={imageUrl(x.image_paths[0])} alt="" loading="lazy" className="h-full w-full object-contain p-1" />
+          ) : (
+            <Icon d={(CATS[mode].find((c) => c.name === x.category) || CATS[mode][CATS[mode].length - 1]).icon} size={28} />
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="line-clamp-2 text-[15px] font-extrabold leading-snug group-hover:text-[#f04b68] sm:text-base">{x.title}</h3>
+            <span className="hidden shrink-0 text-xs text-white/45 sm:inline">{ago(x.created_at)}</span>
+          </div>
+          {x.price !== null && <p className="mt-0.5 text-sm font-black">{x.price.toLocaleString("de-DE")} € <span className="text-xs font-semibold text-white/50">/muaj</span></p>}
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-white/65">
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/12 px-2 py-0.5"><LineIcon name="pin" className="text-[#f04b68]" />{x.city}</span>
+            {x.job_type && <span className="rounded-full border border-white/12 px-2 py-0.5">{x.job_type}</span>}
+            {x.remote && <span className="rounded-full border border-white/12 px-2 py-0.5">Në distancë</span>}
+            {x.category && x.category !== "Tjetër" && <span className="rounded-full border border-white/12 px-2 py-0.5">{x.category}</span>}
+            {isNew && <span className="rounded-full bg-[#D41C3D]/12 px-2 py-0.5 font-bold text-[#f04b68]">● E re</span>}
+            <span className="text-white/45 sm:hidden">· {ago(x.created_at)}</span>
+          </div>
+        </div>
+      </Link>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#0B0D0F] text-white">
@@ -370,6 +424,7 @@ export default function TempulliMarketplace({
             ))}
           </div>
 
+          {!isJobs && (
           <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_220px]">
             <label className="tp-mk-field flex items-center gap-3 rounded-xl border border-[#353940] bg-[#171A1F] px-4 py-3 focus-within:border-[#D41C3D]">
               <Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4-4" size={18} />
@@ -388,6 +443,7 @@ export default function TempulliMarketplace({
               ))}
             </select>
           </div>
+          )}
         </section>
 
         {isJobs && (
@@ -400,7 +456,8 @@ export default function TempulliMarketplace({
           </Link>
         )}
 
-        {/* KATEGORITE ME IKONA */}
+        {/* KATEGORITE ME IKONA (Shit-Bli; te Pune jane te filtrat anash) */}
+        {!isJobs && (
         <div className="mt-6 flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
           {CATS[mode].map((c) => (
             <button
@@ -416,6 +473,7 @@ export default function TempulliMarketplace({
             </button>
           ))}
         </div>
+        )}
 
         {/* PUBLIKIMI NE 3 HAPA */}
         {showForm && (
@@ -481,6 +539,17 @@ export default function TempulliMarketplace({
                     <select className={`${field} sm:col-span-2`} value={formCategory} onChange={(e) => setFormCategory(e.target.value)} aria-label="Kategoria">
                       {CATS[mode].map((c) => <option key={c.name}>{c.name}</option>)}
                     </select>
+                    {isJobs && (
+                      <>
+                        <select className={field} value={jobType} onChange={(e) => setJobType(e.target.value)} aria-label="Lloji i punës">
+                          {JOB_TYPES.map((t) => <option key={t}>{t}</option>)}
+                        </select>
+                        <label className="tp-mk-field flex items-center justify-between gap-3 rounded-xl border border-[#353940] bg-[#171A1F] p-3">
+                          <span className="text-sm">Punë në distancë (remote)</span>
+                          <input type="checkbox" checked={remote} onChange={(e) => setRemote(e.target.checked)} className="h-5 w-5 accent-[#D41C3D]" />
+                        </label>
+                      </>
+                    )}
                     {!isJobs && (
                       <label className="tp-mk-field flex items-center justify-between gap-3 rounded-xl border border-[#353940] bg-[#171A1F] p-3 sm:col-span-2">
                         <span className="inline-flex items-center gap-1.5 text-sm"><LineIcon name="plane" size={15} /> E sjell nga jashtë (Gjermani, Zvicër…)</span>
@@ -570,6 +639,91 @@ export default function TempulliMarketplace({
           </div>
         )}
 
+        {/* PUNË: filtrat anash (desktop) / butoni "Filtrat" (telefon) + PREMIUM ne krye */}
+        {isJobs && (
+          <div className="mt-8 grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
+            <aside className="lg:sticky lg:top-24">
+              <button type="button" onClick={() => setFiltersOpen((v) => !v)} aria-expanded={filtersOpen} className="tp-box flex w-full items-center justify-between rounded-xl px-4 py-3 font-bold lg:hidden">
+                <span className="inline-flex items-center gap-2">
+                  <LineIcon name="sliders" className="text-[#f04b68]" /> Filtrat{activeFilters > 0 && <span className="rounded-full bg-[#D41C3D] px-2 text-xs text-white">{activeFilters}</span>}
+                </span>
+                <span className="text-white/50">{filtersOpen ? "▲" : "▼"}</span>
+              </button>
+              <div className={`tp-box mt-2 grid gap-4 rounded-2xl p-5 lg:mt-0 ${filtersOpen ? "" : "hidden lg:grid"}`}>
+                <label className="grid gap-1.5 text-sm font-bold">
+                  Kërko
+                  <input className={field} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Pozita, kompania…" />
+                </label>
+                <label className="grid gap-1.5 text-sm font-bold">
+                  Kategoria
+                  <select className={field} value={category} onChange={(e) => setCategory(e.target.value)}>
+                    <option value="">Të gjitha kategoritë</option>
+                    {CATS[mode].map((c) => <option key={c.name}>{c.name}</option>)}
+                  </select>
+                </label>
+                <label className="grid gap-1.5 text-sm font-bold">
+                  Lloji
+                  <select className={field} value={fType} onChange={(e) => setFType(e.target.value)}>
+                    <option value="">Të gjitha llojet</option>
+                    {JOB_TYPES.map((t) => <option key={t}>{t}</option>)}
+                  </select>
+                </label>
+                <label className="grid gap-1.5 text-sm font-bold">
+                  Qyteti
+                  <select className={field} value={city} onChange={(e) => setCity(e.target.value)}>
+                    <option value="">Të gjitha qytetet</option>
+                    {regionCities.map((c) => <option key={c}>{c}</option>)}
+                  </select>
+                </label>
+                <label className="flex cursor-pointer items-center justify-between gap-3 text-sm font-bold">
+                  Vetëm në distancë
+                  <input type="checkbox" checked={fRemote} onChange={(e) => setFRemote(e.target.checked)} className="h-5 w-5 accent-[#D41C3D]" />
+                </label>
+                {activeFilters > 0 && (
+                  <button type="button" onClick={clearFilters} className="tp-box-btn2 rounded-xl px-4 py-2.5 text-sm font-bold">Pastro filtrat</button>
+                )}
+              </div>
+            </aside>
+
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
+                <h2 className="text-2xl font-bold">
+                  Ofertat e punës
+                  {region !== "all" && <span className="text-[#f04b68]"> · {region === "kosove" ? "Kosovë" : "Lugina e Preshevës"}</span>}
+                </h2>
+                <span className="text-sm text-white/50">{visible.length} oferta</span>
+              </div>
+
+              {busy ? (
+                <p className="py-16 text-center text-white/50">Duke ngarkuar ofertat...</p>
+              ) : visible.length === 0 ? (
+                <div className="tp-box mt-5 rounded-2xl p-10 text-center">
+                  <p className="tp-box-title text-lg font-bold">{items.length ? "Asgjë për këtë kërkim." : "Ende s'ka oferta pune këtu."}</p>
+                  <p className="tp-box-text mt-1 text-sm">{items.length ? "Provo filtra të tjerë." : "Bëhu i pari: oferta jote shihet nga mijëra lexues të Tempullit."}</p>
+                  {items.length > 0 ? (
+                    <button type="button" className="tp-box-btn2 mt-5 rounded-xl px-5 py-3 font-bold" onClick={clearFilters}>Pastro filtrat</button>
+                  ) : (
+                    <button className={`${btn} mt-5`} onClick={openForm}>+ Posto ofertë pune</button>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {premium.length > 0 && (
+                    <>
+                      <p className="mb-3 mt-5 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[.2em] text-[#f5b301]">★ Premium</p>
+                      <div className="grid gap-3">{premium.map((x) => <JobRow key={x.id} x={x} />)}</div>
+                      {regular.length > 0 && <p className="mb-3 mt-7 text-xs font-extrabold uppercase tracking-[.2em] text-white/50">Të gjitha ofertat</p>}
+                    </>
+                  )}
+                  <div className={`grid gap-3 ${premium.length ? "" : "mt-5"}`}>{regular.map((x) => <JobRow key={x.id} x={x} />)}</div>
+                </>
+              )}
+              <JobPlansBox id="planet" />
+            </div>
+          </div>
+        )}
+
+        {!isJobs && (<>
         {/* LISTA */}
         <div className="mt-8 flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="text-2xl font-bold">
@@ -590,39 +744,6 @@ export default function TempulliMarketplace({
             <button className={`${btn} mt-5`} onClick={openForm}>+ {isJobs ? "Posto ofertë pune" : "Shit diçka"}</button>
           </div>
         ) : (
-          isJobs ? (
-          /* PUNË: lista me logo (si portalet e punes) – logo/foto majtas, titulli, qyteti, "E re", sa kohe ka */
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
-            {visible.map((x) => {
-              const isNew = nowMs - Date.parse(x.created_at) < 3 * 864e5;
-              return (
-                <Link key={x.id} href={`/shpallje/${x.id}`} className="tp-mk-card group flex items-center gap-4 rounded-2xl p-3.5 transition sm:p-4">
-                  <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white text-[#f04b68] sm:h-20 sm:w-20">
-                    {x.image_paths?.[0] ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={imageUrl(x.image_paths[0])} alt="" loading="lazy" className="h-full w-full object-contain p-1" />
-                    ) : (
-                      <Icon d={(CATS[mode].find((c) => c.name === x.category) || CATS[mode][CATS[mode].length - 1]).icon} size={30} />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="line-clamp-2 text-[15px] font-extrabold leading-snug group-hover:text-[#f04b68] sm:text-base">{x.title}</h3>
-                      {isNew && (
-                        <span className="shrink-0 rounded-full bg-[#D41C3D]/12 px-2 py-0.5 text-[11px] font-bold text-[#f04b68]">● E re</span>
-                      )}
-                    </div>
-                    {x.price !== null && <p className="mt-0.5 text-sm font-black">{x.price.toLocaleString("de-DE")} € <span className="text-xs font-semibold text-white/50">/muaj</span></p>}
-                    <p className="mt-1.5 flex items-center justify-between gap-2 text-xs text-white/55">
-                      <span className="inline-flex min-w-0 items-center gap-1"><LineIcon name="pin" className="text-[#f04b68]" /><span className="truncate">{x.city}</span>{x.from_abroad && <><LineIcon name="plane" className="ml-1 text-[#f04b68]" /> jashtë</>}</span>
-                      <span className="inline-flex shrink-0 items-center gap-1"><LineIcon name="clock" className="text-[#f04b68]" />{ago(x.created_at)}</span>
-                    </p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-          ) : (
           <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {visible.map((x) => (
               <Link key={x.id} href={`/shpallje/${x.id}`} className="tp-mk-card group overflow-hidden rounded-2xl transition">
@@ -659,8 +780,8 @@ export default function TempulliMarketplace({
               </Link>
             ))}
           </div>
-          )
         )}
+        </>)}
         {/* Kerkime te shpeshta – lidhje per lexuesit dhe per Google */}
         <nav aria-label="Kërkime të shpeshta" className="mt-14 border-t border-white/10 pt-8 text-sm">
           <p className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-[#f04b68]">Kërkime të shpeshta</p>

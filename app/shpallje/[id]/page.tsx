@@ -10,7 +10,7 @@ import ListingGallery from "../../../components/ListingGallery";
 import { SITE_URL } from "../../../lib/site";
 import LineIcon from "../../../components/LineIcon";
 import { jobsEnabled, marketEnabled } from "../../../lib/features";
-import { carLine, daysLeft, getListing, listingImage, listingSeoTitle, regionOfCity, slugify, type Dealer, type Listing } from "../../../lib/marketplace";
+import { carLine, daysLeft, getListing, isLive, listingImage, listingSeoTitle, regionOfCity, slugify, type Dealer, type Listing } from "../../../lib/marketplace";
 import { supabase } from "../../../lib/supabase";
 
 export const revalidate = 300;
@@ -45,7 +45,8 @@ function structuredData(x: Listing) {
       description: x.description.replace(/\n/g, "<br>"),
       datePosted: x.created_at,
       validThrough: valid,
-      employmentType: "FULL_TIME",
+      employmentType: ({ "Gjysmë kohe": "PART_TIME", "Praktikë": "INTERN", "Sezonale": "TEMPORARY", "Me projekt": "CONTRACTOR" } as Record<string, string>)[x.job_type || ""] || "FULL_TIME",
+      ...(x.remote ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "Kosovo" } } : {}),
       hiringOrganization: { "@type": "Organization", name: `Punëdhënës në ${x.city}`, sameAs: url },
       jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: x.city, addressCountry: country } },
       ...(x.price !== null
@@ -96,6 +97,24 @@ export default async function Page({ params }: Props) {
   const back = item.kind === "jobs" ? "/pune" : "/shit-bli";
   const citySlug = slugify(item.city);
   const catSlug = slugify(item.category);
+  // Pune te ngjashme: e njejta kategori, pastaj i njejti qytet
+  let similar: Listing[] = [];
+  if (item.kind === "jobs") {
+    const { data } = await supabase
+      .from("marketplace_listings")
+      .select("*")
+      .eq("kind", "jobs")
+      .eq("status", "approved")
+      .neq("id", item.id)
+      .or(`category.eq.${item.category},city.eq.${item.city}`)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    similar = ((data as Listing[]) || [])
+      .filter((x) => isLive(x))
+      .sort((a, b) => Number(b.category === item.category) - Number(a.category === item.category))
+      .slice(0, 6);
+  }
+  const pageUrl = `${SITE_URL}/shpallje/${item.id}`;
 
   return (
     <div className="min-h-screen bg-[#0B0D0F] text-white">
@@ -119,7 +138,10 @@ export default async function Page({ params }: Props) {
           </div>
 
           <aside className="tp-box h-fit rounded-2xl p-6 lg:sticky lg:top-24">
-            <p className="text-sm font-semibold text-[#F46B83]">{item.category}</p>
+            <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#F46B83]">
+              {item.category}
+              {item.is_premium && <span className="rounded-full bg-[#f5b301]/15 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#f5b301]">★ Premium</span>}
+            </p>
             <h1 className="tp-box-title mt-1 text-2xl font-black leading-tight">{item.title}</h1>
             {item.price !== null && (
               <p className="tp-box-title mt-3 text-3xl font-black">
@@ -135,6 +157,12 @@ export default async function Page({ params }: Props) {
             <p className="tp-box-text mt-2 flex items-center gap-1.5 text-sm">
               <LineIcon name="pin" size={15} className="text-[#f04b68]" /> {item.city} · {new Date(item.created_at).toLocaleDateString("sq-AL", { day: "numeric", month: "long" })}
             </p>
+            {item.kind === "jobs" && (item.job_type || item.remote) && (
+              <div className="mt-3 flex flex-wrap gap-1.5 text-xs font-semibold">
+                {item.job_type && <span className="tp-box-text rounded-full border border-white/15 px-2.5 py-1">{item.job_type}</span>}
+                {item.remote && <span className="tp-box-text rounded-full border border-white/15 px-2.5 py-1">Në distancë</span>}
+              </div>
+            )}
             {item.expires_at && (
               <p className="tp-box-text mt-1 flex flex-wrap items-center gap-1.5 text-sm">
                 <LineIcon name="calendar" size={15} className="text-[#f04b68]" /> Afati: <b>{new Date(item.expires_at).toLocaleDateString("sq-AL", { day: "numeric", month: "long", year: "numeric" })}</b> · {daysLeft(item.expires_at)}
@@ -166,6 +194,22 @@ export default async function Page({ params }: Props) {
               )}
             </div>
 
+            {/* Ndaje */}
+            <div className="mt-5 border-t border-white/10 pt-4">
+              <p className="tp-box-text mb-2 text-xs font-bold uppercase tracking-wider">{item.kind === "jobs" ? "Ndaje këtë punë" : "Ndaje shpalljen"}</p>
+              <div className="flex gap-2">
+                {[
+                  { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`, t: "f" },
+                  { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`, t: "in" },
+                  { label: "X", href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(item.title)}`, t: "X" },
+                  { label: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(`${item.title} ${pageUrl}`)}`, t: "wa" },
+                ].map((b) => (
+                  <a key={b.label} href={b.href} target="_blank" rel="noopener noreferrer nofollow" aria-label={`Ndaje në ${b.label}`} className="tp-box-btn2 flex h-10 w-10 items-center justify-center rounded-full text-xs font-black">
+                    {b.t}
+                  </a>
+                ))}
+              </div>
+            </div>
             {item.kind !== "jobs" && (
               <div className="tp-box-text mt-5 rounded-xl border border-white/10 p-4 text-xs leading-relaxed">
                 <b>Bli në mënyrë të sigurt:</b> takohuni në vend publik, kontrolloni mallin para pagesës dhe mos dërgoni para paraprakisht.
@@ -174,6 +218,29 @@ export default async function Page({ params }: Props) {
           </aside>
         </article>
 
+        {similar.length > 0 && (
+          <section className="mt-12" aria-label="Punë të ngjashme">
+            <h2 className="mb-4 text-xl font-extrabold">Punë të ngjashme</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {similar.map((x) => (
+                <Link key={x.id} href={`/shpallje/${x.id}`} className="tp-mk-card group flex items-center gap-3 rounded-2xl p-3">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white text-[#f04b68]">
+                    {x.image_paths?.[0] ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={listingImage(x.image_paths[0])} alt="" loading="lazy" className="h-full w-full object-contain p-1" />
+                    ) : (
+                      <LineIcon name="briefcase" size={22} />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="line-clamp-1 font-extrabold group-hover:text-[#f04b68]">{x.title}</p>
+                    <p className="mt-0.5 text-xs text-white/55">{[x.city, x.job_type, x.category].filter(Boolean).join(" · ")}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
         <p className="mt-10 text-sm text-white/60">
           Shiko edhe:{" "}
           <Link href={`${back}/${citySlug}`} className="font-semibold text-[#f04b68] underline">

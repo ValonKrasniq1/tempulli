@@ -3,6 +3,9 @@
 import NotifyBox from "./NotifyBox";
 import ListingsStrip from "./ListingsStrip";
 import TechMoreBox from "./TechMoreBox";
+import ReadingTools from "./ReadingTools";
+import KeyPoints from "./KeyPoints";
+import { readingMinutes } from "../lib/reading";
 import ArticleBody from "./ArticleBody";
 import { rubrikaLabel } from "../lib/rubrikat";
 import ReadNext from "./ReadNext";
@@ -22,6 +25,7 @@ type Article = {
   subcategory: string | null;
   image_url: string | null;
   lead: string | null;
+  key_points?: string | null;
   content: string | null;
   created_at: string | null;
   author_name?: string | null;
@@ -60,9 +64,10 @@ export default function MobileArticle({
         localStorage.getItem("tempulli-saved") || "[]"
       );
 
-      setSaved(Array.isArray(ids) && ids.includes(article.id));
+      const isSaved = Array.isArray(ids) && ids.includes(article.id);
+      queueMicrotask(() => setSaved(isSaved));
     } catch {
-      setSaved(false);
+      queueMicrotask(() => setSaved(false));
     }
   }, [article.id]);
 
@@ -206,7 +211,7 @@ export default function MobileArticle({
               className="rounded-md px-2.5 py-1 text-white"
               style={{ background: accent }}
             >
-              {rubrikaLabel(article.subcategory || article.category) || "Lajme"}
+              {rubrikaLabel(article.category || article.subcategory?.split(",")[0]) || "Lajme"}
             </span>
 
             {date && (
@@ -272,14 +277,16 @@ export default function MobileArticle({
             {isTech ? "TEMPULLI TECH" : "TEMPULLI INFO"}
           </span>
         </div>
-        <div className="px-4 pt-6">
+        <div className="px-4 pt-5">
+          <div className="mb-5 text-gray-300"><ReadingTools slug={article.slug} minutes={readingMinutes(article.content)} accent={accent} compact /></div>
           {article.lead && (
             <p data-speakable className="mb-6 text-[17px] font-semibold leading-[1.65] text-[#e2e2e2]">
               {article.lead}
             </p>
           )}
+          <KeyPoints text={article.key_points} accent={accent} className="mb-7 text-[16px] text-[#f0f0f0]" />
 
-          <ArticleBody text={article.content} inlineRead={related[1] ?? popular[0] ?? null} accent={accent} className="break-words text-[16px] leading-[1.85] text-[#d1d5db]" />
+          <ArticleBody text={article.content} inlineRead={related[1] ?? popular[0] ?? null} accent={accent} className="tp-art-m break-words text-[#d1d5db]" />
 
           {article.tags && article.tags.length > 0 && (
             <div className="mt-6 flex flex-wrap gap-2">

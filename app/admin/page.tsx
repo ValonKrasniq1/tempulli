@@ -1,5 +1,6 @@
 "use client";
 
+import AdminOverview from "../../components/admin/AdminOverview";
 import Link from "next/link";
 import { useEffect, useState, useCallback } from "react";
 import LiveMonitor from "../../components/analytics/LiveMonitor";
@@ -164,7 +165,7 @@ export default function AdminDashboard() {
   }, []);
 
   useEffect(() => {
-    void fetchDashboard();
+    queueMicrotask(() => void fetchDashboard());
   }, [fetchDashboard]);
 
   const totalViews =
@@ -202,19 +203,19 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6 pb-10">
 
+      {/* PASQYRA: pershendetja, cka pret per ty, celesat e shpejte */}
+      <AdminOverview />
+
       {/* DASHBOARD HEADER */}
 
       <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
 
         <div>
 
-          <div className="mb-2 text-xs font-extrabold uppercase tracking-[0.2em] text-gray-500">
-            TEMPULLI MANAGEMENT SYSTEM
-          </div>
 
-          <h1 className="text-3xl font-extrabold text-[#d41c3d] sm:text-4xl">
-            Admin Dashboard
-          </h1>
+          <h2 className="text-2xl font-extrabold text-[#d41c3d]">
+            Statistikat
+          </h2>
 
           <p className="mt-2 text-sm font-medium text-gray-500">
             Menaxhimi i portalit, audiencës,
@@ -252,13 +253,6 @@ export default function AdminDashboard() {
               : "Përditëso"}
 
           </button>
-
-          <Link
-            href="/admin/articles"
-            className="rounded-xl bg-[#d41c3d] px-4 py-3 text-sm font-extrabold text-white transition hover:opacity-90"
-          >
-            + Shto lajm
-          </Link>
 
           <Link
             href="/admin/breaking"
@@ -597,7 +591,7 @@ export default function AdminDashboard() {
           ) : posts.length === 0 ? (
 
             <div className="p-10 text-center text-sm text-gray-500">
-              Nuk ka artikuj për t'u shfaqur.
+              Nuk ka artikuj për t’u shfaqur.
             </div>
 
           ) : (

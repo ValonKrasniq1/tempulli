@@ -63,6 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { data: tprod } = await supabase.from("tech_products").select("id").eq("status", "active").limit(5000);
   const { data: tdev } = await supabase.from("tech_devices").select("slug").eq("published", true).limit(5000);
   const tech: MetadataRoute.Sitemap = [
+    ...["/moti", "/shengen", "/rryma", "/nafta"].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.8 })),
     ...["/sport/lajmet", ...["futboll", "kombetarja", "superliga", "champions-league", "shqiptaret-ne-bote", "basketboll", "lugina", "formula-1", "tenis", "boks-mma"].map((s) => `/sport/tema/${s}`)].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.7 })),
     ...["/teknologji/telefona", "/teknologji/krahaso", "/teknologji/kompjutera"].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.7 })),
     ...((tdev as { slug: string }[] | null) || []).map((d) => ({ url: `${SITE_URL}/teknologji/telefona/${d.slug}`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.6 })),

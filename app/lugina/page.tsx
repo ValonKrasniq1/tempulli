@@ -3,10 +3,13 @@ import Link from "next/link";
 import EditorialNav from "../../components/EditorialNav";
 import Footer from "../../components/Footer";
 import { supabase } from "../../lib/supabase";
+import TempulliLogo from "../../components/TempulliLogo";
+import { SITE_URL, absoluteUrl, jsonLd } from "../../lib/site";
 
 export const metadata: Metadata = {
-  title: "Lugina e Preshevës",
-  description: "Lajme nga Lugina e Preshevës: Preshevë, Bujanoc, Medvegjë – politikë, komunitet dhe zhvillime lokale.",
+  title: "Tempulli Lugina – Lajme nga Presheva, Bujanoci dhe Medvegja",
+  description: "Tempulli Lugina: lajmet e fundit nga Lugina e Preshevës – Preshevë, Bujanoc, Medvegjë. Politikë, komunitet, ngjarje dhe zhvillime lokale, çdo ditë.",
+  openGraph: { siteName: "Tempulli Lugina" },
   alternates: { canonical: "/lugina" },
 };
 
@@ -53,9 +56,36 @@ export default async function LuginaPage() {
       <EditorialNav />
 
       <section className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6">
-        <div className="mb-8 border-b-2 border-[#D41C3D] pb-5">
-          <h1 className="text-4xl font-black sm:text-5xl">Lugina e Preshevës</h1>
-          <p className="mt-2 text-white/60">Preshevë · Bujanoc · Medvegjë</p>
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": `${SITE_URL}/lugina#org`,
+              name: "Tempulli Lugina",
+              url: absoluteUrl("/lugina"),
+              description: "Lajme nga Lugina e Preshevës: Preshevë, Bujanoc dhe Medvegjë.",
+              parentOrganization: { "@id": `${SITE_URL}/#organization` },
+              sameAs: ["https://www.instagram.com/tempullilugina/"],
+              areaServed: ["Preshevë", "Bujanoc", "Medvegjë"],
+            },
+            {
+              "@type": "CollectionPage",
+              url: absoluteUrl("/lugina"),
+              name: "Tempulli Lugina – Lajme nga Lugina e Preshevës",
+              inLanguage: "sq",
+              isPartOf: { "@id": `${SITE_URL}/#website` },
+              mainEntity: { "@type": "ItemList", itemListElement: posts.slice(0, 20).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluteUrl(`/${p.slug}`), name: p.title })) },
+            },
+          ],
+        })} />
+        <div className="mb-8 border-b-2 border-[#EA580C] pb-5">
+          <div className="text-[30px] sm:text-[38px]"><TempulliLogo variant="lugina" size={40} /></div>
+          <h1 className="mt-4 text-3xl font-black sm:text-4xl">Lajme nga Lugina e Preshevës</h1>
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-white/60">
+            <span>Preshevë · Bujanoc · Medvegjë</span>
+            <a href="https://www.instagram.com/tempullilugina/" target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#EA580C]/50 px-3 py-0.5 text-sm font-bold text-[#fb923c] hover:bg-[#EA580C]/10">@tempullilugina</a>
+          </p>
         </div>
 
         {error ? (
@@ -74,8 +104,8 @@ export default async function LuginaPage() {
                 )}
               </div>
               <div>
-                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#D41C3D]">{lead.subcategory || lead.category || "Lugina"}</p>
-                <h2 className="text-3xl font-extrabold leading-tight sm:text-4xl group-hover:text-[#ff647e]">{lead.title}</h2>
+                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#fb923c]">{lead.subcategory || lead.category || "Lugina"}</p>
+                <h2 className="text-3xl font-extrabold leading-tight sm:text-4xl group-hover:text-[#fdba74]">{lead.title}</h2>
                 {lead.lead && <p className="mt-4 line-clamp-4 text-lg leading-relaxed text-white/70">{lead.lead}</p>}
                 {lead.created_at && <p className="mt-4 text-xs text-white/40">{new Date(lead.created_at).toLocaleDateString("sq-AL")}</p>}
               </div>
@@ -93,8 +123,8 @@ export default async function LuginaPage() {
                           <div className="flex h-full items-center justify-center text-lg font-bold text-white/30">TEMPULLI</div>
                         )}
                       </div>
-                      <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-wider text-[#D41C3D]">{post.subcategory || post.category || "Lugina"}</p>
-                      <h3 className="text-xl font-bold leading-snug group-hover:text-[#ff647e]">{post.title}</h3>
+                      <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-wider text-[#fb923c]">{post.subcategory || post.category || "Lugina"}</p>
+                      <h3 className="text-xl font-bold leading-snug group-hover:text-[#fdba74]">{post.title}</h3>
                       {post.created_at && <p className="mt-3 text-xs text-white/40">{new Date(post.created_at).toLocaleDateString("sq-AL")}</p>}
                     </article>
                   </Link>

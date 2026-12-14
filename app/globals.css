@@ -320,3 +320,14 @@ html[data-jobs="off"] a[href="/pune"], html[data-jobs="off"] a[href^="/pune/"], 
 html[data-market="off"] a[href="/shit-bli"], html[data-market="off"] a[href^="/shit-bli/"], html[data-market="off"] a[href^="/shit-bli?"], html[data-market="off"] [data-market-item] { display: none !important; }
 /* Te dyja OFF: blloku "Shpallje" ne ballinë zhduket */
 html[data-jobs="off"][data-market="off"] [data-listings-strip] { display: none !important; }
+
+/* Eksperienca e leximit: madhesia e tekstit A−/A+ (ReadingTools vendos --tp-fs) */
+.tp-art-d { font-size: calc(19px * var(--tp-fs, 1)); line-height: 1.85; }
+.tp-art-m { font-size: calc(17px * var(--tp-fs, 1)); line-height: 1.75; }
+.tp-art-d p, .tp-art-m p { text-wrap: pretty; }
+
+/* Navigimi poshte ne telefon: hapesire qe permbajtja te mos mbulohet; reklama sticky ngjitet mbi shirit */
+@media (max-width: 1023px) {
+  html.tp-has-bnav body { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  html.tp-has-bnav .tp-sticky-ad { bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+}

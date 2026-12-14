@@ -82,7 +82,7 @@ export default async function Page({ params }: Props) {
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link href={`/teknologji/krahaso?a=${d.slug}${similar[0] ? `&b=${similar[0].slug}` : ""}`} className="tp-t-btn rounded-full px-5 py-3 font-bold">⇄ Krahaso</Link>
-            <a href="#ku-ta-blesh" className="tp-t-btn2 rounded-full px-5 py-3 font-bold"><LineIcon name="cart" /> Ku ta blesh</a>
+            {products.length > 0 && <a href="#ku-ta-blesh" className="tp-t-btn2 rounded-full px-5 py-3 font-bold"><LineIcon name="cart" /> Ku ta blesh</a>}
           </div>
         </div>
       </section>
@@ -106,22 +106,15 @@ export default async function Page({ params }: Props) {
         <p className="tp-t-muted mt-3 text-xs">Specifikat merren nga burimet zyrtare të prodhuesit. Çmimi në Kosovë ndryshon sipas dyqanit.</p>
       </section>
 
-      <section id="ku-ta-blesh" className="mt-12 scroll-mt-28">
-        <h2 className="tp-t-mega tp-t-title text-3xl">Ku ta blesh</h2>
-        {products.length ? (
+      {/* Ku ta blesh: del vetem kur nje dyqan partner e ka telefonin (bashkepunimet me dyqanet) */}
+      {products.length > 0 && (
+        <section id="ku-ta-blesh" className="mt-12 scroll-mt-28">
+          <h2 className="tp-t-mega tp-t-title text-3xl">Ku ta blesh</h2>
           <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {products.map((x) => <TechProductCard key={x.id} x={x} />)}
           </div>
-        ) : (
-          <div className="tp-t-surface mt-4 rounded-2xl p-5">
-            <p className="tp-t-text">Ende asnjë dyqan partner s&apos;e ka në Tech Shop.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Link href="/teknologji/partneret" className="tp-t-btn rounded-full px-4 py-2 text-sm font-bold">Pyet serviset & dyqanet</Link>
-              <Link href="/teknologji/partneret/regjistrohu" className="tp-t-btn2 rounded-full px-4 py-2 text-sm font-bold">Ke dyqan? Shite këtu</Link>
-            </div>
-          </div>
-        )}
-      </section>
+        </section>
+      )}
 
       <FaqBlock
         tech

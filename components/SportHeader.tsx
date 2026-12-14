@@ -2,6 +2,7 @@
 /* Koka e Tempulli Sport: e njejta strukture si te tempulli.info (logo + rreshti i rubrikave), me ngjyren e gjelber */
 import { useState } from "react";
 import Link from "next/link";
+import TechHeaderTools from "./TechHeaderTools";
 import { usePathname, useRouter } from "next/navigation";
 import TempulliLogo from "./TempulliLogo";
 import ThemeSwitch from "./ThemeSwitch";
@@ -75,17 +76,20 @@ export default function SportHeader() {
   return (
     <header className="tp-t-head sticky top-0 z-50" onClickCapture={onHeaderClick}>
       <ThemeGuard />
-      <div className="mx-auto flex h-[70px] max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-1">
-          <Link href="/sport" aria-label="Tempulli Sport – Kryesore" className="shrink-0 text-[22px] tracking-[-0.065em] sm:text-[30px]">
-            <TempulliLogo variant="sport" size={30} />
+      <div className="relative z-[60] mx-auto flex h-[70px] max-w-[1280px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
+        <div className="flex min-w-0 items-center gap-0.5 sm:gap-1">
+          <Link href="/sport" aria-label="Tempulli Sport – Kryesore" className="shrink-0 text-[19px] tracking-[-0.065em] min-[400px]:text-[21px] sm:text-[30px]">
+            <span className="sm:hidden"><TempulliLogo variant="sport" size={24} /></span>
+            <span className="hidden sm:inline"><TempulliLogo variant="sport" size={30} /></span>
           </Link>
           <div className="shrink-0"><EditionPicker sport /></div>
         </div>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <TechHeaderTools ed="sport" />
           {/* Kthimi te Tempulli.info */}
-          <Link href="/" className="tp-t-back inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full pl-1.5 pr-3 text-xs font-extrabold sm:pr-4 sm:text-sm" aria-label="Kthehu te Tempulli.info">
-            <TempulliLogo size={24} showName={false} />
+          <Link href="/" className="tp-t-back inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full pl-1 pr-1.5 text-xs font-extrabold sm:gap-2 sm:pl-1.5 sm:pr-4 sm:text-sm" aria-label="Kthehu te Tempulli.info">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="ml-1"><path d="m15 18-6-6 6-6" /></svg>
+            <TempulliLogo size={22} showName={false} />
             <span className="hidden sm:inline">Tempulli.info</span>
           </Link>
           <button
@@ -142,11 +146,12 @@ export default function SportHeader() {
                 role="search"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (q.trim()) router.push(`/search?q=${encodeURIComponent(q.trim())}`);
+                  if (q.trim()) router.push(`/search?q=${encodeURIComponent(q.trim())}&ed=sport`);
                 }}
               >
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Kërko në Tempulli…" aria-label="Kërko" className="tp-t-field w-full rounded-xl px-4 py-3 text-[15px]" />
               </form>
+              <div className="mt-3"><TechHeaderTools ed="sport" menu onPick={() => setOpen(false)} /></div>
             </section>
             <section>
               <p className="tp-t-label">Tempulli Sport</p>

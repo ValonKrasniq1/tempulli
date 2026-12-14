@@ -1,0 +1,406 @@
+--- a/lib/naftasot.ts
++++ b/lib/naftasot.ts
+@@ -1,119 +1,80 @@
+ /* PARTNERITET me NaftaSot – shih PARTNERS.md.
+-   KUFIZIM I DETYRUESHEM: merren VETEM mesataret (fuel, avg, change7d, series). Fushat tjera te API-se
+-   (pompat, kompanite/brendet, stacionet, qytetet) nuk lexohen dhe nuk ruhen – mos i shto pa leje me shkrim.
+-   Çmimet mesatare nga naftasot.com (lexohen nga HTML-ja e ballinës, ruhen në cache 1 orë).
+-   Përdoren VETËM kur admini e ndez "NaftaSot automatik" (site_settings: nafta_auto = "on"). */
+-export type NaftaTrend = {
+-  key: "dizel" | "benzine" | "gaz" | "dizelPremium" | "benzinePremium";
+-  label: string;
+-  today: number;
+-  avg7: number; // mesatarja e 7 diteve te fundit
+-  avg30: number; // mesatarja e 30 diteve te fundit
+-  change7d: number; // ndryshimi ne 7 dite (€)
+-  series: { day: string; avg: number }[];
+-};
+-export type NaftaSot = { dizel: string; benzine: string; gaz: string; dizelPremium: string; benzinePremium: string; updated: string; trends?: NaftaTrend[] };
++   Burimi i vetem: feed-i zyrtar "kosovo-averages" (vetem mesataret e Kosoves per sot).
++   - Celesi lexohet VETEM ne server nga NAFTASOT_FEED_KEY (pa NEXT_PUBLIC_, nuk shkon kurre ne shfletues).
++   - Cache 10 min (revalidate 600): mesataret e reja dalin brenda 10 minutave.
++   - Nese feed-i deshton ose ok != true: kthehet null dhe blloku fshihet (asnjehere numra te vjeter si "sot").
++   - Nuk ruajme dhe nuk logojme vlerat per te krijuar histori. Pa cmime pompash/brendesh. */
+ 
+-const LABELS: [NaftaTrend["key"], RegExp][] = [
+-  ["dizel", /Nafta\s*\(dizel\)\s*:?\s*([\d]+[.,]\d+)/i],
+-  ["benzine", /(?:^|[^m]\s)Benzina\s*:?\s*([\d]+[.,]\d+)/i],
+-  ["gaz", /Gazi\s*\(LPG\)\s*:?\s*([\d]+[.,]\d+)/i],
+-  ["dizelPremium", /Dizel\s+Premium\s*:?\s*([\d]+[.,]\d+)/i],
+-  ["benzinePremium", /Benzin[ëe]\s+Premium\s*:?\s*([\d]+[.,]\d+)/i],
+-];
+-
+-export function parseNaftaSot(html: string): NaftaSot | null {
+-  const text = html
+-    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ")
+-    .replace(/<[^>]+>/g, " ")
+-    .replace(/&nbsp;|&#160;/g, " ")
+-    .replace(/&euro;/g, "€")
+-    .replace(/\s+/g, " ");
+-  const out: NaftaSot = { dizel: "", benzine: "", gaz: "", dizelPremium: "", benzinePremium: "", updated: "" };
+-  for (const [k, re] of LABELS) {
+-    const m = text.match(re);
+-    if (m) out[k] = m[1].replace(",", ".");
+-  }
+-  const u = text.match(/P[ëe]rdit[ëe]suar\s*:?\s*(\d{1,2}\s+\p{L}+\s+\d{4})/iu);
+-  if (u) out.updated = u[1];
+-  // Kontroll sigurie: çmime të arsyeshme (0.3 – 4 €), përndryshe s'i përdorim
+-  const ok = (v: string) => v !== "" && Number(v) > 0.3 && Number(v) < 4;
+-  if (!ok(out.dizel) || !ok(out.benzine)) return null;
+-  return out;
+-}
++const FEED_URL = "https://api.naftasot.com/api/feeds/kosovo-averages";
++export const NAFTASOT_CREDIT_URL = "https://naftasot.com/?utm_source=tempulli&utm_medium=referral&utm_campaign=averages_feed";
++
++export type NaftaFeedFuel = { key: string; name: string; avg: number; date: string };
++export type NaftaFeed = { date: string; fuels: NaftaFeedFuel[] };
+ 
+-/* 1) API publike e NaftaSot (vetem mesataret, pa brende) – me mesataren javore/mujore */
+-const API_FUELS: Record<string, [NaftaTrend["key"], string]> = {
+-  "Dizel": ["dizel", "Dizel"],
+-  "Benzinë": ["benzine", "Benzinë"],
+-  "Gaz": ["gaz", "Gaz (LPG)"],
+-  "Dizel Premium": ["dizelPremium", "Dizel Premium"],
+-  "Benzinë Premium": ["benzinePremium", "Benzinë Premium"],
++type FeedResponse = {
++  ok?: boolean;
++  date?: string;
++  fuels?: { key?: string; name?: string; avg?: number; date?: string }[];
+ };
+-const MUAJT = ["janar", "shkurt", "mars", "prill", "maj", "qershor", "korrik", "gusht", "shtator", "tetor", "nëntor", "dhjetor"];
+ 
+-async function fromApi(): Promise<NaftaSot | null> {
++/* Mesataret e sotme nga feed-i. null kur s'ka celes, feed-i deshton ose ok != true. */
++export async function getNaftaFeed(): Promise<NaftaFeed | null> {
++  const key = process.env.NAFTASOT_FEED_KEY;
++  if (!key) return null;
+   try {
+-    // Celesi qe e jep NaftaSot (Vercel → Environment Variables: NAFTASOT_API_KEY). URL-ja mund te ndryshohet me NAFTASOT_API_URL.
+-    const key = process.env.NAFTASOT_API_KEY || "";
+-    const url = process.env.NAFTASOT_API_URL || "https://api.naftasot.com/api/public/fuel-averages";
+-    const res = await fetch(url, {
+-      headers: {
+-        "User-Agent": "TempulliBot/1.0 (+https://www.tempulli.info)",
+-        Accept: "application/json",
+-        ...(key ? { Authorization: `Bearer ${key}`, "x-api-key": key } : {}),
+-      },
+-      next: { revalidate: 1800 },
++    const res = await fetch(FEED_URL, {
++      headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
++      next: { revalidate: 600 },
+       signal: AbortSignal.timeout(8000),
+     });
+     if (!res.ok) return null;
+-    const j = (await res.json()) as { updatedAt?: string; fuels?: { fuel: string; avg: number; change7d?: number; series?: { day: string; avg: number }[] }[] };
+-    const out: NaftaSot = { dizel: "", benzine: "", gaz: "", dizelPremium: "", benzinePremium: "", updated: "", trends: [] };
+-    for (const f of j.fuels || []) {
+-      const m = API_FUELS[f.fuel];
+-      if (!m || typeof f.avg !== "number") continue;
+-      const series = (f.series || []).filter((x) => typeof x.avg === "number").sort((a, b) => a.day.localeCompare(b.day));
+-      const vals = series.map((x) => x.avg);
+-      out[m[0]] = f.avg.toFixed(3);
+-      // Marreveshja me NaftaSot: VETEM mesatarja e sotme (pa historik, pa ndryshime javore/mujore)
+-      void series; void vals;
+-      out.trends!.push({ key: m[0], label: m[1], today: f.avg, avg7: 0, avg30: 0, change7d: 0, series: [] });
+-    }
+-    if (j.updatedAt) {
+-      const d = new Date(j.updatedAt);
+-      const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Belgrade", day: "numeric", month: "numeric", year: "numeric" }).formatToParts(d);
+-      const g = (t: string) => Number(p.find((x) => x.type === t)?.value);
+-      out.updated = `${g("day")} ${MUAJT[g("month") - 1]} ${g("year")}`;
+-    }
+-    const order: NaftaTrend["key"][] = ["dizel", "benzine", "gaz", "dizelPremium", "benzinePremium"];
+-    out.trends!.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+-    const ok = (v: string) => v !== "" && Number(v) > 0.3 && Number(v) < 4;
+-    return ok(out.dizel) && ok(out.benzine) ? out : null;
++    const j = (await res.json()) as FeedResponse;
++    if (j?.ok !== true || !Array.isArray(j.fuels)) return null;
++    const fuels = j.fuels
++      .filter((f) => typeof f?.avg === "number" && f.avg > 0.2 && f.avg < 5 && typeof f.name === "string")
++      .map((f) => ({ key: String(f.key || ""), name: String(f.name), avg: Number(f.avg), date: String(f.date || j.date || "") }));
++    if (!fuels.length) return null;
++    return { date: String(j.date || fuels[0].date || ""), fuels };
+   } catch {
+     return null;
+   }
+ }
+ 
++const MUAJT = ["janar", "shkurt", "mars", "prill", "maj", "qershor", "korrik", "gusht", "shtator", "tetor", "nëntor", "dhjetor"];
++/* "2026-12-13" -> "13 dhjetor 2026" */
++export function feedDateLabel(iso: string): string {
++  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
++  return m ? `${Number(m[3])} ${MUAJT[Number(m[2]) - 1]} ${m[1]}` : iso || "";
++}
++
++/* ---- Pershtatja per pjeset e tjera te portalit (lib/services, /api/sherbime, admin) ----
++   VETEM vlera e sotme: pa mesatare 7/30 dite, pa ndryshime, pa seri. */
++export type NaftaTrend = {
++  key: "dizel" | "benzine" | "gaz" | "dizelPremium" | "benzinePremium";
++  label: string;
++  today: number;
++};
++export type NaftaSot = { dizel: string; benzine: string; gaz: string; dizelPremium: string; benzinePremium: string; updated: string; trends?: NaftaTrend[] };
++
++const KEYS: Record<string, [NaftaTrend["key"], string]> = {
++  diesel: ["dizel", "Dizel"],
++  petrol: ["benzine", "Benzinë"],
++  lpg: ["gaz", "Gaz (LPG)"],
++  diesel_premium: ["dizelPremium", "Dizel Premium"],
++  petrol_premium: ["benzinePremium", "Benzinë Premium"],
++};
++const ORDER: NaftaTrend["key"][] = ["dizel", "benzine", "gaz", "dizelPremium", "benzinePremium"];
++
+ export async function getNaftaSot(): Promise<NaftaSot | null> {
+-  const api = await fromApi();
+-  if (api) return api;
+-  // PERKOHESISHT (deri sa NaftaSot te jape celesin API): mesatarja e sotme nga faqja e tyre publike.
+-  // Vetem mesataret e sotme, si u ra dakord. Hiqe kete pjese kur te vendoset NAFTASOT_API_KEY.
+-  if (process.env.NAFTASOT_API_KEY) return null;
+-  try {
+-    const res = await fetch("https://naftasot.com/", {
+-      headers: { "User-Agent": "TempulliBot/1.0 (+https://www.tempulli.info)" },
+-      next: { revalidate: 1800 },
+-      signal: AbortSignal.timeout(8000),
+-    });
+-    if (!res.ok) return null;
+-    const ns = parseNaftaSot(await res.text());
+-    if (ns) {
+-      const L: [NaftaTrend["key"], string][] = [["dizel", "Dizel"], ["benzine", "Benzinë"], ["gaz", "Gaz (LPG)"], ["dizelPremium", "Dizel Premium"], ["benzinePremium", "Benzinë Premium"]];
+-      ns.trends = L.filter(([k]) => ns[k]).map(([k, label]) => ({ key: k, label, today: Number(ns[k]), avg7: 0, avg30: 0, change7d: 0, series: [] }));
+-    }
+-    return ns;
+-  } catch {
+-    return null;
++  const feed = await getNaftaFeed();
++  if (!feed) return null;
++  const out: NaftaSot = { dizel: "", benzine: "", gaz: "", dizelPremium: "", benzinePremium: "", updated: feedDateLabel(feed.date), trends: [] };
++  for (const f of feed.fuels) {
++    const m = KEYS[f.key];
++    if (!m) continue;
++    out[m[0]] = f.avg.toFixed(2);
++    out.trends!.push({ key: m[0], label: m[1], today: f.avg });
+   }
++  out.trends!.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
++  return out.trends!.length ? out : null;
+ }
+--- a/app/nafta/page.tsx
++++ b/app/nafta/page.tsx
+@@ -3,72 +3,102 @@
+ import Footer from "../../components/Footer";
+ import FaqBlock from "../../components/FaqBlock";
+ import LineIcon from "../../components/LineIcon";
+-import { euro, getServices, updatedLabel } from "../../lib/services";
+ import NaftaSotPartner from "../../components/NaftaSotPartner";
++import { euro, getServices, updatedLabel } from "../../lib/services";
++import { feedDateLabel, getNaftaFeed, NAFTASOT_CREDIT_URL } from "../../lib/naftasot";
+ import { absoluteUrl, jsonLd } from "../../lib/site";
+ 
++/* Faqja rindertohet çdo 60 s; feed-i i NaftaSot ruhet ne cache 10 min (lib/naftasot.ts). */
+ export const revalidate = 60;
+ 
+ export const metadata: Metadata = {
+   title: "Çmimi i naftës sot në Kosovë – dizel, benzinë, gaz",
+-  description: "Sa kushton nafta sot në Kosovë: çmimi i dizelit, benzinës dhe gazit (LPG) për litër. Përditësohet rregullisht nga Tempulli.",
++  description: "Sa kushton nafta sot në Kosovë: mesatarja e sotme e dizelit, benzinës dhe gazit (LPG) për litër, sipas NaftaSot.",
+   alternates: { canonical: "/nafta" },
+ };
+ 
++const eur = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
++
+ export default async function Page() {
++  // "NaftaSot automatik" (on/off te dashboard-i). Kur eshte ndezur dhe feed-i punon, nafta_source = "NaftaSot".
+   const s = await getServices();
+-  const rows = [
+-    ["Dizel", s.nafta_dizel],
+-    ["Benzinë", s.nafta_benzine],
+-    ["Gaz (LPG)", s.nafta_gaz],
+-    ["Dizel Premium", s.nafta_dizel_premium || ""],
+-    ["Benzinë Premium", s.nafta_benzine_premium || ""],
+-  ].filter(([, v]) => euro(v));
+-  const answer = euro(s.nafta_dizel)
+-    ? `Çmimi i naftës sot në Kosovë: dizeli ${euro(s.nafta_dizel)}${euro(s.nafta_benzine) ? `, benzina ${euro(s.nafta_benzine)}` : ""} për litër${s.nafta_updated_text ? ` (përditësuar ${s.nafta_updated_text})` : s.nafta_updated ? ` (përditësuar ${updatedLabel(s.nafta_updated)})` : ""}${s.nafta_source ? `, sipas ${s.nafta_source}` : ""}.`
+-    : "Çmimet e naftës sot do të publikohen së shpejti.";
++  const feed = s.nafta_source ? await getNaftaFeed() : null;
++
++  // Pa feed: vetem cmimet qe i vendos redaksia me dore (me daten e tyre), kurre numra te vjeter te NaftaSot.
++  const manual =
++    !feed && !s.nafta_source
++      ? ([
++          ["Dizel", s.nafta_dizel],
++          ["Benzinë", s.nafta_benzine],
++          ["Gaz (LPG)", s.nafta_gaz],
++        ] as [string, string][]).filter(([, v]) => euro(v))
++      : [];
++
++  const updated = feed ? feedDateLabel(feed.date) : "";
++  const dz = feed?.fuels.find((f) => f.key === "diesel");
++  const pb = feed?.fuels.find((f) => f.key === "petrol");
++  const answer = feed
++    ? `Mesatarja e sotme e çmimeve të naftës në Kosovë${dz ? `: dizeli ${eur(dz.avg)}` : ""}${pb ? `${dz ? "," : ":"} benzina ${eur(pb.avg)}` : ""} për litër (përditësuar ${updated}), sipas NaftaSot.`
++    : manual.length
++      ? `Çmimi i naftës në Kosovë: ${manual.map(([n, v]) => `${n.toLowerCase()} ${euro(v)}`).join(", ")} për litër${s.nafta_updated ? ` (përditësuar ${updatedLabel(s.nafta_updated)})` : ""}.`
++      : "Mesataret e çmimeve të naftës nuk janë të disponueshme për momentin. Provo përsëri pas pak minutash.";
+ 
+   return (
+     <div className="min-h-screen bg-[#0B0D0F] text-white">
+       <EditorialNav />
+       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
+         "@context": "https://schema.org", "@type": "WebPage", url: absoluteUrl("/nafta"), name: "Çmimi i naftës sot në Kosovë", inLanguage: "sq",
+-        ...(s.nafta_updated ? { dateModified: s.nafta_updated } : {}), speakable: { "@type": "SpeakableSpecification", cssSelector: ["[data-speakable]"] },
++        ...(feed?.date ? { dateModified: feed.date } : {}), speakable: { "@type": "SpeakableSpecification", cssSelector: ["[data-speakable]"] },
+       })} />
+       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-5 sm:py-10">
+         <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f04b68]">Shërbime</p>
+         <h1 className="mt-2 text-3xl font-black sm:text-4xl">Nafta sot</h1>
+         <p data-speakable className="mt-3 text-lg text-white/80">{answer}</p>
+ 
+-        <div className="mt-6 grid gap-3 sm:grid-cols-3">
+-          {rows.map(([name, v]) => (
+-            <div key={name} className="tp-box rounded-2xl p-5">
+-              <p className="tp-box-text flex items-center gap-2 text-sm font-bold"><LineIcon name="flame" className="text-[#f04b68]" /> {name}</p>
+-              <p className="tp-box-title mt-2 text-4xl font-black tabular-nums">{euro(v)}</p>
+-              <p className="tp-box-text mt-1 text-xs">për litër</p>
++        {feed && (
++          <section aria-label="Mesataret e sotme në Kosovë">
++            <div className="mt-6 grid gap-3 sm:grid-cols-3">
++              {feed.fuels.map((f) => (
++                <div key={f.key || f.name} className="tp-box rounded-2xl p-5">
++                  <p className="tp-box-text flex items-center gap-2 text-sm font-bold"><LineIcon name="flame" className="text-[#f04b68]" /> {f.name}</p>
++                  <p className="tp-box-title mt-2 text-4xl font-black tabular-nums">{eur(f.avg)}</p>
++                  <p className="tp-box-text mt-1 text-xs">mesatarja e sotme për litër</p>
++                </div>
++              ))}
+             </div>
+-          ))}
+-        </div>
+-        {(s.nafta_note || s.nafta_updated || s.nafta_updated_text) && (
+-          <p className="tp-box-text mt-4 text-sm">
+-            {[s.nafta_note, s.nafta_updated_text ? `Përditësuar: ${s.nafta_updated_text}` : s.nafta_updated ? `Përditësuar: ${updatedLabel(s.nafta_updated)}` : ""].filter(Boolean).join(" · ")}
+-            {s.nafta_source && (
+-              <>
+-                {" · Burimi: "}
+-                <a href="https://naftasot.com/?utm_source=tempulli&utm_medium=referral&utm_campaign=nafta" target="_blank" rel="noopener" className="font-bold underline">NaftaSot</a>
+-              </>
++            <p className="tp-box-text mt-4 text-sm">
++              Mesataret në Kosovë · Përditësuar {updated} · Burimi:{" "}
++              <a href={NAFTASOT_CREDIT_URL} target="_blank" rel="noopener" className="font-bold underline">NaftaSot</a>
++            </p>
++          </section>
++        )}
++
++        {!feed && manual.length > 0 && (
++          <section aria-label="Çmimet e naftës">
++            <div className="mt-6 grid gap-3 sm:grid-cols-3">
++              {manual.map(([name, v]) => (
++                <div key={name} className="tp-box rounded-2xl p-5">
++                  <p className="tp-box-text flex items-center gap-2 text-sm font-bold"><LineIcon name="flame" className="text-[#f04b68]" /> {name}</p>
++                  <p className="tp-box-title mt-2 text-4xl font-black tabular-nums">{euro(v)}</p>
++                  <p className="tp-box-text mt-1 text-xs">për litër</p>
++                </div>
++              ))}
++            </div>
++            {(s.nafta_note || s.nafta_updated) && (
++              <p className="tp-box-text mt-4 text-sm">{[s.nafta_note, s.nafta_updated ? `Përditësuar: ${updatedLabel(s.nafta_updated)}` : ""].filter(Boolean).join(" · ")}</p>
+             )}
+-          </p>
++          </section>
+         )}
++
+         <p className="mt-2 text-xs text-white/40">Çmimet janë mesatare orientuese; në pompa të ndryshme mund të ndryshojnë pak.</p>
+-        {s.nafta_source && <NaftaSotPartner />}
++        {feed && <NaftaSotPartner />}
+ 
+         <FaqBlock
+           className="mt-12"
+           items={[
+             { q: "Sa kushton nafta sot në Kosovë?", a: answer },
+-            { q: "Pse ndryshojnë çmimet e naftës?", a: "Çmimet ndjekin çmimin e naftës në tregjet botërore, kursin e dollarit, akcizën dhe TVSH-në, si dhe kostot e transportit. Prandaj ndryshojnë shpesh, ndonjëherë edhe disa herë në muaj." },
+-            { q: "A janë çmimet të njëjta në çdo pompë?", a: "Jo. Çdo kompani i cakton çmimet vetë, kështu që mund të ketë dallime të vogla mes pompave dhe qyteteve. Çmimet këtu janë orientuese." },
++            { q: "Pse ndryshojnë çmimet e naftës?", a: "Çmimet ndikohen nga çmimi i naftës në tregjet botërore, kursi i dollarit, akciza, TVSH-ja dhe kostot e transportit." },
++            { q: "A janë çmimet të njëjta në çdo pompë?", a: "Jo. Çdo kompani i cakton çmimet vetë, kështu që mund të ketë dallime të vogla mes pompave dhe qyteteve. Këtu shfaqet vetëm mesatarja e sotme për Kosovën." },
+           ]}
+         />
+       </main>
+--- a/components/NaftaMini.tsx
++++ b/components/NaftaMini.tsx
+@@ -3,7 +3,7 @@
+ import Link from "next/link";
+ import { useEffect, useState } from "react";
+ 
+-type Fuel = { name: string; today: number; change7d: number };
++type Fuel = { name: string; today: number };
+ 
+ export default function NaftaMini() {
+   const [fuels, setFuels] = useState<Fuel[] | null>(null);
+@@ -26,19 +26,17 @@
+       </div>
+       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+         {fuels.slice(0, 4).map((f) => {
+-          const c = Math.round(f.change7d * 1000) / 10;
+           return (
+             <Link key={f.name} href="/nafta" className="tp-box rounded-xl px-3.5 py-3 transition-colors hover:border-[#D41C3D]/60">
+               <p className="tp-box-title truncate text-sm font-bold">{f.name}</p>
+               <p className="mt-1.5 flex items-baseline justify-between gap-2">
+                 <span className="tp-box-title text-lg font-black tabular-nums">{f.today.toFixed(2).replace(".", ",")} €</span>
+-                {c !== 0 && <span className={`text-[11px] font-bold ${c < 0 ? "text-green-500" : "text-[#f04b68]"}`}>{c < 0 ? "▼" : "▲"} {Math.abs(c).toFixed(1).replace(".", ",")}c</span>}
+               </p>
+             </Link>
+           );
+         })}
+       </div>
+-      <p className="mt-2 text-xs text-white/40">Çmimet mesatare të sotme në Kosovë · Burimi: NaftaSot</p>
++      <p className="mt-2 text-xs text-white/40">Mesataret e sotme në Kosovë · Burimi: <a href="https://naftasot.com/?utm_source=tempulli&utm_medium=referral&utm_campaign=averages_feed" target="_blank" rel="noopener" className="underline">NaftaSot</a></p>
+     </div>
+   );
+ }
+--- a/app/api/sherbime/route.ts
++++ b/app/api/sherbime/route.ts
+@@ -15,7 +15,7 @@
+     const row = ((data as { key: string; value: string | null }[]) || []).find((x) => x.key === k);
+     flags[k.replace("sot_", "")] = (row?.value || def) === "on";
+   }
+-  // Nafta mini (ballina): sot + ndryshimi 7 dite, vetem mesataret
+-  const fuels = (s.nafta_trends || []).filter((t) => t.key !== "benzinePremium").map((t) => ({ name: t.label, today: t.today, change7d: t.change7d }));
++  // Nafta mini (ballina): vetem mesataret e sotme (pa histori)
++  const fuels = (s.nafta_trends || []).filter((t) => t.key !== "benzinePremium").map((t) => ({ name: t.label, today: t.today }));
+   return NextResponse.json({ rryma: (s.rryma_status || "").slice(0, 22), nafta: euro(s.nafta_dizel), show: flags, fuels, source: s.nafta_source || "" });
+ }
+--- a/app/api/naftasot/route.ts
++++ b/app/api/naftasot/route.ts
+@@ -1,4 +1,4 @@
+-/* Parapamje per adminin: cka lexohet tani nga naftasot.com */
++/* Parapamje per adminin: mesataret e sotme nga feed-i zyrtar i NaftaSot (vetem server) */
+ import { NextResponse } from "next/server";
+ import { getNaftaSot } from "../../../lib/naftasot";
+ 
+--- a/app/admin/sherbime/page.tsx
++++ b/app/admin/sherbime/page.tsx
+@@ -42,7 +42,7 @@
+     setBusy(false);
+     if (error) return setMsg(error.message);
+     setSot((o) => ({ ...o, [k]: next }));
+-    setMsg("✓ Paneli „Sot“ u përditësua. Ndryshimi del në faqe brenda 1–2 minutave.");
++    setMsg("✓ Paneli „Sot“ u përditësua. Ndryshimi del në faqe brenda 10 minutave.");
+   }
+ 
+   async function toggleAuto() {
+@@ -120,7 +120,7 @@
+           <div className="flex flex-wrap items-center justify-between gap-3">
+             <div>
+               <p className="font-extrabold">NaftaSot automatik</p>
+-              <p className="text-xs text-gray-500">Kur është ndezur, mesataret e sotme merren nga API e NaftaSot (me çelësin NAFTASOT_API_KEY në Vercel) me „Burimi: NaftaSot“. Ndeze vetëm pasi të të japin leje.</p>
++              <p className="text-xs text-gray-500">Kur është ndezur, mesataret e sotme merren nga feed-i zyrtar i NaftaSot (çelësi NAFTASOT_FEED_KEY në Vercel, rifreskim çdo 10 min) me „Burimi: NaftaSot“. Ndeze vetëm pasi të të japin leje.</p>
+             </div>
+             <button type="button" role="switch" aria-checked={auto} disabled={busy} onClick={() => void toggleAuto()} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${auto ? "bg-green-600" : "bg-gray-300"}`}>
+               <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${auto ? "left-6" : "left-1"}`} />
+--- a/components/NaftaSotPartner.tsx
++++ b/components/NaftaSotPartner.tsx
+@@ -1,6 +1,6 @@
+ /* Partneri NaftaSot – banneri i burimit te te dhenave (pjese e marreveshjes se bashkepunimit).
+    KUSHTET (mos i ndrysho pa leje nga NaftaSot):
+-   - Tempulli shfaq VETEM mesataret e cmimeve (sot, javore, mujore). Asnje brend/kompani/pompe.
++   - Tempulli shfaq VETEM mesataret e sotme te Kosoves (feed-i zyrtar). Pa histori, pa brende/kompani/pompa.
+    - Burimi dhe logo e NaftaSot shfaqen gjithmone kur perdoren te dhenat e tyre.
+    - Te dhenat dhe logo jane prone e NaftaSot; Tempulli nuk ka te drejta ekskluzive mbi to. */
+ import Image from "next/image";
+--- components/NaftaTrends.tsx: DELETED (moved to _to_delete/NaftaTrends.tsx.txt)

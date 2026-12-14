@@ -33,6 +33,8 @@ type Props = {
   labelInside?: boolean;
   /** Desktop: fills the parent's height exactly (image covers the box). Mobile: natural proportions. */
   fill?: boolean;
+  /** Shfaqet kur pozicioni s'ka asnje baner aktiv (p.sh. "Më shumë se lajme"). */
+  fallback?: React.ReactNode;
 };
 
 function inDateRange(ad: Ad, now: number) {
@@ -59,8 +61,10 @@ export default function AdSlot({
   autoHeight = false,
   labelInside = false,
   fill = false,
+  fallback = null,
 }: Props) {
   const [ads, setAds] = useState<Ad[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [index, setIndex] = useState(0);
 
   /* Merr te gjitha banerat aktive te pozicionit (databaza i fsheh te skaduarat). */
@@ -76,6 +80,7 @@ export default function AdSlot({
       .eq("is_active", true)
       .then(({ data, error }) => {
         if (!active) return;
+        setLoaded(true);
         if (error) {
           console.error("AdSlot:", error);
           return;
@@ -111,7 +116,7 @@ export default function AdSlot({
   const impressionRef = useViewableImpression(ad?.id);
   const safeLink = useMemo(() => safeUrl(ad?.link_url ?? null), [ad]);
 
-  if (!ad || !ad.image_url) return null;
+  if (!ad || !ad.image_url) return loaded && fallback ? <>{fallback}</> : null;
 
   const isBillboard = position === "billboard";
   const isSticky = position === "sticky-mobile";
@@ -172,7 +177,7 @@ export default function AdSlot({
       aria-label={label}
       className={
         isSticky
-          ? "fixed inset-x-0 bottom-0 z-[9999] block w-full border-t border-white/10 bg-[#0B0D0F] shadow-lg md:hidden"
+          ? "tp-sticky-ad fixed inset-x-0 bottom-0 z-[80] block w-full border-t border-white/10 bg-[#0B0D0F] shadow-lg md:hidden"
           : fill
             ? "w-full min-w-0 lg:h-full"
             : "w-full min-w-0"

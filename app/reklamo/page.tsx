@@ -53,10 +53,10 @@ export default function ReklamoPage() {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <a
-              href="mailto:info@tempulli.info"
+              href="/reklamo/krijo"
               className="rounded-xl bg-[#d41c3d] px-6 py-3 font-extrabold text-white"
             >
-              Rezervo reklamë
+              Krijo reklamën online
             </a>
 
             <a

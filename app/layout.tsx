@@ -1,10 +1,12 @@
 import ReadingModePopup from "../components/ReadingModePopup";
+import BottomNav from "../components/BottomNav";
 import AppPrompts from "../components/AppPrompts";
 import type { Viewport } from "next";
 
 import type { Metadata } from "next";
 import { Manrope, Geist_Mono } from "next/font/google";
 import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SITE_LOGO, SOCIAL, jsonLd, SITE_ALT_NAMES, SOCIAL_EXTRA } from "../lib/site";
 import "./dark-mode.css";
@@ -115,6 +117,7 @@ const ORGANIZATION_LD = {
       subOrganization: [
         { "@type": "Organization", name: "Tempulli Tech", url: `${SITE_URL}/teknologji`, sameAs: SOCIAL_EXTRA },
         { "@type": "Organization", name: "Tempulli Sport", url: `${SITE_URL}/sport` },
+        { "@type": "Organization", name: "Tempulli Lugina", url: `${SITE_URL}/lugina`, sameAs: ["https://www.instagram.com/tempullilugina/"] },
       ],
       publishingPrinciples: `${SITE_URL}/politika-editoriale`,
       correctionsPolicy: `${SITE_URL}/politika-editoriale`,
@@ -201,6 +204,8 @@ export default function RootLayout({
 
         <ReadingModePopup />
         <AppPrompts />
+        <Analytics />
+        <BottomNav />
       </body>
     </html>
   );

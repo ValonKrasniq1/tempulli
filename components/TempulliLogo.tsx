@@ -1,5 +1,5 @@
 type TempulliLogoProps = {
-  variant?: "info" | "tech" | "sport";
+  variant?: "info" | "tech" | "sport" | "lugina";
   size?: number;
   showName?: boolean;
   className?: string;
@@ -11,7 +11,7 @@ export default function TempulliLogo({
   showName = true,
   className = "",
 }: TempulliLogoProps) {
-  const color = variant === "tech" ? "#288B5F" : variant === "sport" ? "#1D4ED8" : "#D41C3D";
+  const color = variant === "tech" ? "#288B5F" : variant === "sport" ? "#1D4ED8" : variant === "lugina" ? "#EA580C" : "#D41C3D";
 
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
@@ -20,7 +20,7 @@ export default function TempulliLogo({
         height={size}
         viewBox="0 0 64 64"
         role="img"
-        aria-label={variant === "tech" ? "TEMPULLI TECH" : variant === "sport" ? "TEMPULLI SPORT" : "TEMPULLI INFO"}
+        aria-label={variant === "tech" ? "TEMPULLI TECH" : variant === "sport" ? "TEMPULLI SPORT" : variant === "lugina" ? "TEMPULLI LUGINA" : "TEMPULLI INFO"}
         className="shrink-0 rounded-[7px]"
       >
         <rect width="64" height="64" fill={color} />
@@ -32,7 +32,7 @@ export default function TempulliLogo({
 
       {showName && (
         <span className="whitespace-nowrap font-black tracking-tight text-white">
-          TEMPULLI<span style={{ color: variant === "tech" ? "#34c47e" : variant === "sport" ? "#3b82f6" : color }}>{variant === "tech" ? " TECH" : variant === "sport" ? " SPORT" : "."}</span>
+          TEMPULLI<span style={{ color: variant === "tech" ? "#34c47e" : variant === "sport" ? "#3b82f6" : variant === "lugina" ? "#fb923c" : color }}>{variant === "tech" ? " TECH" : variant === "sport" ? " SPORT" : variant === "lugina" ? " LUGINA" : "."}</span>
         </span>
       )}
     </span>

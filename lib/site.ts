@@ -59,6 +59,7 @@ export const SECTIONS = [
   { name: "Shëndeti", path: "/shendeti" },
   { name: "Magazina", path: "/magazina" },
   { name: "Kulturë", path: "/kulture" },
+  { name: "Kuriozitete", path: "/kuriozitete" },
   { name: "Të gjitha lajmet", path: "/lajmet" },
   { name: "Video", path: "/video" },
   { name: "Punë", path: "/pune" },
@@ -80,4 +81,4 @@ export const SOCIAL: { key: string; name: string; url: string }[] = [
   { key: "tiktok", name: "TikTok", url: "https://www.tiktok.com/@tempulli.official" },
 ];
 /* Llogarite e tjera zyrtare (per sameAs ne schema) */
-export const SOCIAL_EXTRA = ["https://www.instagram.com/tempullitech/"];
+export const SOCIAL_EXTRA = ["https://www.instagram.com/tempullitech/", "https://www.instagram.com/tempullivideo/", "https://www.instagram.com/tempullilugina/"];

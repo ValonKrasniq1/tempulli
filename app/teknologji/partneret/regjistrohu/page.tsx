@@ -49,6 +49,8 @@ export default function Page() {
   const [pCond, setPCond] = useState<(typeof PRODUCT_CONDITIONS)[number]>("I ri");
   const [pWarranty, setPWarranty] = useState("");
   const [pPrice, setPPrice] = useState("");
+  const [pOld, setPOld] = useState("");
+  const [pUntil, setPUntil] = useState("");
   const [pDesc, setPDesc] = useState("");
   const [pFiles, setPFiles] = useState<File[]>([]);
 
@@ -126,6 +128,8 @@ export default function Page() {
     if (pFiles.some((f) => f.size > 5 * 1024 * 1024 || !IMG_TYPES.includes(f.type))) return setMsg("Fotot: JPG/PNG/WebP, deri 5 MB secila.");
     const priceNum = pPrice.trim() ? Number(pPrice.replace(",", ".")) : null;
     if (priceNum !== null && (!Number.isFinite(priceNum) || priceNum < 0)) return setMsg("Çmimi nuk është i saktë.");
+    const oldNum = pOld.trim() ? Number(pOld.replace(",", ".")) : null;
+    if (oldNum !== null && (!Number.isFinite(oldNum) || priceNum === null || oldNum <= priceNum)) return setMsg("Çmimi i vjetër duhet të jetë më i madh se çmimi i ri.");
     setBusy(true);
     setMsg("");
     try {
@@ -142,10 +146,13 @@ export default function Page() {
         price: priceNum,
         description: pDesc.trim() || null,
         image_paths,
+        ...(oldNum !== null ? { old_price: oldNum, deal_until: pUntil ? new Date(`${pUntil}T23:59:00`).toISOString() : null } : {}),
       });
       if (error) throw new Error(error.message.includes("Limiti") ? error.message : error.message);
       setPTitle("");
       setPPrice("");
+      setPOld("");
+      setPUntil("");
       setPDesc("");
       setPWarranty("");
       setPFiles([]);
@@ -255,6 +262,8 @@ export default function Page() {
                   <select className={field} value={pCond} onChange={(e) => setPCond(e.target.value as typeof pCond)} aria-label="Gjendja">{PRODUCT_CONDITIONS.map((c) => <option key={c}>{c}</option>)}</select>
                   <input className={field} placeholder="Garancia: p.sh. 12 muaj" value={pWarranty} onChange={(e) => setPWarranty(e.target.value)} />
                   <input className={`${field} sm:col-span-2`} inputMode="decimal" placeholder="Çmimi në € (bosh = me marrëveshje)" value={pPrice} onChange={(e) => setPPrice(e.target.value)} />
+                  <input className={field} inputMode="decimal" placeholder="Ofertë? Çmimi i vjetër € (opsionale)" value={pOld} onChange={(e) => setPOld(e.target.value)} />
+                  <label className="tp-t-muted grid gap-1 text-xs">Oferta vlen deri më (opsionale)<input className={field} type="date" value={pUntil} onChange={(e) => setPUntil(e.target.value)} /></label>
                   <textarea className={`${field} sm:col-span-2`} rows={3} maxLength={2000} placeholder="Përshkrimi: memoria, ngjyra, gjendja e baterisë…" value={pDesc} onChange={(e) => setPDesc(e.target.value)} />
                   <label className="tp-t-field flex flex-wrap items-center gap-3 rounded-xl p-3 text-sm sm:col-span-2">
                     Fotot (deri 6)

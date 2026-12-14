@@ -6,9 +6,9 @@ import { trackAdEvent, useViewableImpression } from "../lib/adTracking";
 import WeatherBackdrop, { weatherKind } from "./WeatherBackdrop";
 
 import { EmojiText } from "./LineIcon";
-type City = { name: string; latitude: number; longitude: number; timezone: string };
+export type City = { name: string; latitude: number; longitude: number; timezone: string };
 
-const CITIES: City[] = [
+export const CITIES: City[] = [
   { name: "Prishtinë", latitude: 42.6629, longitude: 21.1655, timezone: "Europe/Belgrade" },
   { name: "Prizren", latitude: 42.2139, longitude: 20.7397, timezone: "Europe/Belgrade" },
   { name: "Gjilan", latitude: 42.4635, longitude: 21.4694, timezone: "Europe/Belgrade" },
@@ -53,7 +53,7 @@ function distanceKm(aLat: number, aLon: number, bLat: number, bLon: number) {
 }
 
 /** Ikona + pershkrimi sipas motit dhe sipas dites/nates. */
-function describe(code: number, isDay: boolean): { icon: string; text: string } {
+export function describe(code: number, isDay: boolean): { icon: string; text: string } {
   if (code === 0) return isDay ? { icon: "☀️", text: "Kthjellët" } : { icon: "🌙", text: "Natë e kthjellët" };
   if (code === 1) return isDay ? { icon: "🌤️", text: "Kryesisht kthjellët" } : { icon: "🌙", text: "Kryesisht kthjellët" };
   if (code === 2) return isDay ? { icon: "⛅", text: "Pjesërisht vranët" } : { icon: "☁️", text: "Pjesërisht vranët" };
@@ -82,7 +82,7 @@ export default function WeatherWidget() {
       mjegull: { code: 45, isDay: true }, vrenet: { code: 3, isDay: true }, diell: { code: 0, isDay: true }, nate: { code: 0, isDay: false },
     };
     const q = new URLSearchParams(window.location.search).get("moti");
-    if (q && map[q]) setPreview(map[q]);
+    if (q && map[q]) queueMicrotask(() => setPreview(map[q]));
   }, []);
   // sponsori i motit mund te jete edhe vetem me emer (pa logo)
   const sponsor = useActiveBanner("weather-sponsor", false);
@@ -94,7 +94,7 @@ export default function WeatherWidget() {
       const saved = localStorage.getItem("tempulli-city");
       const found = CITIES.find((c) => c.name === saved);
       if (found) {
-        setCity(found);
+        queueMicrotask(() => setCity(found));
         return;
       }
     } catch {}
@@ -164,7 +164,7 @@ export default function WeatherWidget() {
         }
       } catch {}
     }
-    setWeather(null);
+    queueMicrotask(() => setWeather(null));
     void load();
     const timer = window.setInterval(load, 15 * 60 * 1000);
     return () => {
@@ -230,6 +230,11 @@ export default function WeatherWidget() {
                 {describe(shown.code, shown.isDay).text}
                 {shown.feels !== null && shown.feels !== shown.t && <>{" · "}Ndjehet si {shown.feels}°</>}
               </span>
+            )}
+            {shown && (
+              <a href={`/moti?qyteti=${encodeURIComponent(city.name)}`} className="mt-1 block text-xs font-bold underline-offset-2 hover:underline" style={{ color: "#fff" }}>
+                Parashikimi 7 ditë ›
+              </a>
             )}
           </span>
           <span className="text-3xl leading-none" aria-hidden="true">

@@ -34,6 +34,13 @@ Kujdes me emrin: "Tempulli" në këtë dokument është portali i lajmeve Tempul
 - [Kalkulatori i rrugës](${SITE_URL}/rruga): kostoja e karburantit, vinjetat dhe autostradat nga qytetet e Evropës deri në Kosovë dhe Luginë.
 - [Kalkulatori i pagës](${SITE_URL}/paga): paga neto në Kosovë dhe në Luginë (Serbi) nga paga bruto.
 
+## Shërbime për lexuesit
+- [Moti sot – parashikimi 7 ditë për Kosovë dhe Luginë](${SITE_URL}/moti)
+- [Kalkulatori Shengen 90/180](${SITE_URL}/shengen)
+- [Rryma sot – ndërprerjet e rrymës në Kosovë](${SITE_URL}/rryma)
+- [Nafta sot – çmimi i dizelit dhe benzinës](${SITE_URL}/nafta)
+- [Tempulli Lugina – lajme nga Presheva, Bujanoci, Medvegja](${SITE_URL}/lugina)
+
 ## Tempulli Sport
 - [Tempulli Sport – lajme sportive, rezultate dhe tabela](${SITE_URL}/sport)
 - [Kombëtarja e Kosovës dhe e Shqipërisë](${SITE_URL}/sport/tema/kombetarja)

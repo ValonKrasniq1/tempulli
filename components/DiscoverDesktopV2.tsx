@@ -70,7 +70,7 @@ function categoryMatches(article: Article, selected: string) {
 }
 
 function articleCategory(article: Article) {
-  return article.subcategory || article.category || "Lajme";
+  return article.category || article.subcategory?.split(",")[0] || "Lajme";
 }
 
 function ArticlePhoto({

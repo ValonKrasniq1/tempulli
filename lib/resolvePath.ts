@@ -3,7 +3,7 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { findArticleSlug } from "./findArticle";
 
-const SECTIONS = ["shqiperia", "rajoni", "bota", "ekonomi", "shendeti", "magazina", "kulture", "teknologji", "autosallone", "diaspora", "evente", "kosove", "kufiri", "lajmet", "lugina", "paga", "pune", "reklamo", "rreth-nesh", "rruga", "search", "shit-bli", "shpallje", "sport", "te-ruajturat", "video", "category", "article", "politika-editoriale", "privatesia", "kushtet", "llogaria", "discover"];
+const SECTIONS = ["moti", "shengen", "rryma", "nafta", "shqiperia", "rajoni", "bota", "ekonomi", "shendeti", "magazina", "kulture", "kuriozitete", "teknologji", "autosallone", "diaspora", "evente", "kosove", "kufiri", "lajmet", "lugina", "paga", "pune", "reklamo", "rreth-nesh", "rruga", "search", "shit-bli", "shpallje", "sport", "te-ruajturat", "video", "category", "article", "politika-editoriale", "privatesia", "kushtet", "llogaria", "discover"];
 
 function dist(a: string, b: string) {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);

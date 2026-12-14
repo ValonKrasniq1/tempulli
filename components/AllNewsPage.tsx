@@ -139,8 +139,19 @@ export default function AllNewsPage() {
               </p>
             </div>
 
-            <div className="text-sm text-[#b9c6df]">
-              {loading ? "Duke ngarkuar..." : `${articles.length} lajme`}
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Menyra e leximit */}
+              <div className="flex rounded-full border border-white/15 p-1 text-sm font-bold" role="group" aria-label="Mënyra e leximit">
+                <Link href="/discover" className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[#c7d3e9] hover:text-white">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM9 8h6M9 12h6" /></svg>
+                  Lajm pas lajmi
+                </Link>
+                <Link href="/discover?view=grid" className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[#c7d3e9] hover:text-white">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg>
+                  Grid
+                </Link>
+              </div>
+              <span className="text-sm text-[#b9c6df]">{loading ? "Duke ngarkuar..." : `${articles.length} lajme`}</span>
             </div>
           </div>
 

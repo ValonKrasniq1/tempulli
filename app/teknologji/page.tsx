@@ -4,6 +4,8 @@ import DeviceCard from "../../components/DeviceCard";
 import MarketWidget from "../../components/MarketWidget";
 import TickerTape from "../../components/TickerTape";
 import EventsStrip from "../../components/EventsStrip";
+import TechFinder from "../../components/TechFinder";
+import { TECH_SHOW } from "../../lib/techFlags";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { SITE_URL, absoluteUrl, jsonLd } from "../../lib/site";
@@ -12,7 +14,7 @@ import TechProductCard from "../../components/TechProductCard";
 
 export const metadata: Metadata = {
   title: { absolute: "Tempulli Tech – Lajme teknologjie, telefona dhe AI në shqip" },
-  description: "TEMPULLI Tech: lajme teknologjie, AI, telefona, vetura dhe lojëra në shqip. Specifikat e telefonave, krahasime, Tech Shop dhe servise në Prishtinë.",
+  description: "Tempulli Tech: lajme teknologjie dhe AI në shqip, specifikat e telefonave, krahasime dhe udhëzues praktikë.",
   alternates: { canonical: "/teknologji" },
 };
 export const revalidate = 120;
@@ -51,7 +53,19 @@ export default async function Page() {
   const [hero, ...rest] = posts;
   const top = rest.slice(0, 3);
   const live = posts.slice(0, 8);
-  const more = rest.slice(3);
+  // Blloqet sipas temave (si Tom's Guide): AI, Telefona, Si ta bësh, Mashtrime – pa perseritje
+  const used = new Set<string | number>();
+  const pool = rest.slice(3);
+  const topicBlocks = ["ai", "telefona", "si-ta-besh", "mashtrime"]
+    .map((slug) => {
+      const t = TECH_TOPICS.find((x) => x.slug === slug)!;
+      const items = pool.filter((p) => !used.has(p.id) && t.words.some((w) => ` ${p.title} ${p.lead || ""} `.toLowerCase().includes(w))).slice(0, 5);
+      if (items.length < 3) return null;
+      items.forEach((p) => used.add(p.id));
+      return { slug, name: t.name, items };
+    })
+    .filter(Boolean) as { slug: string; name: string; items: Post[] }[];
+  const more = pool.filter((p) => !used.has(p.id)).slice(0, 6);
 
   const techPage = {
     "@type": "CollectionPage",
@@ -95,9 +109,11 @@ export default async function Page() {
     <main className="mx-auto max-w-[1320px] px-4 pb-16 sm:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(techLd)} />
       {/* Shiriti i cmimeve live (si TradingView) */}
-      <div className="-mx-4 border-b border-white/5 sm:-mx-6">
-        <TickerTape />
-      </div>
+      {TECH_SHOW.tregjet && (
+        <div className="-mx-4 border-b border-white/5 sm:-mx-6">
+          <TickerTape />
+        </div>
+      )}
       {!hero ? (
         <p className="tp-t-text py-20 text-center">Lajmet e para po vijnë së shpejti.</p>
       ) : (
@@ -148,31 +164,10 @@ export default async function Page() {
             </aside>
           </section>
 
-          {/* MJETET E TECH: lista e paster (celular: rreshta; desktop: 3 kolona) */}
-          <section aria-label="Mjetet e Tempulli Tech" className="mt-12">
-            <h2 className="tp-t-mega tp-t-title text-4xl sm:text-5xl">Mjetet</h2>
-            <div className="mt-4 grid border-t sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3" style={{ borderColor: "rgba(127,127,127,.18)" }}>
-              {[
-                ["/teknologji/telefona#gjej", "Gjej telefonin", "Sipas çmimit dhe baterisë", "M7 2.5h10a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 20V4A1.5 1.5 0 0 1 7 2.5zM10.5 18.5h3"],
-                ["/teknologji/krahaso", "Krahaso", "2–3 pajisje krah për krah", "M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"],
-                ["/teknologji/kompjutera#pc-builder", "Ndërto PC-në", "Shtëpiza interaktive", "M4 4.5h16v11H4zM9 19.5h6M12 15.5v4"],
-                ["#tregjet", "Tregjet", "Kripto, valutat, aksionet", "M3 17l5-5 4 4 8-9M15 7h5v5"],
-                ["/evente?kategoria=tech", "Evente", "Tech në Kosovë", "M4 5.5h16v15H4zM4 10h16M8.5 3v4M15.5 3v4"],
-                ["/teknologji/shop", "Tech Shop", "Porosit në WhatsApp", "M4 9.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19V9.5M3 9.5 4.6 4.6A1.5 1.5 0 0 1 6 3.5h12a1.5 1.5 0 0 1 1.4 1.1L21 9.5"],
-              ].map(([href, t, sub, d]) => (
-                <Link key={href} href={href} className="group flex items-center gap-4 border-b py-4" style={{ borderColor: "rgba(127,127,127,.18)" }}>
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[#22c55e]" style={{ background: "rgba(34,197,94,.12)" }}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="tp-t-title block text-[17px] font-extrabold">{t}</span>
-                    <span className="tp-t-muted block text-sm">{sub}</span>
-                  </span>
-                  <span className="tp-t-muted text-xl transition-transform group-hover:translate-x-1" aria-hidden="true">›</span>
-                </Link>
-              ))}
-            </div>
-          </section>
+          {/* GJEJ (si Product Finder): kerkim + butona te shpejte + kategori */}
+          <div className="mt-12">
+            <TechFinder />
+          </div>
         </>
       )}
 
@@ -202,6 +197,7 @@ export default async function Page() {
       )}
 
       {/* Tregjet: kripto, valutat, aksionet e teknologjise */}
+      {TECH_SHOW.tregjet && (
       <section id="tregjet" className="mt-12 scroll-mt-32">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="tp-t-mega tp-t-title text-4xl sm:text-5xl">Tregjet</h2>
@@ -211,12 +207,13 @@ export default async function Page() {
           <MarketWidget />
         </div>
       </section>
+      )}
 
       {/* EVENTET: Tech para te tjerave */}
-      <EventsStrip tech className="mt-12" />
+      {TECH_SHOW.evente && <EventsStrip tech className="mt-12" />}
 
       {/* SHOP */}
-      {products.length > 0 && (
+      {TECH_SHOW.shop && products.length > 0 && (
         <section className="mt-12">
           <div className="flex items-end justify-between gap-3">
             <h2 className="tp-t-mega tp-t-title text-4xl sm:text-5xl">Tech Shop</h2>
@@ -228,20 +225,48 @@ export default async function Page() {
         </section>
       )}
 
-      {/* MË SHUMË LAJME */}
+      {/* BLLOQET E TEMAVE: lajmi i madh + 4 te vogla */}
+      {topicBlocks.map((b) => (
+        <section key={b.slug} className="mt-14" aria-label={b.name}>
+          <div className="flex items-end justify-between gap-3">
+            <h2 className="tp-t-mega tp-t-title text-4xl sm:text-5xl">{b.name}</h2>
+            <Link href={`/teknologji/tema/${b.slug}`} className="tp-t-btn2 rounded-full px-4 py-2 text-sm font-bold">Të gjitha →</Link>
+          </div>
+          <Link href={`/${b.items[0].slug}`} className="tp-t-card group mt-5 grid overflow-hidden rounded-3xl md:grid-cols-[1.15fr_1fr]">
+            <div className="aspect-[16/10] overflow-hidden md:aspect-auto md:min-h-[300px]">
+              <Img src={b.items[0].image_url} alt={b.items[0].title} className="transition-transform duration-500 group-hover:scale-[1.03]" />
+            </div>
+            <div className="flex flex-col justify-center p-6 sm:p-8">
+              <p className="tp-t-kicker">{ago(b.items[0].created_at)} më parë</p>
+              <h3 className="tp-t-title mt-2 text-2xl font-black leading-tight sm:text-3xl">{b.items[0].title}</h3>
+              {b.items[0].lead && <p className="tp-t-text mt-3 line-clamp-3">{b.items[0].lead}</p>}
+            </div>
+          </Link>
+          <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {b.items.slice(1, 5).map((p) => (
+              <Link key={p.id} href={`/${p.slug}`} className="group block">
+                <div className="aspect-[16/10] overflow-hidden rounded-2xl">
+                  <Img src={p.image_url} alt="" className="transition-transform duration-500 group-hover:scale-[1.04]" />
+                </div>
+                <h3 className="tp-t-title mt-2.5 line-clamp-3 text-[15px] font-extrabold leading-snug group-hover:opacity-75">{p.title}</h3>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      {/* MË SHUMË: vetem 6 */}
       {more.length > 0 && (
-        <section className="mt-12">
+        <section className="mt-14">
           <h2 className="tp-t-mega tp-t-title text-4xl sm:text-5xl">Më shumë</h2>
-          <div className="mt-5 grid gap-x-8 lg:grid-cols-2">
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {more.map((p) => (
-              <Link key={p.id} href={`/${p.slug}`} className="tp-t-rule group grid grid-cols-[minmax(0,1fr)_120px] gap-4 border-t py-4 sm:grid-cols-[minmax(0,1fr)_160px]">
-                <div className="min-w-0">
-                  <p className="tp-t-kicker">{ago(p.created_at)} më parë</p>
-                  <h3 className="tp-t-title mt-1 text-lg font-extrabold leading-snug group-hover:opacity-75">{p.title}</h3>
+              <Link key={p.id} href={`/${p.slug}`} className="group block">
+                <div className="aspect-[16/10] overflow-hidden rounded-2xl">
+                  <Img src={p.image_url} alt="" className="transition-transform duration-500 group-hover:scale-[1.04]" />
                 </div>
-                <div className="aspect-[4/3] overflow-hidden rounded-xl">
-                  <Img src={p.image_url} alt="" />
-                </div>
+                <p className="tp-t-kicker mt-2.5">{ago(p.created_at)} më parë</p>
+                <h3 className="tp-t-title mt-1 line-clamp-3 text-[16px] font-extrabold leading-snug group-hover:opacity-75">{p.title}</h3>
               </Link>
             ))}
           </div>
@@ -249,6 +274,7 @@ export default async function Page() {
       )}
 
       {/* SERVISET */}
+      {TECH_SHOW.servise && (
       <section className="tp-t-surface mt-14 grid gap-5 rounded-3xl p-6 sm:p-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div>
           <p className="tp-t-kicker">Servise & dyqane</p>
@@ -262,6 +288,7 @@ export default async function Page() {
           <Link href="/teknologji/partneret/regjistrohu" className="tp-t-btn2 rounded-full px-5 py-3 font-bold">Ke biznes? Bëhu partner</Link>
         </div>
       </section>
+      )}
     </main>
   );
 }

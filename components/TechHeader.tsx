@@ -1,5 +1,7 @@
 "use client";
 /* Koka e Tempulli Tech: e njejta strukture si te tempulli.info (logo + rreshti i rubrikave), me ngjyren e gjelber */
+import TechHeaderTools from "./TechHeaderTools";
+import { TECH_SHOW } from "../lib/techFlags";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -11,7 +13,7 @@ import EditionPicker from "./EditionPicker";
 
 import { EmojiText } from "./LineIcon";
 type NavItem = { href: string; label: string; sub?: [string, string][] };
-const NAV: NavItem[] = [
+const NAV_ALL: NavItem[] = [
   { href: "/teknologji", label: "Kryesore" },
   {
     href: "/teknologji/telefona",
@@ -34,24 +36,38 @@ const NAV: NavItem[] = [
     ],
   },
   { href: "/teknologji/tema/ai", label: "AI" },
+  { href: "/teknologji/tema/si-ta-besh", label: "Si ta bësh" },
+  { href: "/teknologji/tema/mashtrime", label: "Mashtrime" },
+  ...(TECH_SHOW.ofertat ? [{ href: "/teknologji/ofertat", label: "Ofertat" }] : []),
   { href: "/teknologji/tema/lojera", label: "Lojëra" },
   { href: "/teknologji/tema/vetura", label: "Vetura" },
   {
     href: "/teknologji/tema/recensione",
-    label: "Recensione",
+    label: "Cilin ta blej?",
     sub: [
-      ["/teknologji/tema/recensione", "Recensione"],
-      ["/teknologji/tema/krahasime", "Krahasime"],
-      ["/teknologji/krahaso", "Krahaso vetë"],
+      ["/teknologji/tema/recensione", "Testet tona"],
+      ["/teknologji/tema/krahasime", "Ky apo ai? – krahasime"],
+      ["/teknologji/krahaso", "Krahaso telefonat vetë"],
     ],
   },
   { href: "/evente", label: "Evente" },
   { href: "/teknologji#tregjet", label: "Tregjet" },
 ];
-const SHOP = [
+const SHOP_ALL = [
   { href: "/teknologji/shop", label: "Tech Shop" },
   { href: "/teknologji/partneret", label: "Servise" },
 ];
+// Pjeset e fshehura (lib/techFlags.ts)
+const HIDDEN = new Set([
+  ...(TECH_SHOW.lojera ? [] : ["/teknologji/tema/lojera"]),
+  ...(TECH_SHOW.vetura ? [] : ["/teknologji/tema/vetura"]),
+  ...(TECH_SHOW.evente ? [] : ["/evente"]),
+  ...(TECH_SHOW.tregjet ? [] : ["/teknologji#tregjet"]),
+  ...(TECH_SHOW.shop ? [] : ["/teknologji/shop"]),
+  ...(TECH_SHOW.servise ? [] : ["/teknologji/partneret"]),
+]);
+const NAV = NAV_ALL.filter((n) => !HIDDEN.has(n.href));
+const SHOP = SHOP_ALL.filter((n) => !HIDDEN.has(n.href));
 
 export default function TechHeader() {
   const path = usePathname() || "";
@@ -88,17 +104,21 @@ export default function TechHeader() {
   return (
     <header className="tp-t-head sticky top-0 z-50" onClickCapture={onHeaderClick}>
       <ThemeGuard />
-      <div className="mx-auto flex h-[70px] max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-1">
-          <Link href="/teknologji" aria-label="Tempulli Tech – Kryesore" className="shrink-0 text-[22px] tracking-[-0.065em] sm:text-[30px]">
-            <TempulliLogo variant="tech" size={30} />
+      <div className="relative z-[60] mx-auto flex h-[70px] max-w-[1280px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
+        <div className="flex min-w-0 items-center gap-0.5 sm:gap-1">
+          <Link href="/teknologji" aria-label="Tempulli Tech – Kryesore" className="shrink-0 text-[19px] tracking-[-0.065em] min-[400px]:text-[21px] sm:text-[30px]">
+            <span className="sm:hidden"><TempulliLogo variant="tech" size={24} /></span>
+            <span className="hidden sm:inline"><TempulliLogo variant="tech" size={30} /></span>
           </Link>
           <div className="shrink-0"><EditionPicker tech /></div>
         </div>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          {/* Ikonat (si 9to5Mac): Na ndiq, Dërgo lajm, Krahaso, Si ta rregulloj, Light/Dark, Kërko */}
+          <TechHeaderTools />
           {/* Kthimi te Tempulli.info */}
-          <Link href="/" className="tp-t-back inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full pl-1.5 pr-3 text-xs font-extrabold sm:pr-4 sm:text-sm" aria-label="Kthehu te Tempulli.info">
-            <TempulliLogo size={24} showName={false} />
+          <Link href="/" className="tp-t-back inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full pl-1 pr-1.5 text-xs font-extrabold sm:gap-2 sm:pl-1.5 sm:pr-4 sm:text-sm" aria-label="Kthehu te Tempulli.info">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="ml-1"><path d="m15 18-6-6 6-6" /></svg>
+            <TempulliLogo size={22} showName={false} />
             <span className="hidden sm:inline">Tempulli.info</span>
           </Link>
           <button
@@ -138,7 +158,7 @@ export default function TechHeader() {
             )}
           </div>
         ))}
-        <span className="tp-t-muted shrink-0" aria-hidden="true">|</span>
+        {SHOP.length > 0 && <span className="tp-t-muted shrink-0" aria-hidden="true">|</span>}
         {SHOP.map((n) => (
           <Link key={n.href} href={n.href} className={link(n.href)}>{n.label}</Link>
         ))}
@@ -148,11 +168,12 @@ export default function TechHeader() {
         <div className="tp-t-menu tp-keep-dark absolute inset-x-0 top-full max-h-[calc(100dvh-110px)] overflow-y-auto shadow-2xl">
           <div className="mx-auto grid max-w-[1280px] gap-x-10 gap-y-8 px-4 py-6 sm:px-6 md:grid-cols-2 md:py-8 lg:grid-cols-3">
             <section className="md:col-span-2 lg:col-span-3">
+              <TechHeaderTools menu onPick={() => setOpen(false)} />
               <form
                 role="search"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (q.trim()) router.push(`/search?q=${encodeURIComponent(q.trim())}`);
+                  if (q.trim()) router.push(`/search?q=${encodeURIComponent(q.trim())}&ed=tech`);
                 }}
               >
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Kërko në Tempulli…" aria-label="Kërko" className="tp-t-field w-full rounded-xl px-4 py-3 text-[15px]" />

@@ -1,0 +1,116 @@
+/* Mesatarja javore dhe mujore + grafiku 30 ditor (te dhenat: mesataret e NaftaSot, pa brende) */
+import type { NaftaTrend } from "../lib/naftasot";
+
+const eur = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
+const cent = (n: number) => {
+  const c = Math.round(n * 1000) / 10;
+  return c === 0 ? "pa ndryshim" : `${c > 0 ? "+" : "−"}${Math.abs(c).toFixed(1).replace(".", ",")} cent`;
+};
+
+function Chart({ trends }: { trends: NaftaTrend[] }) {
+  const lines = trends.filter((t) => t.key === "dizel" || t.key === "benzine");
+  const all = lines.flatMap((t) => t.series.map((x) => x.avg));
+  if (all.length < 2) return null;
+  const min = Math.min(...all) - 0.02, max = Math.max(...all) + 0.02;
+  const W = 600, H = 180;
+  const colors: Record<string, string> = { dizel: "#f04b68", benzine: "#60a5fa" };
+  const path = (t: NaftaTrend) =>
+    t.series.map((x, i) => `${i ? "L" : "M"}${((i / (t.series.length - 1)) * W).toFixed(1)},${(H - ((x.avg - min) / (max - min)) * H).toFixed(1)}`).join(" ");
+  const first = lines[0].series[0]?.day, last = lines[0].series[lines[0].series.length - 1]?.day;
+  const d = (s?: string) => (s ? s.slice(8, 10) + "." + s.slice(5, 7) : "");
+  return (
+    <div className="tp-box mt-4 rounded-2xl p-5">
+      <div className="mb-3 flex flex-wrap items-center gap-4 text-sm font-bold">
+        <span className="tp-box-title">Ecuria 30 ditë</span>
+        {lines.map((t) => (
+          <span key={t.key} className="tp-box-text inline-flex items-center gap-1.5">
+            <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: colors[t.key] }} /> {t.label}
+          </span>
+        ))}
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-44 w-full" preserveAspectRatio="none" role="img" aria-label="Ecuria e çmimit mesatar të dizelit dhe benzinës në 30 ditët e fundit">
+        {lines.map((t) => (
+          <path key={t.key} d={path(t)} fill="none" stroke={colors[t.key]} strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+        ))}
+      </svg>
+      <div className="tp-box-text mt-1 flex justify-between text-xs"><span>{d(first)}</span><span>{d(last)}</span></div>
+    </div>
+  );
+}
+
+/* Cmimi mesatar i cdo dite (30 ditet e fundit, me te rejat lart) */
+function Daily({ trends }: { trends: NaftaTrend[] }) {
+  const cols = trends.filter((t) => t.key === "dizel" || t.key === "benzine" || t.key === "gaz");
+  const days = [...new Set(cols.flatMap((t) => t.series.map((x) => x.day)))].sort().reverse();
+  if (!days.length) return null;
+  const val = (t: NaftaTrend, day: string) => t.series.find((x) => x.day === day)?.avg;
+  const fmt = (day: string) => `${day.slice(8, 10)}.${day.slice(5, 7)}.${day.slice(0, 4)}`;
+  return (
+    <details className="tp-box mt-4 rounded-2xl" open>
+      <summary className="tp-box-title cursor-pointer px-5 py-4 text-lg font-extrabold">Çmimi mesatar çdo ditë</summary>
+      <div className="max-h-[420px] overflow-auto px-2 pb-3">
+        <table className="w-full min-w-[420px] text-left text-sm">
+          <thead>
+            <tr className="tp-box-text text-xs uppercase tracking-wider">
+              <th className="px-3 py-2">Data</th>
+              {cols.map((t) => <th key={t.key} className="px-3 py-2">{t.label}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {days.map((day, i) => (
+              <tr key={day} className="border-t border-white/10">
+                <td className="tp-box-text px-3 py-2 tabular-nums">{i === 0 ? "Sot" : fmt(day)}</td>
+                {cols.map((t) => {
+                  const v = val(t, day);
+                  const prev = days[i + 1] ? val(t, days[i + 1]) : undefined;
+                  const diff = v !== undefined && prev !== undefined ? Math.round((v - prev) * 1000) : 0;
+                  return (
+                    <td key={t.key} className="tp-box-title px-3 py-2 font-semibold tabular-nums">
+                      {v !== undefined ? eur(v) : "–"}
+                      {diff !== 0 && <span className={`ml-1.5 text-xs ${diff < 0 ? "text-green-500" : "text-[#f04b68]"}`}>{diff < 0 ? "▼" : "▲"}</span>}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
+
+export default function NaftaTrends({ trends }: { trends: NaftaTrend[] }) {
+  if (!trends.length) return null;
+  return (
+    <section className="mt-10">
+      <h2 className="text-2xl font-extrabold">Mesatarja javore dhe mujore</h2>
+      <div className="tp-box mt-4 overflow-x-auto rounded-2xl">
+        <table className="w-full min-w-[520px] text-left text-sm">
+          <thead>
+            <tr className="tp-box-text text-xs uppercase tracking-wider">
+              <th className="px-4 py-3">Karburanti</th>
+              <th className="px-4 py-3">Sot</th>
+              <th className="px-4 py-3">Mesatarja 7 ditë</th>
+              <th className="px-4 py-3">Mesatarja 30 ditë</th>
+              <th className="px-4 py-3">Ndryshimi 7 ditë</th>
+            </tr>
+          </thead>
+          <tbody>
+            {trends.map((t) => (
+              <tr key={t.key} className="border-t border-white/10">
+                <td className="tp-box-title px-4 py-3 font-bold">{t.label}</td>
+                <td className="tp-box-title px-4 py-3 font-extrabold tabular-nums">{eur(t.today)}</td>
+                <td className="tp-box-title px-4 py-3 tabular-nums">{eur(t.avg7)}</td>
+                <td className="tp-box-title px-4 py-3 tabular-nums">{eur(t.avg30)}</td>
+                <td className={`px-4 py-3 font-bold tabular-nums ${t.change7d < 0 ? "text-green-500" : t.change7d > 0 ? "text-[#f04b68]" : "tp-box-text"}`}>{cent(t.change7d)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Chart trends={trends} />
+      <Daily trends={trends} />
+    </section>
+  );
+}
