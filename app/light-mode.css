@@ -293,7 +293,9 @@ html[data-mode="light"] .tp-trip-result { background: #f7f6f3 !important; border
 html[data-mode="light"] .tp-trip-result .border-white\/10 { border-color: rgba(0,0,0,.1) !important; }
 
 /* Butoni "+" (Publiko shpallje) dhe shigjetat e rreshtave rreshqitës – te dukshme ne pamjen e bardhe */
-html[data-mode="light"] .tp-nav-plus { color: #1d1d1f !important; border-color: rgba(0,0,0,.2) !important; }
-html[data-mode="light"] .tp-nav-plus:hover { color: #ffffff !important; border-color: #D41C3D !important; }
+/* specifikim i forte: rregulli i pergjithshem per [class*="bg-[#D41C3D]"] (nga hover:) e bente "+" te bardhe */
+html[data-mode="light"] body .tp-nav-plus.tp-nav-plus.tp-nav-plus { color: #1d1d1f !important; border-color: rgba(0,0,0,.2) !important; }
+html[data-mode="light"] body .tp-nav-plus.tp-nav-plus.tp-nav-plus:hover,
+html[data-mode="light"] body details[open] > .tp-nav-plus.tp-nav-plus.tp-nav-plus { color: #ffffff !important; background: #D41C3D !important; border-color: #D41C3D !important; }
 html[data-mode="light"] .tp-slide-arrow { color: #1d1d1f !important; border: 1px solid rgba(0,0,0,.16) !important; box-shadow: 0 2px 8px rgba(0,0,0,.08); font-size: 18px; line-height: 1; }
 html[data-mode="light"] .tp-slide-arrow:hover { background: #D41C3D !important; border-color: #D41C3D !important; color: #ffffff !important; }
