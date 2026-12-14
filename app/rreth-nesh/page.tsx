@@ -9,6 +9,13 @@ import { SITE_URL, SITE_NAME, SITE_LOGO, SITE_DESCRIPTION, jsonLd } from "../../
 
 export const revalidate = 300;
 
+const FOUNDED_ISO = "2019-12-26";
+const FOUNDED_TEXT = "26 dhjetor 2019";
+const OFFICES = [
+  { city: "Prishtinë", region: "Kosovë", country: "XK" },
+  { city: "Bujanoc", region: "Lugina e Preshevës", country: "RS" },
+];
+
 export const metadata: Metadata = {
   title: "Rreth nesh – Redaksia dhe kontakti",
   description: "Kush jemi, redaksia e Tempullit dhe si të na kontaktoni për lajme, korrigjime ose reklama.",
@@ -30,7 +37,12 @@ export default async function AboutPage() {
       name: SITE_NAME,
       url: SITE_URL,
       logo: SITE_LOGO,
-      ...(s.founded ? { foundingDate: s.founded } : {}),
+      foundingDate: FOUNDED_ISO,
+      location: OFFICES.map((o) => ({
+        "@type": "Place",
+        name: `Redaksia ${o.city}`,
+        address: { "@type": "PostalAddress", addressLocality: o.city, addressRegion: o.region, addressCountry: o.country },
+      })),
       ...(s.email ? { email: s.email } : {}),
       ...(s.city || s.address
         ? { address: { "@type": "PostalAddress", streetAddress: s.address || undefined, addressLocality: s.city || undefined } }
@@ -46,7 +58,7 @@ export default async function AboutPage() {
   };
 
   const facts = [
-    { label: "Themeluar", value: s.founded },
+    { label: "Themeluar", value: s.founded || FOUNDED_TEXT },
     { label: "Qyteti", value: s.city },
     { label: "Kryeredaktor", value: s.editor_in_chief },
     { label: "Nr. i biznesit", value: s.business_number },
@@ -97,6 +109,16 @@ export default async function AboutPage() {
 
         <section id="kontakt" className="mt-14 scroll-mt-28">
           <h2 className="text-2xl font-extrabold">Kontakti</h2>
+          <p className="mt-2 text-sm text-white/60">Tempulli u themelua më {FOUNDED_TEXT} dhe ka dy redaksi:</p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {OFFICES.map((o) => (
+              <div key={o.city} className="rounded-xl border border-white/10 p-4">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-white/40">Redaksia</span>
+                <span className="mt-1 block text-lg font-extrabold text-white">{o.city}</span>
+                <span className="block text-sm text-white/60">{o.region}</span>
+              </div>
+            ))}
+          </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {s.email && (
               <a href={`mailto:${s.email}`} className="rounded-xl border border-white/10 p-4 hover:bg-white/5">
