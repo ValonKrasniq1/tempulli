@@ -44,3 +44,25 @@ end $$;
 revoke all on function public.submit_ad_request(text,text,text,text,text,text,text,date,date) from public;
 grant execute on function public.submit_ad_request(text,text,text,text,text,text,text,date,date) to anon, authenticated;
 
+
+-- Shikimet e perafërta: mesatarja ditore me ditet REALE te te dhenave
+-- (jo gjithmone /30 – pas resetimit te statistikave numrat dilnin shume te uleta).
+create or replace function public.get_ad_offer()
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  v_from timestamptz := now() - interval '30 days';
+  v_days numeric;
+begin
+  select greatest(1, least(30, extract(epoch from (now() - min(created_at))) / 86400.0))
+    into v_days from page_views where created_at >= v_from;
+  v_days := coalesce(v_days, 1);
+  return jsonb_build_object(
+    'enabled', (select enabled from ad_shop_settings where id = 1),
+    'prices', (select coalesce(jsonb_agg(jsonb_build_object('position', position, 'price_7', price_7, 'price_30', price_30)), '[]'::jsonb)
+               from ad_prices where active),
+    'daily_home', (select round(count(*) / v_days) from page_views where created_at >= v_from and path in ('/', '')),
+    'daily_all', (select round(count(*) / v_days) from page_views where created_at >= v_from)
+  );
+end $$;
+revoke all on function public.get_ad_offer() from public;
+grant execute on function public.get_ad_offer() to anon, authenticated;
