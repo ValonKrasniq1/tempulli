@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "../../../../lib/supabase";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import PositionSettings from "../../../../components/advertising/PositionSettings";
@@ -14,6 +15,17 @@ export default function AdvertisingPositionPage() {
 
   const [editingBanner, setEditingBanner] = useState<Banner | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // ?banner=ID (p.sh. nga "Kerkesat per reklama") – hap direkt banerin per ndryshim
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("banner");
+    if (!id) return;
+    supabase.from("ad_banners").select("*").eq("id", Number(id)).maybeSingle().then(({ data }) => {
+      if (!data) return;
+      setEditingBanner(data as Banner);
+      setTimeout(() => document.getElementById("forma")?.scrollIntoView({ behavior: "smooth" }), 100);
+    });
+  }, []);
 
   function refresh() {
     setRefreshKey((key) => key + 1);

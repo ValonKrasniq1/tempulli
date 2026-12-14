@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { AD_POSITIONS } from "../../lib/adPositions";
 
@@ -51,6 +52,23 @@ function buildLink(t: LinkType, v: string): string | null {
 const eur = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
 const fmt = (n: number) => n.toLocaleString("sq-AL");
 
+// Madhesia e kerkuar nga lib/adPositions: [gjeresia, lartesia]
+function reqSize(size: string | undefined, kind: "d" | "m"): [number, number] | null {
+  if (!size) return null;
+  const part = kind === "m" ? size.split("Telefon")[1] : size.split("Telefon")[0];
+  const m = part?.match(/(\d+)\s*×\s*(\d+)/);
+  return m ? [Number(m[1]), Number(m[2])] : null;
+}
+function imageSize(file: File) {
+  return new Promise<[number, number]>((ok, fail) => {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => { ok([im.naturalWidth, im.naturalHeight]); URL.revokeObjectURL(url); };
+    im.onerror = () => { fail(new Error("Fotoja nuk mund të lexohet.")); URL.revokeObjectURL(url); };
+    im.src = url;
+  });
+}
+
 async function upload(file: File) {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error("Lejohen vetëm JPG, PNG ose WebP.");
   if (file.size > 3 * 1024 * 1024) throw new Error("Fotoja duhet të jetë deri në 3 MB.");
@@ -100,10 +118,20 @@ export default function AdOrderForm() {
   const sel = positions.find((x) => x.p.position === pos);
   const total = priceFor(sel?.p, days);
   const daily = sel && offer ? (SITEWIDE.has(pos) ? offer.daily_all : offer.daily_home) : 0;
-  const needsMobile = sel?.info?.size.includes("Telefon");
+  const dSize = reqSize(sel?.info?.size, "d");
+  const mSize = reqSize(sel?.info?.size, "m");
 
   async function pick(kind: "d" | "m", file: File) {
-    setErr(""); setBusy(kind);
+    setErr("");
+    const need = kind === "d" ? dSize : mSize;
+    if (!need) return setErr("Zgjidh fillimisht pozicionin.");
+    try {
+      const [w, h] = await imageSize(file);
+      if (w !== need[0] || h !== need[1]) {
+        return setErr(`Fotoja është ${w} × ${h} px, kurse duhet saktësisht ${need[0]} × ${need[1]} px. Përgatite në këtë madhësi dhe provo përsëri.`);
+      }
+    } catch (e) { return setErr((e as Error).message); }
+    setBusy(kind);
     try { const u = await upload(file); if (kind === "d") setImg(u); else setMob(u); }
     catch (e) { setErr((e as Error).message); }
     finally { setBusy(""); }
@@ -152,7 +180,7 @@ export default function AdOrderForm() {
           </dl>
           <p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm font-semibold text-amber-900">Te përshkrimi i transfertës shkruaj patjetër numrin e porosisë <b>{inv.order_no}</b>.</p>
           {inv.note && <p className="mt-3 text-sm text-gray-600">{inv.note}</p>}
-          <div className="mt-6 flex flex-wrap gap-3 print:hidden"><button onClick={() => window.print()} className="rounded-xl px-6 py-3 font-extrabold text-white" style={{ background: RED }}>Printo / Ruaj PDF</button><a href="/" className="rounded-xl border border-gray-300 px-6 py-3 font-extrabold">Kthehu te Tempulli</a></div>
+          <div className="mt-6 flex flex-wrap gap-3 print:hidden"><button onClick={() => window.print()} className="rounded-xl px-6 py-3 font-extrabold text-white" style={{ background: RED }}>Printo / Ruaj PDF</button><Link href="/" className="rounded-xl border border-gray-300 px-6 py-3 font-extrabold">Kthehu te Tempulli</Link></div>
         </div>
       </main>
     );
@@ -178,7 +206,7 @@ export default function AdOrderForm() {
                   const d = SITEWIDE.has(p.position) ? offer.daily_all : offer.daily_home;
                   const on = pos === p.position;
                   return (
-                    <button type="button" key={p.position} onClick={() => setPos(p.position)}
+                    <button type="button" key={p.position} onClick={() => { if (pos !== p.position) { setPos(p.position); setImg(""); setMob(""); } }}
                       className={`rounded-2xl border-2 p-4 text-left transition ${on ? "border-[#d41c3d] bg-red-50/40" : "border-gray-100 hover:border-gray-300"}`}>
                       <span className="block font-extrabold">{info!.title}</span>
                       <span className="mt-1 block text-xs text-gray-500">{info!.description}</span>
@@ -197,8 +225,14 @@ export default function AdOrderForm() {
             <section className="rounded-3xl bg-white p-6 shadow-sm">
               <h2 className="text-lg font-extrabold">2. Baneri dhe periudha</h2>
               <div className="mt-4 grid gap-3 md:grid-cols-2">
-                <Upload label="Foto për kompjuter" hint={sel?.info?.size.split("·")[0] || "JPG, PNG, WebP · deri 3 MB"} url={img} busy={busy === "d"} onFile={(x) => pick("d", x)} />
-                <Upload label={`Foto për telefon${needsMobile ? " (rekomandohet)" : " (opsionale)"}`} hint="1080 × 360 px · deri 3 MB" url={mob} busy={busy === "m"} onFile={(x) => pick("m", x)} />
+                {!sel ? (
+                  <p className="rounded-2xl bg-gray-50 p-4 text-sm font-semibold text-gray-500 md:col-span-2">Zgjidh fillimisht pozicionin – pastaj të tregojmë madhësinë e saktë të fotos.</p>
+                ) : (
+                  <>
+                    <Upload label={mSize ? "Foto për kompjuter" : "Fotoja e banerit"} hint={dSize ? `Saktësisht ${dSize[0]} × ${dSize[1]} px · deri 3 MB` : ""} url={img} busy={busy === "d"} onFile={(x) => pick("d", x)} />
+                    {mSize && <Upload label="Foto për telefon (rekomandohet)" hint={`Saktësisht ${mSize[0]} × ${mSize[1]} px · deri 3 MB`} url={mob} busy={busy === "m"} onFile={(x) => pick("m", x)} />}
+                  </>
+                )}
               </div>
               <div className="mt-4 grid gap-3 md:grid-cols-3">
                 <div className="md:col-span-3">
