@@ -22,6 +22,7 @@ export const ADMIN_GROUPS: { title: string; color: string; items: Item[] }[] = [
       { href: "/admin/postime", label: "Postime & Story", icon: "🎨" },
       { href: "/admin/reels", label: "Reels", icon: "🎬" },
       { href: "/admin/video-stories", label: "Video Stories", icon: "🎬" },
+      { href: "/admin/programet", label: "Programet", icon: "📺" },
       { href: "/admin/njoftimet", label: "Njoftimet push", icon: "🔔" },
       { href: "/admin/sondazhet", label: "Sondazhet", icon: "📊" },
       { href: "/admin/trendet", label: "Trendet", icon: "🔥" },

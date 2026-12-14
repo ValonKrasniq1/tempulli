@@ -113,8 +113,8 @@ export default function KufiriMini() {
           <Link href="/kufiri" className="hover:text-[#ff647e]">Kufiri live</Link>
         </h2>
         <div className="flex shrink-0 items-center gap-2">
-          <button type="button" onClick={() => slide(-1)} aria-label="Majtas" className="tp-box hidden h-8 w-8 items-center justify-center rounded-full text-sm sm:flex">‹</button>
-          <button type="button" onClick={() => slide(1)} aria-label="Djathtas" className="tp-box hidden h-8 w-8 items-center justify-center rounded-full text-sm sm:flex">›</button>
+          <button type="button" onClick={() => slide(-1)} aria-label="Majtas" className="tp-box tp-slide-arrow hidden h-8 w-8 items-center justify-center rounded-full text-sm sm:flex">‹</button>
+          <button type="button" onClick={() => slide(1)} aria-label="Djathtas" className="tp-box tp-slide-arrow hidden h-8 w-8 items-center justify-center rounded-full text-sm sm:flex">›</button>
           <Link href="/kufiri" className="ml-1 text-sm font-semibold text-white/70 hover:text-[#f04b68]">Të gjitha →</Link>
         </div>
       </div>

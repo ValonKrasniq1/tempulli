@@ -119,6 +119,27 @@ export default function EditorialNav({
 }: EditorialNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // Menyja "+" (Publiko shpallje) mbyllet kur klikon/prek jashte saj, kur zgjedh nje opsion ose me Esc
+  useEffect(() => {
+    const closeAll = (except?: Node | null) =>
+      document.querySelectorAll<HTMLDetailsElement>("details.tp-publiko[open]").forEach((d) => {
+        if (!except || !d.contains(except)) d.open = false;
+      });
+    const onDown = (e: PointerEvent) => closeAll(e.target as Node);
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as HTMLElement).closest("details.tp-publiko a")) closeAll();
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeAll(); };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("click", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
   useEffect(() => {
     // me "histerezë" (fshihet pas 220px, rishfaqet nen 40px), qe koka te mos dridhet
     const on = () => setScrolled((was) => (was ? window.scrollY > 40 : window.scrollY > 220));
@@ -201,7 +222,7 @@ export default function EditorialNav({
             <TechHeaderTools ed={isLugina ? "lugina" : "info"} />
             {/* PUBLIKO SHPALLJE */}
             <details className="tp-publiko relative mr-1 hidden lg:block">
-              <summary aria-label="Publiko shpallje" title="Publiko shpallje" className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-[#D41C3D] hover:bg-[#D41C3D] [&::-webkit-details-marker]:hidden">
+              <summary aria-label="Publiko shpallje" title="Publiko shpallje" className="tp-nav-plus flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-[#D41C3D] hover:bg-[#D41C3D] [&::-webkit-details-marker]:hidden">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
               </summary>
               <div className="tp-edition-menu absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-xl shadow-2xl">
@@ -457,6 +478,7 @@ export default function EditorialNav({
             <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="shrink-0"><path d="M17.77 10.32l-1.2-.5L18 9.06a3.74 3.74 0 0 0-3.5-6.62L6 6.94a3.74 3.74 0 0 0 .23 6.74l1.2.49L6 14.93a3.75 3.75 0 0 0 3.5 6.63l8.5-4.5a3.74 3.74 0 0 0-.23-6.74zM10 14.65v-5.3L15 12l-5 2.65z" /></svg>
             Video
           </Link>
+          <Link href="/programet" className="shrink-0 hover:text-white">Programet</Link>
           <NavLive />
           {/* Pune, Shit-Bli dhe Eventet jane te menyja (hamburger) dhe te "Publiko shpallje" */}
         </nav>

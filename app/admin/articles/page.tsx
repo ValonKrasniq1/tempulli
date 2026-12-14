@@ -93,6 +93,11 @@ function pingIndexNow(slug: string) {
 export default function AdminPage() {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Kosova");
+  const [program, setProgram] = useState("");
+  const [programs, setPrograms] = useState<{ slug: string; name: string }[]>([]);
+  useEffect(() => {
+    supabase.from("programs").select("slug,name").order("sort_order", { ascending: true }).then(({ data }) => setPrograms((data as { slug: string; name: string }[]) || []));
+  }, []);
   const [subcategory, setSubcategory] = useState("");
   // Rubrikat shtese (pa limit): ruhen te "subcategory" bashke me rubriken kryesore, p.sh. "Sport, Lugina e Preshevës"
   const extraRubrics = subcategory.split(",").map((x) => x.trim()).filter((x) => RUBRIKA_NAMES.includes(x) && x !== category);
@@ -345,6 +350,7 @@ export default function AdminPage() {
     setIsSponsored(false);
     setSponsorName("");
     setSourceName("");
+    setProgram("");
     setSourceUrl("");
     setRssImage("");
     setRefText("");
@@ -386,6 +392,7 @@ export default function AdminPage() {
       category,
       subcategory: subcategoryToSave,
       lead,
+      ...(program ? { program } : {}),
       ...(keyPoints.trim() ? { key_points: keyPoints.trim() } : {}),
       content,
       status,
@@ -443,6 +450,7 @@ export default function AdminPage() {
         category,
         subcategory: subcategoryToSave,
         lead,
+        ...(program || (editingPost as { program?: string | null } | null)?.program ? { program: program || null } : {}),
         ...(keyPoints.trim() || editingPost.key_points ? { key_points: keyPoints.trim() || null } : {}),
         content,
         image_url: newImageUrl,
@@ -488,6 +496,7 @@ export default function AdminPage() {
     setIsSidebar(!!post.is_sidebar);
     setIsBreaking(!!post.is_breaking);
     setSourceName(post.source_name || "");
+    setProgram((post as { program?: string | null }).program || "");
     setSourceUrl(post.source_url || "");
     setTags((post.tags || []).join(", "));
     setSeoTitle(post.seo_title || "");
@@ -681,6 +690,16 @@ export default function AdminPage() {
                 ))}
               </select>
             </label>
+
+            {programs.length > 0 && (
+              <label className="block text-sm font-bold text-gray-700">
+                Programi <span className="font-medium text-gray-400">(opsionale)</span>
+                <select value={program} onChange={(e) => setProgram(e.target.value)} className="mt-1.5 w-full rounded-xl border border-gray-200 bg-white p-3 text-black outline-none focus:border-[#d41c3d]">
+                  <option value="">— Asnjë program —</option>
+                  {programs.map((pr) => <option key={pr.slug} value={pr.slug}>{pr.name}</option>)}
+                </select>
+              </label>
+            )}
 
             <div>
               <p className="text-sm font-bold text-gray-700">Shfaqe edhe te <span className="font-medium text-gray-400">(sa rubrika të duash)</span></p>

@@ -12,6 +12,7 @@ type VideoStory = {
   duration: string | null;
   sort_order: number;
   is_active: boolean;
+  program?: string | null;
 };
 
 type Settings = {
@@ -31,6 +32,11 @@ export default function VideoStoriesAdminPage() {
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("LAJME");
+  const [program, setProgram] = useState("");
+  const [programs, setPrograms] = useState<{ slug: string; name: string }[]>([]);
+  useEffect(() => {
+    supabase.from("programs").select("slug,name").order("sort_order", { ascending: true }).then(({ data }) => setPrograms((data as { slug: string; name: string }[]) || []));
+  }, []);
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [duration, setDuration] = useState("");
   const [isActive, setIsActive] = useState(true);
@@ -123,6 +129,7 @@ export default function VideoStoriesAdminPage() {
       duration,
       sort_order: nextOrder,
       is_active: isActive,
+      ...(program ? { program } : {}),
     });
 
     setLoading(false);
@@ -241,6 +248,13 @@ export default function VideoStoriesAdminPage() {
             className="rounded-xl border p-3 md:col-span-2"
           />
 
+          {programs.length > 0 && (
+            <select value={program} onChange={(e) => setProgram(e.target.value)} className="rounded-xl border p-3">
+              <option value="">— Pa program —</option>
+              {programs.map((pr) => <option key={pr.slug} value={pr.slug}>{pr.name}</option>)}
+            </select>
+          )}
+
           <input
             placeholder="Duration p.sh. 3:24"
             value={duration}
@@ -299,6 +313,17 @@ export default function VideoStoriesAdminPage() {
               </div>
 
               <div className="flex gap-2">
+                {programs.length > 0 && (
+                  <select
+                    value={video.program || ""}
+                    onChange={async (e) => { await supabase.from("video_stories").update({ program: e.target.value || null }).eq("id", video.id); fetchVideos(); }}
+                    className="rounded-lg border px-2 py-2 text-sm"
+                    aria-label="Programi"
+                  >
+                    <option value="">Pa program</option>
+                    {programs.map((pr) => <option key={pr.slug} value={pr.slug}>{pr.name}</option>)}
+                  </select>
+                )}
                 <button
                   onClick={() => toggleVideo(video)}
                   className="rounded-lg bg-gray-100 px-4 py-2 font-bold"
