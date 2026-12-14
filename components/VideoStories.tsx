@@ -198,7 +198,12 @@ export default function VideoStories() {
         {/* Koka */}
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-[#f04b68] sm:text-3xl">{settings.title || "Video të shkurtra"}</h2>
+            <h2 className="flex items-center gap-2.5 text-2xl font-bold text-[#f04b68] sm:text-3xl">
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-7 w-7 shrink-0 sm:h-8 sm:w-8" fill="currentColor">
+                <path d="M17.77 10.32l-1.2-.5L18 9.06a3.74 3.74 0 0 0-3.5-6.62L6 6.94a3.74 3.74 0 0 0 .23 6.74l1.2.49L6 14.93a3.75 3.75 0 0 0 3.5 6.63l8.5-4.5a3.74 3.74 0 0 0-.23-6.74zM10 14.65v-5.3L15 12l-5 2.65z" />
+              </svg>
+              {settings.title || "Video të shkurtra"}
+            </h2>
             <p className="mt-1 text-sm text-white/55">Lajmet e ditës në pak sekonda.</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
