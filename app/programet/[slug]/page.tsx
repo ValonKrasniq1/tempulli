@@ -10,7 +10,7 @@ export const revalidate = 300;
 
 type Props = { params: Promise<{ slug: string }> };
 type Ep = { id: number; title: string; slug: string; image_url: string | null; lead: string | null; created_at: string };
-type Vid = { id: number; title: string; youtube_url: string; thumbnail_url: string | null; duration: string | null };
+type Vid = { id: number; title: string; youtube_url: string; thumbnail_url: string | null; duration: string | null; created_at: string };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -30,10 +30,13 @@ export default async function ProgramPage({ params }: Props) {
 
   const [posts, vids] = await Promise.all([
     supabase.from("posts").select("id,title,slug,image_url,lead,created_at").eq("program", p.slug).eq("status", "published").order("created_at", { ascending: false }).limit(30),
-    supabase.from("video_stories").select("id,title,youtube_url,thumbnail_url,duration").eq("program", p.slug).eq("is_active", true).order("created_at", { ascending: false }).limit(24),
+    supabase.from("video_stories").select("id,title,youtube_url,thumbnail_url,duration,created_at").eq("program", p.slug).eq("is_active", true).order("created_at", { ascending: false }).limit(24),
   ]);
-  const eps = (posts.data as Ep[]) || [];
-  const videos = (vids.data as Vid[]) || [];
+  // Videot dhe lajmet bashke, me te rejat para (si "Episodet e fundit" te Euronews)
+  const episodes = [
+    ...((vids.data as Vid[]) || []).map((v) => ({ key: "v" + v.id, title: v.title, href: v.youtube_url, img: v.thumbnail_url, duration: v.duration, video: true, at: v.created_at })),
+    ...((posts.data as Ep[]) || []).map((e) => ({ key: "p" + e.id, title: e.title, href: `/${e.slug}`, img: e.image_url, duration: null as string | null, video: false, at: e.created_at })),
+  ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 
   return (
     <main className="min-h-screen bg-[#0B0D0F] text-white">
@@ -52,40 +55,33 @@ export default async function ProgramPage({ params }: Props) {
       </section>
 
       <div className="mx-auto max-w-6xl px-5 py-10">
-        {videos.length > 0 && (
-          <section className="mb-12">
-            <h2 className="text-2xl font-extrabold">Episodet video</h2>
-            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {videos.map((v) => (
-                <a key={v.id} href={v.youtube_url} target="_blank" rel="noopener noreferrer" className="group">
-                  <span className="relative block aspect-[9/16] overflow-hidden rounded-xl bg-white/5">
-                    {v.thumbnail_url && <img src={v.thumbnail_url} alt="" className="h-full w-full object-cover transition group-hover:scale-105" />}
-                    {v.duration && <span className="absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 text-xs font-bold">{v.duration}</span>}
+        <h2 className="border-l-4 pl-3 text-xl font-black uppercase tracking-tight" style={{ borderColor: p.color }}>Episodet e fundit</h2>
+        {episodes.length === 0 ? (
+          <p className="mt-6 rounded-2xl border border-white/10 p-8 text-center text-white/60">Episodet e para vijnë së shpejti.</p>
+        ) : (
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-7 lg:grid-cols-4">
+            {episodes.map((e) => {
+              const card = (
+                <>
+                  <span className="relative block aspect-video overflow-hidden rounded-lg bg-white/5">
+                    {e.img && <img src={e.img} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />}
+                    {e.video && (
+                      <span className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur transition group-hover:bg-[#D41C3D]">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>
+                      </span>
+                    )}
+                    {e.duration && <span className="absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[11px] font-bold text-white">{e.duration}</span>}
                   </span>
-                  <span className="mt-2 block text-sm font-bold leading-snug group-hover:underline">{v.title}</span>
-                </a>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {eps.length > 0 && (
-          <section>
-            <h2 className="text-2xl font-extrabold">Lajmet e programit</h2>
-            <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {eps.map((e) => (
-                <Link key={e.id} href={`/${e.slug}`} className="group">
-                  {e.image_url && <img src={e.image_url} alt="" className="aspect-video w-full rounded-xl object-cover" />}
-                  <span className="mt-2 block font-bold leading-snug group-hover:underline">{e.title}</span>
-                  {e.lead && <span className="mt-1 line-clamp-2 block text-sm text-white/60">{e.lead}</span>}
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {videos.length === 0 && eps.length === 0 && (
-          <p className="rounded-2xl border border-white/10 p-8 text-center text-white/60">Episodet e para vijnë së shpejti.</p>
+                  <span className="mt-2.5 block text-[13px] font-bold uppercase leading-snug group-hover:underline" style={{ color: p.color }}>{e.title}</span>
+                </>
+              );
+              return e.video ? (
+                <a key={e.key} href={e.href} target="_blank" rel="noopener noreferrer" className="group block">{card}</a>
+              ) : (
+                <Link key={e.key} href={e.href} className="group block">{card}</Link>
+              );
+            })}
+          </div>
         )}
       </div>
       <Footer />
