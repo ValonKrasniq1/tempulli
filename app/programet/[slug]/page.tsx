@@ -5,6 +5,7 @@ import EditorialNav from "../../../components/EditorialNav";
 import Footer from "../../../components/Footer";
 import { supabase } from "../../../lib/supabase";
 import { getProgram } from "../../../lib/programs";
+import ProgramEpisodes from "../../../components/ProgramEpisodes";
 
 export const revalidate = 300;
 
@@ -34,7 +35,7 @@ export default async function ProgramPage({ params }: Props) {
   ]);
   // Videot dhe lajmet bashke, me te rejat para (si "Episodet e fundit" te Euronews)
   const episodes = [
-    ...((vids.data as Vid[]) || []).map((v) => ({ key: "v" + v.id, title: v.title, href: v.youtube_url, img: v.thumbnail_url, duration: v.duration, video: true, at: v.created_at })),
+    ...((vids.data as Vid[]) || []).map((v) => ({ key: "v" + v.id, title: v.title, href: v.youtube_url, img: v.thumbnail_url, duration: v.duration, video: true as boolean, at: v.created_at })),
     ...((posts.data as Ep[]) || []).map((e) => ({ key: "p" + e.id, title: e.title, href: `/${e.slug}`, img: e.image_url, duration: null as string | null, video: false, at: e.created_at })),
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 
@@ -59,29 +60,7 @@ export default async function ProgramPage({ params }: Props) {
         {episodes.length === 0 ? (
           <p className="mt-6 rounded-2xl border border-white/10 p-8 text-center text-white/60">Episodet e para vijnë së shpejti.</p>
         ) : (
-          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-7 lg:grid-cols-4">
-            {episodes.map((e) => {
-              const card = (
-                <>
-                  <span className="relative block aspect-video overflow-hidden rounded-lg bg-white/5">
-                    {e.img && <img src={e.img} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />}
-                    {e.video && (
-                      <span className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur transition group-hover:bg-[#D41C3D]">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>
-                      </span>
-                    )}
-                    {e.duration && <span className="absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[11px] font-bold text-white">{e.duration}</span>}
-                  </span>
-                  <span className="mt-2.5 block text-[13px] font-bold uppercase leading-snug group-hover:underline" style={{ color: p.color }}>{e.title}</span>
-                </>
-              );
-              return e.video ? (
-                <a key={e.key} href={e.href} target="_blank" rel="noopener noreferrer" className="group block">{card}</a>
-              ) : (
-                <Link key={e.key} href={e.href} className="group block">{card}</Link>
-              );
-            })}
-          </div>
+          <ProgramEpisodes episodes={episodes} color={p.color} label={p.name} />
         )}
       </div>
       <Footer />
