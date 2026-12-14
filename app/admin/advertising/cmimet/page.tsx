@@ -21,7 +21,7 @@ export default function CmimetPage() {
     ]).then(([p, st]) => {
       if (p.error || st.error) setMsg({ ok: false, t: "Gabim: " + (p.error || st.error)!.message + " (a e ke ekzekutuar SQL 33?)" });
       const have = (p.data as Price[]) || [];
-      setPrices(AD_POSITIONS.map((a) => have.find((x) => x.position === a.key) || { position: a.key, price_7: 0, price_30: 0, active: false }));
+      setPrices(AD_POSITIONS.filter((a, i, all) => a.live && all.findIndex((b) => b.key === a.key) === i).map((a) => have.find((x) => x.position === a.key) || { position: a.key, price_7: 0, price_30: 0, active: false }));
       setS((st.data as Settings) || { enabled: false, beneficiary: "", iban: "", bank: "", note: "" });
     });
   }, []);
