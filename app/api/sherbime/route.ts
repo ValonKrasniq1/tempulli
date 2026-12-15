@@ -1,6 +1,6 @@
 /* Paneli "Sot" (meny dhe ballina): vlerat + cilat rreshta jane te ndezur (on/off nga dashboard). Cache 1 min. */
 import { NextResponse } from "next/server";
-import { euro, getServices } from "../../../lib/services";
+import { euro, getServices, updatedLabel } from "../../../lib/services";
 import { supabase } from "../../../lib/supabase";
 
 export const revalidate = 60;
@@ -26,5 +26,9 @@ export async function GET() {
       { name: "Gaz (LPG)", today: num(s.nafta_gaz) },
     ].filter((f) => f.today > 0);
   }
-  return NextResponse.json({ rryma: (s.rryma_status || "").slice(0, 22), nafta: euro(s.nafta_dizel), show: flags, fuels, source: s.nafta_source || "" });
+  // Burimi qe shfaqet poshte kartelave: NaftaSot kur eshte automatik, perndryshe ai qe shkruan admini (p.sh. MINT)
+  const src = s.nafta_source
+    ? { name: "NaftaSot", link: "https://naftasot.com/?utm_source=tempulli&utm_medium=referral&utm_campaign=averages_feed", note: "Mesataret e sotme në Kosovë", updated: "" }
+    : { name: s.nafta_src_name || "MINT", link: s.nafta_src_link || "", note: s.nafta_note || "Çmimet e sotme në Kosovë", updated: updatedLabel(s.nafta_updated) };
+  return NextResponse.json({ rryma: (s.rryma_status || "").slice(0, 22), nafta: euro(s.nafta_dizel), show: flags, fuels, source: s.nafta_source || "", src });
 }

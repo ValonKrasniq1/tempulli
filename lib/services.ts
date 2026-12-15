@@ -12,6 +12,8 @@ export type ServicesData = {
   nafta_gaz: string;
   nafta_note: string;
   nafta_updated: string;
+  nafta_src_name: string; // burimi i cmimeve manuale, p.sh. "MINT"
+  nafta_src_link: string;
   /* kur NaftaSot automatik eshte i ndezur */
   nafta_source?: string;
   nafta_dizel_premium?: string;
@@ -19,7 +21,7 @@ export type ServicesData = {
   nafta_updated_text?: string;
   nafta_trends?: NaftaTrend[];
 };
-export const SERVICE_KEYS = ["rryma_status", "rryma_text", "rryma_link", "rryma_updated", "nafta_dizel", "nafta_benzine", "nafta_gaz", "nafta_note", "nafta_updated"] as const;
+export const SERVICE_KEYS = ["rryma_status", "rryma_text", "rryma_link", "rryma_updated", "nafta_dizel", "nafta_benzine", "nafta_gaz", "nafta_note", "nafta_src_name", "nafta_src_link", "nafta_updated"] as const;
 export const EMPTY_SERVICES: ServicesData = Object.fromEntries(SERVICE_KEYS.map((k) => [k, ""])) as unknown as ServicesData;
 
 export async function getServices(): Promise<ServicesData> {

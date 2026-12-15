@@ -4,14 +4,20 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type Fuel = { name: string; today: number };
+type Src = { name: string; link: string; note: string; updated: string };
 
 export default function NaftaMini() {
   const [fuels, setFuels] = useState<Fuel[] | null>(null);
+  const [src, setSrc] = useState<Src | null>(null);
   useEffect(() => {
     let alive = true;
     fetch("/api/sherbime")
       .then((r) => r.json())
-      .then((d) => alive && setFuels(Array.isArray(d?.fuels) ? d.fuels : []))
+      .then((d) => {
+        if (!alive) return;
+        setFuels(Array.isArray(d?.fuels) ? d.fuels : []);
+        setSrc(d?.src || null);
+      })
       .catch(() => alive && setFuels([]));
     return () => {
       alive = false;
@@ -36,7 +42,13 @@ export default function NaftaMini() {
           );
         })}
       </div>
-      <p className="mt-2 text-xs text-white/40">Mesataret e sotme në Kosovë · Burimi: <a href="https://naftasot.com/?utm_source=tempulli&utm_medium=referral&utm_campaign=averages_feed" target="_blank" rel="noopener" className="underline">NaftaSot</a></p>
+      {src && (
+        <p className="mt-2 text-xs text-white/40">
+          {src.note} · Burimi:{" "}
+          {src.link ? <a href={src.link} target="_blank" rel="noopener" className="underline">{src.name}</a> : src.name}
+          {src.updated ? ` · ${src.updated}` : ""}
+        </p>
+      )}
     </div>
   );
 }

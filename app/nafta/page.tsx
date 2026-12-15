@@ -40,7 +40,7 @@ export default async function Page() {
   const answer = feed
     ? `Mesatarja e sotme e çmimeve të naftës në Kosovë${dz ? `: dizeli ${eur(dz.avg)}` : ""}${pb ? `${dz ? "," : ":"} benzina ${eur(pb.avg)}` : ""} për litër (përditësuar ${updated}), sipas NaftaSot.`
     : manual.length
-      ? `Çmimi i naftës në Kosovë: ${manual.map(([n, v]) => `${n.toLowerCase()} ${euro(v)}`).join(", ")} për litër${s.nafta_updated ? ` (përditësuar ${updatedLabel(s.nafta_updated)})` : ""}.`
+      ? `Çmimi i naftës në Kosovë: ${manual.map(([n, v]) => `${n.toLowerCase()} ${euro(v)}`).join(", ")} për litër${s.nafta_updated ? ` (përditësuar ${updatedLabel(s.nafta_updated)})` : ""}, sipas ${s.nafta_src_name || "MINT"}.`
       : "Mesataret e çmimeve të naftës nuk janë të disponueshme për momentin. Provo përsëri pas pak minutash.";
 
   return (
@@ -87,6 +87,10 @@ export default async function Page() {
             {(s.nafta_note || s.nafta_updated) && (
               <p className="tp-box-text mt-4 text-sm">{[s.nafta_note, s.nafta_updated ? `Përditësuar: ${updatedLabel(s.nafta_updated)}` : ""].filter(Boolean).join(" · ")}</p>
             )}
+            <p className="tp-box-text mt-1 text-sm">
+              Burimi:{" "}
+              {s.nafta_src_link ? <a href={s.nafta_src_link} target="_blank" rel="noopener" className="underline">{s.nafta_src_name || "MINT"}</a> : s.nafta_src_name || "MINT"}
+            </p>
           </section>
         )}
 

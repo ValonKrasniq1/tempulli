@@ -148,8 +148,16 @@ export default function Page() {
           <label className="grid gap-1 text-sm font-bold">Benzinë<input className={field} inputMode="decimal" value={s.nafta_benzine} onChange={(e) => set("nafta_benzine", e.target.value)} placeholder="1.49" /></label>
           <label className="grid gap-1 text-sm font-bold">Gaz (LPG)<input className={field} inputMode="decimal" value={s.nafta_gaz} onChange={(e) => set("nafta_gaz", e.target.value)} placeholder="0.79" /></label>
         </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label className="grid gap-1 text-sm font-bold">Burimi i çmimeve
+            <input className={field} value={s.nafta_src_name} onChange={(e) => set("nafta_src_name", e.target.value)} placeholder="MINT" />
+          </label>
+          <label className="grid gap-1 text-sm font-bold">Linku i burimit (opsional)
+            <input className={field} value={s.nafta_src_link} onChange={(e) => set("nafta_src_link", e.target.value)} placeholder="https://mint.rks-gov.net/…" />
+          </label>
+        </div>
         <label className="mt-3 grid gap-1 text-sm font-bold">Shënim (opsional)
-          <input className={field} value={s.nafta_note} onChange={(e) => set("nafta_note", e.target.value)} placeholder="Çmimet mesatare në Prishtinë" />
+          <input className={field} value={s.nafta_note} onChange={(e) => set("nafta_note", e.target.value)} placeholder="Çmimet maksimale të caktuara nga MINT" />
         </label>
         <button type="button" disabled={busy} onClick={() => void save("nafta")} className="mt-3 rounded-xl bg-[#d41c3d] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">Ruaj çmimet</button>
       </section>
