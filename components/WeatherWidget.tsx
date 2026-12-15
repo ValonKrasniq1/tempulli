@@ -188,7 +188,7 @@ export default function WeatherWidget() {
   const sponsorLink = safeBannerLink(sponsor?.link_url);
   const sponsorContent = sponsor ? (
     sponsor.image_url ? (
-      <img src={sponsor.image_url} alt={sponsor.title} className="h-7 w-auto max-w-[140px] object-contain" />
+      <img src={sponsor.image_url} alt={sponsor.title} className="h-7 w-auto max-w-[140px] object-contain lg:h-6" />
     ) : (
       <span className="font-bold" style={{ color: "#fff" }}>{sponsor.title}</span>
     )
@@ -196,12 +196,12 @@ export default function WeatherWidget() {
 
   return (
     <div
-      className="relative flex h-full min-h-[150px] flex-col justify-between overflow-hidden rounded-lg px-6 py-5 lg:min-h-0"
+      className="relative flex h-full min-h-[150px] flex-col justify-between overflow-hidden rounded-lg px-6 py-5 lg:min-h-0 lg:py-3.5"
       style={{ background: "#1b2433", color: "#fff", textShadow: "0 1px 2px rgba(0,0,0,.35)" }}
     >
       {shown && <WeatherBackdrop kind={weatherKind(shown.code)} isDay={shown.isDay} />}
       <div className="relative flex items-center justify-between gap-3">
-        <label className="relative flex min-w-0 max-w-[55%] items-center gap-1.5">
+        <label className="relative flex shrink-0 items-center gap-1.5">
           <select
             value={city.name}
             onChange={(e) => changeCity(e.target.value)}
@@ -220,15 +220,18 @@ export default function WeatherWidget() {
           </svg>
         </label>
 
-        <div className="flex items-center gap-3">
-          <span className="text-right">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="min-w-0 text-right">
             <span className="block text-3xl font-extrabold leading-none tracking-tight sm:text-4xl" style={{ color: "#fff" }}>
               {shown ? `${shown.t}°C` : "—"}
             </span>
             {shown && (
               <span className="mt-1 block text-xs font-semibold" style={{ color: "rgba(255,255,255,.8)" }}>
-                {describe(shown.code, shown.isDay).text}
-                {shown.feels !== null && shown.feels !== shown.t && <>{" · "}Ndjehet si {shown.feels}°</>}
+                {/* ne telefon: gjendja dhe "Ndjehet si" ne dy rreshta, pa u thyer ne mes */}
+                <span className="block truncate sm:inline">{describe(shown.code, shown.isDay).text}</span>
+                {shown.feels !== null && shown.feels !== shown.t && (
+                  <span className="block whitespace-nowrap sm:inline"><span className="hidden sm:inline">{" · "}</span>Ndjehet si {shown.feels}°</span>
+                )}
               </span>
             )}
             {shown && (
@@ -237,14 +240,14 @@ export default function WeatherWidget() {
               </a>
             )}
           </span>
-          <span className="text-3xl leading-none" aria-hidden="true">
+          <span className="shrink-0 text-3xl leading-none" aria-hidden="true">
             {shown ? <EmojiText text={describe(shown.code, shown.isDay).icon} size="1em" /> : ""}
           </span>
         </div>
       </div>
 
       {sponsor && (
-        <div ref={sponsorRef} className="relative mt-4 flex items-center gap-3 pt-3 text-[11px] uppercase tracking-wider" style={{ borderTop: "1px solid rgba(255,255,255,.2)", color: "rgba(255,255,255,.75)" }}>
+        <div ref={sponsorRef} className="relative mt-4 flex items-center gap-3 pt-3 text-[11px] uppercase tracking-wider lg:mt-2 lg:pt-2" style={{ borderTop: "1px solid rgba(255,255,255,.2)", color: "rgba(255,255,255,.75)" }}>
           <span>Moti mbështetet nga</span>
           {sponsorLink ? (
             <a href={sponsorLink} target="_blank" rel="noopener noreferrer sponsored" aria-label={sponsor.title} onClick={() => trackAdEvent(sponsor.id, "click")}>
