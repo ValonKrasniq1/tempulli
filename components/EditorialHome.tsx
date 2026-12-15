@@ -380,10 +380,10 @@ export default function EditorialHome({
 
             {/* MOTI (me sponsor) + REKLAMA Hero inline */}
             <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 pb-12 pt-0 sm:px-6 sm:pt-10 lg:flex-row lg:items-stretch lg:pt-12">
-              <div id="moti" className="w-full shrink-0 scroll-mt-28 lg:h-[150px] lg:w-[380px]">
+              <div id="moti" className="w-full shrink-0 scroll-mt-28 lg:min-h-[150px] lg:w-[380px]">
                 <WeatherWidget />
               </div>
-              <div className="min-w-0 flex-1 lg:h-[150px] empty:hidden">
+              <div className="min-w-0 flex-1 lg:min-h-[150px] empty:hidden">
                 <AdSlot position="hero" fill labelInside />
               </div>
             </div>
