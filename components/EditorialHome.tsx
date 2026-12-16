@@ -315,12 +315,13 @@ export default function EditorialHome({
 
                   {lugina.length > 0 && (
                     <div className="mt-10">
-                      <div className="mb-4 flex items-center justify-between gap-3 border-b-2 border-[#D41C3D] pb-2.5">
+                      {/* Lugina me ngjyren e vet (portokalli), si ne meny dhe te blloqet poshte */}
+                      <div className="mb-4 flex items-center justify-between gap-3 border-b-2 border-[#EA580C] pb-2.5">
                         <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
-                          <span className="h-3 w-3 shrink-0 rounded-sm bg-[#D41C3D]" aria-hidden="true" />
-                          <Link href={edHref} className="hover:text-[#ff647e]">{edLabel}</Link>
+                          <span className="h-3 w-3 shrink-0 rounded-sm bg-[#EA580C]" aria-hidden="true" />
+                          <Link href={edHref} className="hover:text-[#fb923c]">{edLabel}</Link>
                         </h2>
-                        <Link href={edHref} className="shrink-0 text-sm font-semibold text-white/70 hover:text-[#f04b68]">
+                        <Link href={edHref} className="shrink-0 text-sm font-semibold text-white/70 hover:text-[#fb923c]">
                           Më shumë →
                         </Link>
                       </div>
