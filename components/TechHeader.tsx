@@ -168,7 +168,6 @@ export default function TechHeader() {
         <div className="tp-t-menu tp-keep-dark absolute inset-x-0 top-full max-h-[calc(100dvh-110px)] overflow-y-auto shadow-2xl">
           <div className="mx-auto grid max-w-[1280px] gap-x-10 gap-y-8 px-4 py-6 sm:px-6 md:grid-cols-2 md:py-8 lg:grid-cols-3">
             <section className="md:col-span-2 lg:col-span-3">
-              <TechHeaderTools menu onPick={() => setOpen(false)} />
               <form
                 role="search"
                 onSubmit={(e) => {

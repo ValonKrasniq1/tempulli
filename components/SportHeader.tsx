@@ -151,7 +151,6 @@ export default function SportHeader() {
               >
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Kërko në Tempulli…" aria-label="Kërko" className="tp-t-field w-full rounded-xl px-4 py-3 text-[15px]" />
               </form>
-              <div className="mt-3"><TechHeaderTools ed="sport" menu onPick={() => setOpen(false)} /></div>
             </section>
             <section>
               <p className="tp-t-label">Tempulli Sport</p>

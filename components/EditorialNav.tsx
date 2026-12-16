@@ -395,7 +395,6 @@ export default function EditorialNav({
 
               {/* LEXO + PAMJA */}
               <section className="grid content-start gap-7 md:col-span-2 md:grid-cols-2 lg:col-span-1 lg:grid-cols-1">
-                <TechHeaderTools ed={isLugina ? "lugina" : "info"} menu onPick={() => setMenuOpen(false)} />
                 <ServicesLive onPick={() => setMenuOpen(false)} />
                 <ThemeSwitch className="hidden lg:block" label="Pamja" labelClass="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[#f04b68]" />
                 <div>

@@ -55,7 +55,7 @@ function edition(path: string, ed = "") {
 }
 
 // Faqet ku del (jo te lajmi i vetem, ai ka shiritin e vet)
-const SHOW = ["/teknologji", "/sport", "/lugina", "/kosove", "/diaspora", "/lajmet", "/kufiri", "/nafta", "/moti", "/rryma", "/shengen", "/video", "/te-ruajturat", "/search", "/shqiperia", "/rajoni", "/bota", "/ekonomi", "/shendeti", "/magazina", "/kulture", "/kuriozitete", "/pune", "/shit-bli", "/evente", "/paga", "/rruga"];
+const SHOW = ["/teknologji", "/sport", "/lugina", "/kosove", "/diaspora", "/lajmet", "/kufiri", "/nafta", "/moti", "/rryma", "/shengen", "/video", "/te-ruajturat", "/search", "/shqiperia", "/rajoni", "/bota", "/ekonomi", "/shendeti", "/magazina", "/kulture", "/kuriozitete", "/pune", "/shit-bli", "/evente", "/paga", "/rruga", "/programet"];
 
 export default function BottomNav() {
   const path = usePathname() || "/";

@@ -261,13 +261,13 @@ export default function AdOrderForm() {
               </div>
             </section>
 
-            <section className="sticky bottom-3 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-black p-5 text-white shadow-lg">
-              <div>
-                <p className="text-xs text-gray-400">{sel ? `${sel.info!.title} · ${days} ditë` : "Zgjidh pozicionin"}</p>
-                <p className="text-2xl font-extrabold">{eur(total)}</p>
+            <section className="sticky bottom-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-black p-3.5 text-white shadow-lg sm:gap-4 sm:rounded-3xl sm:p-5">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs text-gray-400">{sel ? `${sel.info!.title} · ${days} ditë` : "Zgjidh pozicionin"}</p>
+                <p className="text-xl font-extrabold sm:text-2xl">{eur(total)}</p>
               </div>
-              <button disabled={!!busy} className="rounded-xl px-6 py-3 font-extrabold text-white disabled:opacity-60" style={{ background: RED }}>
-                {busy === "send" ? "Duke dërguar…" : "Dërgo dhe merr faturën"}
+              <button disabled={!!busy} className="shrink-0 rounded-xl px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60 sm:px-6 sm:text-base" style={{ background: RED }}>
+                {busy === "send" ? "Duke dërguar…" : <><span className="sm:hidden">Merr faturën</span><span className="hidden sm:inline">Dërgo dhe merr faturën</span></>}
               </button>
               {err && <p className="w-full rounded-xl bg-red-500/20 p-3 text-sm font-semibold">{err}</p>}
             </section>
