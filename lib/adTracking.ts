@@ -1,5 +1,6 @@
 "use client";
 
+import { isBot, whenHuman } from "./humanCheck";
 import { useCallback, useEffect, useRef } from "react";
 import { supabase } from "./supabase";
 
@@ -35,7 +36,16 @@ function deviceType() {
 }
 
 export function trackAdEvent(bannerId: number, event: "impression" | "click") {
-  if (typeof window === "undefined" || !bannerId) return;
+  if (typeof window === "undefined" || !bannerId || isBot()) return;
+  // Shfaqjet numerohen vetem per njerez; klikimi vete eshte veprim njeriu
+  if (event === "impression") {
+    void whenHuman().then((ok) => ok && sendAdEvent(bannerId, event));
+    return;
+  }
+  sendAdEvent(bannerId, event);
+}
+
+function sendAdEvent(bannerId: number, event: "impression" | "click") {
   const path = window.location.pathname;
   if (event === "impression") {
     const key = `${bannerId}:${path}`;

@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { isBot, whenHuman } from "../lib/humanCheck";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { supabase } from "../lib/supabase";
@@ -210,9 +211,8 @@ function isExcludedHost(): boolean {
   ) {
     return true;
   }
-  // Robotet (Google, Facebook, mjetet e testimit) nuk jane lexues
-  const ua = navigator.userAgent || "";
-  if (navigator.webdriver || /bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse|pagespeed|vercel|electron/i.test(ua)) {
+  // Robotet (Google, Meta, AI, mjetet e testimit, shfletuesit automatike) nuk jane lexues
+  if (isBot()) {
     return true;
   }
   // Pajisjet e redaksise/adminit (shenohen vete kur hyn ne Dashboard):
@@ -463,6 +463,10 @@ export default function TrackPageView() {
       }
 
       if (cancelled) return;
+
+      // Numerohet vetem kur ka shenja njeriu (prekje, skrollim, 10s lexim)
+      const isHuman = await whenHuman();
+      if (cancelled || !isHuman) return;
 
       initialized = true;
 
