@@ -11,7 +11,26 @@ const securityHeaders = [
   // Lidhje vetem me HTTPS per 2 vjet
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   // Faqja nuk kerkon kamere/mikrofon/pagesa
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), payment=(), usb=(), geolocation=(self), interest-cohort=()" },
+  // CSP: skriptet lejohen VETEM nga Tempulli dhe nga Google (AdSense/Analytics). Cdo skript nga
+  // nje domain tjeter (p.sh. i injektuar ne nje lajm, RSS ose nga nje partner) bllokohet nga shfletuesi.
+  { key: "Content-Security-Policy", value: [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.googlesyndication.com https://*.googletagmanager.com https://*.google-analytics.com https://*.google.com https://*.gstatic.com https://*.doubleclick.net https://*.googleadservices.com https://*.googletagservices.com https://*.adtrafficquality.google https://*.googleapis.com",
+    "object-src 'none'",          // pa Flash/plugin-e
+    "base-uri 'self'",            // askush s'mund ta ndryshoje adresen baze te faqes
+    "frame-ancestors 'self'",     // Tempulli s'mund te futet ne faqe te huaja
+    "form-action 'self'",         // format dergojne vetem te Tempulli
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' blob: https:",
+    "font-src 'self' data: https:",
+    "style-src 'self' 'unsafe-inline' https:",
+    "connect-src 'self' https: wss:",
+    "frame-src https:",
+    "worker-src 'self' blob:",
+    "manifest-src 'self'",
+    "upgrade-insecure-requests",
+  ].join("; ") },
 ];
 
 const nextConfig: NextConfig = {

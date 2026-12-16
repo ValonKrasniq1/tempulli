@@ -26,25 +26,38 @@ export async function getNaftaFeed(): Promise<NaftaFeed | null> {
       headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
       next: { revalidate: 600 },
       signal: AbortSignal.timeout(8000),
+      redirect: "error", // asnje ridrejtim drejt adresave te tjera
     });
     if (!res.ok) return null;
-    const j = (await res.json()) as FeedResponse;
-    if (j?.ok !== true || !Array.isArray(j.fuels)) return null;
+    if (!/application\/json/i.test(res.headers.get("content-type") || "")) return null;
+    // Mbrojtje: pergjigjja e NaftaSot mund te jete vetem JSON i vogel (max 32 KB)
+    const raw = await res.text();
+    if (raw.length > 32_000) return null;
+    const j = JSON.parse(raw) as FeedResponse;
+    if (j?.ok !== true || !Array.isArray(j.fuels) || j.fuels.length > 10) return null;
+    const date = safeDate(j.date);
+    // Pranohen VETEM llojet e njohura te karburantit dhe numra realë; çdo tekst tjeter injorohet
     const fuels = j.fuels
-      .filter((f) => typeof f?.avg === "number" && f.avg > 0.2 && f.avg < 5 && typeof f.name === "string")
-      .map((f) => ({ key: String(f.key || ""), name: String(f.name), avg: Number(f.avg), date: String(f.date || j.date || "") }));
+      .filter((f) => typeof f?.key === "string" && f.key in KEYS && typeof f.avg === "number" && Number.isFinite(f.avg) && f.avg > 0.2 && f.avg < 5)
+      .map((f) => ({ key: f.key as string, name: KEYS[f.key as string][1], avg: Math.round(Number(f.avg) * 1000) / 1000, date: safeDate(f.date) || date }));
     if (!fuels.length) return null;
-    return { date: String(j.date || fuels[0].date || ""), fuels };
+    return { date: date || fuels[0].date, fuels };
   } catch {
     return null;
   }
+}
+
+/* Vetem data ne formatin 2026-12-16 (ose me ore ISO); cdo gje tjeter hidhet */
+function safeDate(v: unknown): string {
+  const s = typeof v === "string" ? v.trim() : "";
+  return /^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:?\d{2})?)?$/.test(s) ? s : "";
 }
 
 const MUAJT = ["janar", "shkurt", "mars", "prill", "maj", "qershor", "korrik", "gusht", "shtator", "tetor", "nëntor", "dhjetor"];
 /* "2026-12-13" -> "13 dhjetor 2026" */
 export function feedDateLabel(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
-  return m ? `${Number(m[3])} ${MUAJT[Number(m[2]) - 1]} ${m[1]}` : iso || "";
+  return m && MUAJT[Number(m[2]) - 1] ? `${Number(m[3])} ${MUAJT[Number(m[2]) - 1]} ${m[1]}` : "";
 }
 
 /* ---- Pershtatja per pjeset e tjera te portalit (lib/services, /api/sherbime, admin) ----

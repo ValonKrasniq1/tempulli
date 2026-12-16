@@ -11,7 +11,8 @@ const YT = /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\
 const IMG = /^!\[([^\]]*)\]\((\S+?)\)$/;
 
 function safeHref(url: string) {
-  return /^(https?:\/\/|\/)/i.test(url) ? url : null;
+  // vetem https://, http:// ose adresa brenda portalit ("/..."), kurre "//domain-tjeter" apo javascript:
+  return /^(https?:\/\/[^\s"'<>]+|\/(?!\/)[^\s"'<>]*)$/i.test(url.trim()) ? url.trim() : null;
 }
 
 function inline(text: string, key = "i"): ReactNode[] {
