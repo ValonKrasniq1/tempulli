@@ -46,6 +46,7 @@ export const ADMIN_GROUPS: { title: string; color: string; items: Item[] }[] = [
       { href: "/admin/advertising/kerkesat", label: "Kërkesat për reklama", icon: "🧾" },
       { href: "/admin/advertising/cmimet", label: "Çmimet e reklamave", icon: "💶" },
       { href: "/admin/analytics", label: "Statistikat", icon: "📊" },
+      { href: "/admin/analytics/lajmet", label: "Lajmet & lexuesit", icon: "📰" },
     ],
   },
   {
@@ -70,6 +71,7 @@ export const ADMIN_GROUPS: { title: string; color: string; items: Item[] }[] = [
 ];
 function isActive(path: string, href: string) {
   if (href === "/admin/advertising" && /^\/admin\/advertising\/(kerkesat|cmimet)/.test(path)) return false;
+  if (href === "/admin/analytics" && path.startsWith("/admin/analytics/lajmet")) return false;
   return href === "/admin" ? path === "/admin" : path === href || path.startsWith(href + "/");
 }
 

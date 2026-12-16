@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { isBot, whenHuman } from "../lib/humanCheck";
+import { startReadTracking } from "../lib/readTracking";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { supabase } from "../lib/supabase";
@@ -298,6 +299,7 @@ export default function TrackPageView() {
 
     let cancelled = false;
     let initialized = false;
+    let stopRead: (() => void) | null = null;
     let heartbeatRunning = false;
 
     let pageTitle = pathname === "/" ? "Ballina" : pathname;
@@ -474,6 +476,11 @@ export default function TrackPageView() {
         savePageView(),
         sendHeartbeat(),
       ]);
+
+      // Koha e leximit dhe skrollimi (pasi leximi u ruajt)
+      if (!cancelled && lastTrackedPath.current === pathname) {
+        stopRead = startReadTracking(sessionId, pathname);
+      }
     }
 
     function handleVisibility() {
@@ -496,6 +503,7 @@ export default function TrackPageView() {
 
     return () => {
       cancelled = true;
+      stopRead?.();
       window.clearInterval(interval);
 
       document.removeEventListener(
