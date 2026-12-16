@@ -14,61 +14,73 @@ export const FOOTER_LINKS = [
   { href: "/app", label: "Shkarko aplikacionin" },
 ];
 
-const COLUMNS: { title: string; links: { href: string; label: string; external?: boolean }[] }[] = [
+type Col = { title: string; links: { href: string; label: string; external?: boolean }[] };
+
+const TEMPULLI_COL: Col = {
+  title: "Tempulli",
+  links: [
+    { href: "/rreth-nesh", label: "Rreth nesh" },
+    { href: "/rreth-nesh#kontakt", label: "Kontakti & redaksitë" },
+    { href: "/reklamo", label: "Reklamo te Tempulli" },
+    { href: "/app", label: "Aplikacioni" },
+    { href: "/politika-editoriale", label: "Politika editoriale" },
+    { href: "/privatesia", label: "Privatësia dhe cookies" },
+    { href: "/kushtet", label: "Kushtet e përdorimit" },
+  ],
+};
+
+/* Ballina: 5 kolona te balancuara – lajmet, rubrikat, sherbimet e dites, shpalljet, Tempulli */
+const COLUMNS: Col[] = [
   {
     title: "Lajme",
     links: [
+      { href: "/lajmet", label: "Të gjitha lajmet" },
       { href: "/kosove", label: "Kosova" },
       { href: "/lugina", label: "Lugina e Preshevës" },
       { href: "/diaspora", label: "Diaspora" },
-      { href: "/kufiri", label: "Kufiri sot" },
-      { href: "/bota", label: "Bota" },
       { href: "/rajoni", label: "Rajoni" },
+      { href: "/bota", label: "Bota" },
       { href: "/ekonomi", label: "Ekonomi" },
-      { href: "/sport", label: "Sport" },
+    ],
+  },
+  {
+    title: "Rubrika",
+    links: [
+      { href: "/sport", label: "Tempulli Sport" },
+      { href: "/teknologji", label: "Tempulli Tech" },
+      { href: "/programet", label: "Programet" },
+      { href: "/video", label: "Video" },
       { href: "/shendeti", label: "Shëndeti" },
       { href: "/magazina", label: "Magazina" },
       { href: "/kuriozitete", label: "Kuriozitete" },
     ],
   },
   {
-    title: "Shfleto",
+    title: "Shërbime sot",
     links: [
-      { href: "/lajmet", label: "Të gjitha lajmet" },
-      { href: "/discover", label: "Feed" },
-      { href: "/discover?view=grid", label: "Pamje Grid" },
-      { href: "/video", label: "Video" },
-      { href: "/discover?saved=1", label: "Lajmet e ruajtura" },
-      { href: "/teknologji", label: "TEMPULLI Tech" },
+      { href: "/kufiri", label: "Kufiri sot" },
+      { href: "/nafta", label: "Nafta sot" },
+      { href: "/rryma", label: "Rryma sot" },
+      { href: "/moti", label: "Moti" },
+      { href: "/paga", label: "Paga neto" },
+      { href: "/rruga", label: "Sa kushton rruga" },
     ],
   },
   {
-    title: "Shërbime",
+    title: "Shpallje",
     links: [
       { href: "/pune", label: "Punë" },
       { href: "/shit-bli", label: "Shit–Bli" },
       { href: "/autosallone", label: "Autosallonet" },
+      { href: "/evente", label: "Eventet" },
       { href: "/teknologji/shop", label: "Tech Shop" },
-      { href: "/paga", label: "Paga neto" },
-      { href: "/rruga", label: "Sa kushton rruga" },
-      { href: "/reklamo", label: "Reklamo te Tempulli" },
-      { href: "/app", label: "Aplikacioni" },
+      { href: "/te-ruajturat", label: "Lajmet e ruajtura" },
     ],
   },
-  {
-    title: "Tempulli",
-    links: [
-      { href: "/rreth-nesh", label: "Rreth nesh" },
-      { href: "/rreth-nesh#kontakt", label: "Kontakti" },
-      { href: "/politika-editoriale", label: "Politika editoriale" },
-      { href: "/privatesia", label: "Privatësia dhe cookies" },
-      { href: "/kushtet", label: "Kushtet e përdorimit" },
-    ],
-  },
+  TEMPULLI_COL,
 ];
 
-
-const TECH_COLUMNS: typeof COLUMNS = [
+const TECH_COLUMNS: Col[] = [
   {
     title: "Tempulli Tech",
     links: [
@@ -100,10 +112,10 @@ const TECH_COLUMNS: typeof COLUMNS = [
       { href: "/paga", label: "Paga neto" },
     ],
   },
-  COLUMNS[3],
+  TEMPULLI_COL,
 ];
 
-const SPORT_COLUMNS: typeof COLUMNS = [
+const SPORT_COLUMNS: Col[] = [
   {
     title: "Tempulli Sport",
     links: [
@@ -126,7 +138,7 @@ const SPORT_COLUMNS: typeof COLUMNS = [
     ],
   },
   TECH_COLUMNS[2],
-  COLUMNS[3],
+  TEMPULLI_COL,
 ];
 
 export default function Footer({ className = "mt-12", variant = "main" }: { className?: string; variant?: "main" | "tech" | "sport" }) {
@@ -162,6 +174,11 @@ export default function Footer({ className = "mt-12", variant = "main" }: { clas
                 ? "Teknologji, AI, telefona, kompjutera dhe lojëra në shqip. Specifikat, krahasimet, Tech Shop dhe serviset pranë teje."
                 : "Lajme, zhvillime dhe histori nga Kosova, Lugina e Preshevës dhe bota. Të shpejta, të verifikuara, në shqip."}
             </p>
+            <p className="tp-f-muted mt-3 text-[13px] leading-relaxed">
+              Redaksitë: <span className="tp-f-strong font-semibold">Prishtinë</span> · <span className="tp-f-strong font-semibold">Bujanoc</span> (Lugina e Preshevës)
+              <br />
+              <a href="mailto:info@tempulli.info" className="tp-f-link font-semibold">info@tempulli.info</a> · Që nga 2019
+            </p>
             {socials.length > 0 && (
               <div className="mt-5 flex flex-wrap gap-2">
                 {socials.map((s) => (
@@ -194,7 +211,7 @@ export default function Footer({ className = "mt-12", variant = "main" }: { clas
         </div>
 
         {/* Mes: kolonat */}
-        <nav aria-label="Lidhjet e Tempullit" className="grid grid-cols-2 gap-x-6 gap-y-9 py-10 md:grid-cols-4">
+        <nav aria-label="Lidhjet e Tempullit" className={`grid grid-cols-2 gap-x-6 gap-y-9 py-10 ${cols.length > 4 ? "md:grid-cols-3 lg:grid-cols-5" : "md:grid-cols-4"}`}>
           {cols.map((col) => (
             <div key={col.title}>
               <h3 className="tp-f-head mb-4 text-[11px] font-bold uppercase tracking-[0.18em]">{col.title}</h3>
@@ -215,7 +232,7 @@ export default function Footer({ className = "mt-12", variant = "main" }: { clas
 
         {/* Poshte */}
         <div className="tp-f-muted tp-f-line flex flex-col items-center justify-between gap-3 border-t py-6 text-xs sm:flex-row">
-          <p>© {year} TEMPULLI{sport ? " SPORT" : tech ? " TECH" : ""}. Të gjitha të drejtat e rezervuara.</p>
+          <p>© 2019–{year} TEMPULLI{sport ? " SPORT" : tech ? " TECH" : ""}. Të gjitha të drejtat e rezervuara. Ndalohet riprodhimi pa lejë.</p>
           <a href="#" className="tp-f-link inline-flex items-center gap-1.5 font-semibold">
             Kthehu lart
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
