@@ -238,12 +238,13 @@ export default function EditorialHome({
   /* Blloqet sipas rubrikave (poshte faqes). Merren nga lajmet qe nuk jane lart ne ballinë. */
   const text = (a: Article) => `${a.category || ""} ${a.subcategory || ""}`.toLowerCase();
   const BLOCKS: { name: string; href: string; color: string; match: (a: Article) => boolean }[] = [
-    { name: "Tempulli Sport", href: "/sport", color: "#3b82f6", match: (a) => /sport|futboll|basketboll/.test(text(a)) },
+    // Renditja: Kosova, Lugina, Diaspora, Tech, Sport, Magazina
+    { name: "Kosova", href: "/kosove", color: "#D41C3D", match: (a) => /kosov/.test(text(a)) },
+    { name: "Lugina e Preshevës", href: "/lugina", color: "#EA580C", match: (a) => /lugin|preshev|bujano|medveg/.test(`${text(a)} ${a.title} ${a.lead || ""}`.toLowerCase()) },
+    { name: "Diaspora", href: "/diaspora", color: "#06b6d4", match: (a) => /diaspor|mërgimtar|mergimtar/.test(`${text(a)} ${a.title} ${a.lead || ""}`.toLowerCase()) },
     { name: "Tempulli Tech", href: "/teknologji", color: "#22a35a", match: (a) => /tech|teknolog|auto/.test(text(a)) },
+    { name: "Tempulli Sport", href: "/sport", color: "#3b82f6", match: (a) => /sport|futboll|basketboll/.test(text(a)) },
     { name: "Magazina", href: "/magazina", color: "#a855f7", match: (a) => /magazin/.test(text(a)) && !/shëndet/.test(text(a)) },
-    edition.key === "kosove"
-      ? { name: "Lugina e Preshevës", href: "/lugina", color: "#D41C3D", match: (a) => /lugin|preshev|bujano|medveg/.test(`${text(a)} ${a.title} ${a.lead || ""}`.toLowerCase()) }
-      : { name: "Kosova", href: "/kosove", color: "#f59e0b", match: (a) => /kosov/.test(text(a)) },
   ];
   /* Lugina e Preshevës: gjithmone poshte lajmit kryesor (3 lajmet me te fundit). */
   // Blloku poshte lajmit kryesor: rubrika e edicionit (Kosova / Lugina / Diaspora)
