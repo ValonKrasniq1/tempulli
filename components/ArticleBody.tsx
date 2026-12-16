@@ -77,7 +77,7 @@ export default function ArticleBody({ text, className = "", inlineRead = null, a
   }
 
   return (
-    <div className={`tp-article-body ${className}`}>
+    <div data-read-body className={`tp-article-body ${className}`}>
       {parts.map((b, i) => <Fragment key={`f${i}`}>{i === inlineAt && inlineRead ? <InlineRead item={inlineRead} accent={accent} /> : null}{((): ReactNode => {
         const k = `b${i}`;
         const lines = b.split("\n");

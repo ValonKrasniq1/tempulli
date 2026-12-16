@@ -280,8 +280,8 @@ export default function LajmetStatsPage() {
                     </td>
                     <td className="px-3 py-2.5 text-right font-extrabold tabular-nums">{fmt(r.views)}</td>
                     <td className="px-3 py-2.5 text-right tabular-nums">{fmt(r.readers)}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">{dur(r.avg_read)}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">{r.finished_pct == null ? "—" : `${r.finished_pct}%`}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums">{r.avg_read == null ? <span className="text-xs text-gray-300" title="Ky lexim ishte para se të fillonte matja e kohës">pa matje</span> : dur(r.avg_read)}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums">{r.finished_pct == null ? <span className="text-xs text-gray-300" title="Ky lexim ishte para se të fillonte matja e skrollimit">pa matje</span> : `${r.finished_pct}%`}</td>
                     <td className="px-3 py-2.5 text-right tabular-nums">{r.mobile_pct == null ? "—" : `${r.mobile_pct}%`}</td>
                     <td className="px-3 py-2.5">{r.top_source || "—"}</td>
                   </tr>
@@ -293,7 +293,7 @@ export default function LajmetStatsPage() {
             </tbody>
           </table>
         </div>
-        <p className="p-4 text-xs text-gray-400">Kliko një lajm për detajet. “Koha” dhe “Deri në fund” maten për leximet pas ekzekutimit të SQL 37.</p>
+        <p className="p-4 text-xs text-gray-400">Kliko një lajm për detajet. “Koha mes.” dhe “Deri në fund” maten vetëm për leximet e reja (pas SQL 37) – leximet më të vjetra shfaqen “pa matje”. “Deri në fund” = lexuesi arriti të paktën 75% të tekstit të lajmit.</p>
       </section>
     </div>
   );

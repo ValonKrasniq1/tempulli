@@ -4,10 +4,11 @@ const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 function scrollPct(): number {
-  const art = document.querySelector("article");
+  // Matet vetem teksti i lajmit (jo lajmet e lidhura, shpalljet dhe footer-i poshte tij)
+  const art = document.querySelector("[data-read-body]") || document.querySelector("article");
   if (art) {
     const r = art.getBoundingClientRect();
-    if (r.height > 200) return Math.round(Math.max(0, Math.min(1, (window.innerHeight - r.top) / r.height)) * 100);
+    if (r.height > 120) return Math.round(Math.max(0, Math.min(1, (window.innerHeight - r.top) / r.height)) * 100);
   }
   const doc = document.documentElement;
   const max = Math.max(1, doc.scrollHeight);
