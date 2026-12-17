@@ -2,6 +2,7 @@ import LogoutButton from "../../components/LogoutButton";
 import AdminGuard from "../../components/AdminGuard";
 import { AdminSidebar, AdminTopbar } from "../../components/AdminNav";
 import { ADMIN_MODE_SCRIPT } from "../../components/AdminThemeSwitch";
+import AdminAutoRefresh from "../../components/admin/AdminAutoRefresh";
 import "./admin-dark.css";
 
 /* Paneli i adminit: menyja e ndare ne "Të përbashkëta", "Tempulli.info" dhe "Tempulli Tech".
@@ -10,6 +11,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <AdminGuard>
       <script dangerouslySetInnerHTML={{ __html: ADMIN_MODE_SCRIPT }} />
+      <AdminAutoRefresh />
       <main className="tp-admin min-h-screen bg-[#f5f6f8] text-black">
         <div className="flex min-h-screen">
           <AdminSidebar logout={<LogoutButton />} />
