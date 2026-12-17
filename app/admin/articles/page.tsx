@@ -90,6 +90,15 @@ function pingIndexNow(slug: string) {
   });
 }
 
+/* Lajmi del menjehere ne portal: fshin cache-n e faqeve pas cdo ndryshimi */
+function refreshSite() {
+  void supabase.auth.getSession().then(({ data }) => {
+    const token = data.session?.access_token;
+    if (!token) return;
+    fetch("/api/revalidate", { method: "POST", headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+  });
+}
+
 export default function AdminPage() {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Kosova");
@@ -419,6 +428,7 @@ export default function AdminPage() {
       return;
     }
 
+    refreshSite();
     if (status === "published") pingIndexNow(slug);
     resetForm();
     fetchPosts();
@@ -478,6 +488,7 @@ export default function AdminPage() {
       return;
     }
 
+    refreshSite();
     if (editingPost.status === "published" && editingPost.slug) pingIndexNow(editingPost.slug);
     resetForm();
     fetchPosts();
@@ -521,6 +532,7 @@ export default function AdminPage() {
       return;
     }
 
+    refreshSite();
     fetchPosts();
   }
 
@@ -535,6 +547,7 @@ export default function AdminPage() {
       return;
     }
 
+    refreshSite();
     fetchPosts();
   }
 
@@ -549,6 +562,7 @@ export default function AdminPage() {
       return;
     }
 
+    refreshSite();
     fetchPosts();
   }
 
